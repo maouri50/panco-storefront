@@ -1,0 +1,15 @@
+# Panco electric-scooter preview
+
+The storefront now uses four illustrative starter models: Panco Urban, Panco City Pro, Panco Fold X and Panco Cargo. Default prices are 2,490, 3,990, 2,990 and 4,990 MAD respectively. Names, photos, prices and equipment are sample content, not verified supplier specifications. Customer-facing descriptions and the homepage state this explicitly.
+
+English, French and Arabic content has been converted throughout the homepage, product pages, contact page, newsletter, admin examples and metadata. The existing warm neutral layout, Panco logo, green four-field Cash on Delivery form, gallery, upload implementation and private admin structure remain. New owner-published products are not restricted to the four starter slugs. Localization preserves fields edited by the owner.
+
+The isolated WebDev database `ZGmH8cdfesjPC6D6vz2vVe` was empty and has been seeded with the four starter products. No production catalog, deployment, domain, GitHub remote or hosting settings were changed. Database selection now respects the configured schema; only the known legacy TiDB `/sys` configuration is redirected to `/panco`.
+
+Original images are preserved outside the repository in `/home/ubuntu/webdev-static-assets/panco-scooters`. Optimized public HTTPS CDN images are referenced in `shared/scooterCatalog.ts`, so the preview has no large image files to snapshot and independent hosts do not need a Manus storefront storage proxy for these starter photos. The sample images are still hosted on the asset CDN, not the user's Vercel Blob store. Replace them with actual inventory photos through the existing Panco storage uploader before a live release if independent media ownership is required.
+
+Before a later live release, confirm actual inventory, supplier specifications, delivery charges and prices. Preserve old production catalog products as drafts instead of deleting them, then publish the intended scooter records in the independent database. Merely deploying new fallback data is not enough if the live managed database still contains published leather products. Do not execute this catalog transition or publish without the owner's instruction.
+
+Admin authentication and notification credentials were not changed by this conversion. The preview currently lacks independent admin sign-in values, and earlier invalid email/Telegram credentials remain a separate configuration issue. A mocked browser order verified the product-specific payload, receipt image, and MAD total without sending external notifications. It does not verify live email or Telegram delivery.
+
+Validation completed: TypeScript passes, 56 unit tests pass, five explicitly gated live integration tests remain skipped, standard and Vercel production builds pass. Browser smoke checks cover the four product pages at mobile and desktop widths in three languages, loaded images, overflow, a newly added model with a French category and owner-supplied description, and mocked COD success. Mobile footer wrapping and grouped MAD order totals were corrected.

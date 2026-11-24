@@ -1,3 +1,5 @@
+import { formatOrderTotal } from "../shared/orderMoney";
+
 export type CashOnDeliveryOrder = {
   orderReference: string;
   productName: string;
@@ -36,15 +38,7 @@ const escapeHtml = (value: string) =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
 export function orderTotal(order: Pick<CashOnDeliveryOrder, "productPrice" | "quantity">): string {
-  const numericText = order.productPrice.replace(/[^\d.,]/g, "").replace(",", ".");
-  const numericPrice = Number(numericText);
-  if (!Number.isFinite(numericPrice)) return `${order.productPrice} × ${order.quantity}`;
-
-  const prefix = order.productPrice.match(/^[^\d]+/)?.[0] ?? "";
-  const suffix = order.productPrice.match(/[^\d.,]+$/)?.[0] ?? "";
-  const total = numericPrice * order.quantity;
-  const precision = Number.isInteger(total) ? 0 : 2;
-  return `${prefix}${total.toFixed(precision)}${suffix}`;
+  return formatOrderTotal(order.productPrice, order.quantity);
 }
 
 export function getNotificationConfig(): NotificationConfig {

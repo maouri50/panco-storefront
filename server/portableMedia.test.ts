@@ -1,25 +1,14 @@
-import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { scooterImages, scooterProducts } from "../shared/scooterCatalog";
 
-const mediaRoot = new URL("../client/public/panco-media/", import.meta.url);
-const requiredMedia = [
-  "north-atelier-cardholder_12ba7095.jpg",
-  "north-atelier-hero_6fac9d50.jpg",
-  "north-atelier-tote_a6b855c4.jpg",
-  "north-atelier-weekender_e238bcf4.webp",
-  "north-atelier-workshop_151c4843.jpg",
-  "panco-atlas-wallet-angle_284697ca.jpg",
-  "panco-atlas-wallet-editorial-final_26f31ab6.jpg",
-  "panco-atlas-wallet-interior_26a2cff9.jpg",
-  "panco-long-mile-duffle-hero_3cb326bc.jpg",
-  "panco-morrow-tote-editorial-final_897513e4.jpg",
-  "panco-rook-field-bag-editorial-final_4c404ab1.jpg",
-] as const;
-
-describe("portable Panco media", () => {
-  it("keeps every customer-facing image inside the deployable project", () => {
-    for (const filename of requiredMedia) {
-      expect(existsSync(new URL(filename, mediaRoot))).toBe(true);
+describe("portable Panco scooter media", () => {
+  it("uses direct HTTPS images that do not depend on a Manus-hosted storefront or server proxy", () => {
+    for (const reference of Object.values(scooterImages)) {
+      const url = new URL(reference);
+      expect(url.protocol).toBe("https:");
+      expect(url.hostname).not.toMatch(/manus\.space|manus\.computer/);
+      expect(url.pathname).not.toContain("/manus-storage/");
     }
+    expect(scooterProducts.every(p => p.image.startsWith("https://"))).toBe(true);
   });
 });

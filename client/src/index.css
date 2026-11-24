@@ -830,7 +830,7 @@ html[dir="rtl"] .review-contact svg { transform: scaleX(-1); }
 .panco-order-summary .panco-order-summary__total { margin-top: 7px; padding-top: 19px; border-top: 1px solid var(--line); color: var(--ink); }
 .panco-order-summary__total dd { font-family: "Playfair Display", Georgia, serif; font-size: 31px; letter-spacing: -.05em; }
 .product-footer--full { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 55px; padding: clamp(68px, 8vw, 115px) 4.8vw 26px; }
-.product-footer__statement, .product-footer__links, .product-footer__newsletter { display: grid; align-content: start; }
+.product-footer__statement, .product-footer__links, .product-footer__newsletter { display: grid; align-content: start; min-width: 0; }
 .product-footer__statement { gap: 23px; }
 .product-footer__statement > a { width: max-content; }
 .product-footer__statement p { max-width: 350px; margin: 0; color: rgba(246,245,242,.72); font-family: "Playfair Display", Georgia, serif; font-size: 20px; line-height: 1.2; text-transform: none; letter-spacing: 0; }
@@ -838,10 +838,10 @@ html[dir="rtl"] .review-contact svg { transform: scaleX(-1); }
 .product-footer__links { grid-template-columns: 1fr 1fr; gap: 28px; }
 .product-footer__links div { display: grid; align-content: start; gap: 11px; }
 .product-footer__links p, .product-footer__newsletter > p { margin: 0 0 8px; color: var(--cloud); text-transform: uppercase; font-size: 8px; letter-spacing: .17em; }
-.product-footer__links a { width: max-content; font-family: "Playfair Display", Georgia, serif; font-size: 18px; letter-spacing: -.025em; }
+.product-footer__links a { width: fit-content; max-width: 100%; overflow-wrap: anywhere; font-family: "Playfair Display", Georgia, serif; font-size: 18px; letter-spacing: -.025em; }
 .product-footer__newsletter { gap: 17px; }
-.product-footer__newsletter h2 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 38px; font-weight: 400; letter-spacing: -.055em; line-height: .9; text-transform: none; }
-.product-footer__newsletter form { display: flex; width: min(100%, 335px); min-height: 53px; padding: 4px 5px 4px 17px; border-radius: 28px; background: var(--shell); }
+.product-footer__newsletter h2 { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-family: "Playfair Display", Georgia, serif; font-size: 38px; font-weight: 400; letter-spacing: -.055em; line-height: .9; text-transform: none; }
+.product-footer__newsletter form { display: grid; width: min(100%, 335px); min-width: 0; padding: 0; background: transparent; }
 .product-footer__newsletter input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; color: var(--ink); font-family: "Playfair Display", Georgia, serif; font-size: 16px; }
 .product-footer__newsletter button { width: 43px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--night); color: var(--shell); }
 .product-footer__newsletter small { color: rgba(246,245,242,.55); font-size: 7px; letter-spacing: .1em; text-transform: uppercase; }

@@ -1,0 +1,224 @@
+# Panco Storefront Revision
+
+- [x] Map the reference homepage into original structural sections and interaction patterns.
+- [x] Establish a clearly documented, easy-to-edit color token system.
+- [x] Rework the homepage layout and navigation with original copy, branding, and assets.
+- [x] Add a Cash on Delivery selection and acknowledgement to the checkout experience.
+- [x] Map the supplied product-detail page and its purchase controls.
+- [x] Add editable product-detail data, a dedicated route, and product-card navigation.
+- [x] Build the original product-detail experience with gallery, variants, delivery details, and related products.
+- [x] Confirm desktop and mobile rendering and test the primary interactive controls.
+- [x] Compare email and WhatsApp notification options for Cash on Delivery orders.
+- [x] Confirm the Resend sender strategy and owner inbox for new Cash on Delivery orders.
+- [x] Create or connect the Resend API key and configure its server-side sender settings.
+- [x] Supersede the blocked Meta WhatsApp Business setup in favor of the user-approved Telegram alert route.
+- [x] Add secure server-side product-page order submission and owner notification delivery.
+- [x] Wire the Home checkout flow to the real Cash on Delivery submission procedure and remove its prototype-only order message.
+- [x] Test a complete Cash on Delivery order notification without storing live customer data during development.
+- [x] Supersede the planned controlled WhatsApp test in favor of the user-approved Telegram alert test.
+- [x] Define the editable catalog fields and owner-only admin access rules.
+- [x] Create the catalog schema, database migration, and owner-only management procedures.
+- [x] Build the `/admin` interface for adding, editing, and removing catalog items.
+- [x] Connect storefront catalog rendering to managed inventory data with a safe fallback.
+- [ ] Test owner access, catalog changes, and public storefront updates.
+- [x] Map the supplied mobile product-page layout into original North Atelier sections and controls.
+- [x] Rebuild the product gallery, purchase controls, delivery card, and information hierarchy around the supplied mobile reference.
+- [x] Refine the product notes, related-items, and footer modules to match the reference’s mobile reading rhythm without fabricating customer content.
+- [x] Verify the redesigned product page on mobile and desktop.
+- [x] Confirm the reference-inspired charcoal, stone-grey, and warm off-white palette direction.
+- [x] Replace the current accent system with the approved neutral palette across the storefront and product pages.
+- [x] Verify the neutral palette has readable contrast and consistent responsive behavior on desktop and mobile.
+- [x] Restore the development server after the reported outage and confirm the storefront responds.
+- [x] Verify the recovered storefront loads successfully in the browser after restart.
+- [x] Deliver the revised project checkpoint and editing guidance.
+- [x] Restore the pre-sale product-page checkpoint to remove the sale color treatment and full sale-layout redesign.
+- [x] Verify the restored product page no longer includes the two reverted sale-layout changes.
+- [x] Map the current language-selector controls and Arabic translation scope.
+- [x] Add a persistent Arabic locale selection with right-to-left page direction.
+- [x] Translate the public storefront and primary product-detail content into Arabic.
+- [x] Verify Arabic selection, browser persistence, and mobile/desktop right-to-left layout.
+- [x] Verify the Arabic storefront and product-detail pages at desktop width for readable right-to-left alignment.
+- [x] Define the French translation coverage and persistent selector behavior.
+- [x] Extend locale persistence and the selector menu to a working French option.
+- [x] Translate the public storefront and primary product-detail content into French.
+- [x] Verify French selection, browser persistence, and mobile/desktop layout.
+- [x] Translate the remaining French product-detail footer, secondary navigation, and support copy.
+- [x] Select French from the language menu and verify its saved state persists across navigation and reload.
+- [x] Verify English is the default locale for a first-time visitor without a saved preference.
+- [x] Preserve manual English, French, and Arabic choices from the top language selector after selection.
+- [x] Map all customer-facing, multilingual, metadata, and admin references to the North Atelier name.
+- [x] Rename the public storefront, product pages, metadata, and admin text to Interpanco.
+- [x] Verify Interpanco branding across English, French, and Arabic routes.
+- [x] Sweep remaining North Atelier, N/A, and northatelier references and replace any residual customer-facing or owner-facing branding.
+- [x] Verify Interpanco wordmark, page title, footer, search/menu labels, and product ledger across English, French, Arabic, and admin routes.
+- [x] Explicitly inspect the browser title and description after the Interpanco rename.
+- [x] Open the renamed menu and search controls to verify their Interpanco labels in English, French, and Arabic.
+- [x] Open the standalone Interpanco search overlay in English, French, and Arabic and verify its visible localized prompts.
+- [x] Collect the Resend API key and confirmed owner inbox through the secure configuration card.
+- [x] Validate the configured Resend settings without exposing credentials to the storefront.
+- [x] Run a controlled Cash on Delivery email-notification test after configuration.
+- [ ] Inspect the Resend account and existing sender configuration after secure user login.
+- [x] Create a dedicated Interpanco sending key in Resend with explicit user confirmation.
+- [x] Diagnose the Resend authorization response without exposing the saved API key.
+- [x] Replace the incompatible Resend domains authorization probe with a safe restricted-key configuration check before the controlled email test.
+- [x] Create a replacement Interpanco Orders sending key after the prior configured key returned an authorization error.
+- [x] Stop live notification testing after identifying that the connected Resend account belongs to another project.
+- [x] Confirm whether to revoke the Interpanco test keys from the incorrect Resend account.
+- [x] Revoke both Interpanco test keys from the incorrect Resend account while leaving unrelated credentials untouched.
+- [x] Connect the intended Resend account before resuming Panco Cash on Delivery email notifications.
+- [ ] Independently confirm the dedicated Resend account for saadyou50@gmail.com, beyond the user's external setup report.
+- [ ] Confirm the dedicated Panco Orders key scope and account-verification state, beyond the successful send result.
+- [x] Confirm the official Meta WhatsApp Business Cloud API setup path for Panco Cash on Delivery alerts.
+- [x] Retire the Panco Meta utility-template work after moving to Telegram alerts at the user's request.
+- [x] Update the Panco WhatsApp notification helper to send the approved utility template rather than an unrestricted text message.
+- [x] Retire Meta WhatsApp credential configuration after moving to Telegram alerts at the user's request.
+- [x] Retire the controlled Meta WhatsApp notification test after moving to Telegram alerts at the user's request.
+- [x] Add Telegram bot order-alert delivery while preserving the verified Panco email backup alerts.
+- [x] Validate the secure Panco Telegram bot token with Telegram’s getMe endpoint without exposing it.
+- [x] Securely configure and validate the Panco Telegram bot token and owner chat ID.
+- [x] Send one owner-approved controlled Cash on Delivery Telegram alert and confirm delivery.
+- [ ] Re-test owner sign-in and the protected Panco catalog desk once the Manus sign-in service is reachable.
+- [x] Add a scroll-triggered dark Cash on Delivery announcement strip above the Panco homepage navigation after the hero transition.
+- [x] Refine the homepage navigation to a compact pale bar beneath the announcement while retaining original Panco interactions and responsive controls.
+- [x] Verify the homepage header transition at desktop and mobile breakpoints.
+- [x] Keep the English Panco shop heading “Objects for the everyday.” on one line while preserving localized heading layouts.
+- [x] Verify the one-line English shop heading at desktop and mobile widths.
+- [x] Add bounded client recovery for transient tRPC HTML fallback responses during Panco homepage startup.
+- [x] Capture current first-path Panco tRPC evidence confirming the public endpoint returns `application/json` rather than an HTML document.
+- [x] Add an API JSON fallback guard so unmatched `/api` paths cannot reach the Panco SPA HTML fallback.
+- [x] Re-verify `/?from_webdev=1` with current tRPC JSON network evidence and no browser parsing error.
+- [x] Audit the complete Panco project export for secrets and generated files before pushing to GitHub.
+- [x] Create a private GitHub repository and push the complete Panco website source.
+- [x] Verify the GitHub repository contains the complete source and provide the repository link.
+- [x] Assess the Panco full-stack server deployment requirements for Vercel.
+- [x] Add the Vercel serverless adapter and Vite SPA/API routing configuration for Panco.
+- [ ] Create a Vercel project from the private Panco GitHub repository without exposing credentials.
+- [ ] Configure required server and notification environment variables in Vercel’s secure settings.
+- [ ] Verify the Vercel storefront and tRPC API deployment.
+- [x] Compare affordable domain registrars, including first-year and renewal terms, for the Panco custom domain.
+- [ ] Guide the user through a secure domain purchase and the Vercel DNS connection without collecting registrar credentials.
+- [ ] Verify the selected custom domain routes to the Panco Vercel deployment after DNS propagation.
+- [x] Include the actual purchased product image, name, variant, quantity, price, total, order reference, and delivery details in Panco Cash on Delivery email alerts.
+- [x] Send the actual purchased product image and structured purchase details in Panco Telegram Cash on Delivery alerts.
+- [x] Verify the enhanced Panco email and Telegram order-alert templates with a controlled test.
+- [x] Rebuild the Panco product gallery with the requested large image proportion, thumbnail navigation, and image-based color selection.
+- [x] Place the Panco Cash on Delivery form adjacent to the selected product image on desktop while preserving a clear mobile flow.
+- [x] Add a Panco post-order thank-you view with the real purchased product image, order reference, customer name, totals, and delivery details.
+- [x] Verify the completed-order view after an owner-approved, non-customer browser form test.
+- [x] Generate original additional Panco product-gallery images with cohesive leather-goods styling and no copied source imagery.
+- [x] Add the new Panco product images to the existing product galleries for review without changing other storefront behavior.
+- [x] Verify the expanded Panco product galleries on desktop and mobile before further visual changes.
+- [x] Simplify the Panco Cash on Delivery form to the four requested fields: full name, phone, address, and city.
+- [x] Update the Panco order-card typography, top icon, and green confirmation treatment to match the requested clean visual direction.
+- [x] Verify the revised Panco order card at desktop and mobile widths.
+- [x] Remove failed Panco image-generation placeholders from all product galleries immediately.
+- [x] Generate and integrate only successfully completed original Panco gallery images without broken placeholders.
+- [x] Verify every Panco product-gallery thumbnail and selected image loads successfully before delivery.
+- [x] Analyze the reference duffle-bag gallery image sizing, thumbnail interaction, and responsive behavior.
+- [x] Apply the resulting gallery sizing and navigation improvements to the original Panco product pages.
+- [x] Verify the refined original Panco gallery at desktop and mobile widths.
+- [x] Analyze the reference contact-page layout and interaction pattern without copying its branding or text.
+- [x] Create an original dedicated Panco contact route with clear customer inquiry details and real owner-notification handling.
+- [x] Verify the Panco contact route across desktop and mobile layouts.
+- [x] Recompose Panco product pages into the requested desktop thumbnail rail, tall selected-image stage, and right-side product ledger.
+- [x] Align the simplified four-field Panco Cash on Delivery card beneath the right-side product ledger.
+- [x] Verify the recomposed Panco product page at desktop and mobile widths.
+- [x] Confirm the generated Atlas gallery image URLs have resolved to final product photography rather than temporary or failed placeholders.
+- [x] Re-verify the resolved Atlas gallery thumbnail rail and selected stage image at desktop and mobile widths.
+- [x] Record explicit desktop and mobile evidence that the Atlas gallery uses completed product photography with no generating or failed placeholder.
+- [x] Define an original Panco editorial product-photo shot list with full-product, alternate-angle, and close-detail views.
+- [x] Generate and retain the successful original Panco Long Mile Duffle editorial hero without copying reference products, branding, or imagery.
+- [x] Integrate the verified Duffle editorial hero with stable fallback gallery images across the Panco product thumbnails.
+- [x] Verify the final active Panco product gallery image set at desktop and mobile widths before delivery.
+- [x] Add automated coverage confirming every Panco catalog item has the expected original editorial gallery sequence.
+- [x] Remove all failed Panco editorial image URLs from customer-facing gallery positions and restore stable fallbacks immediately.
+- [x] Retain stable gallery fallback images rather than expose failed editorial alternate-angle generations to customers.
+- [x] Verify the restored Panco Long Mile Duffle gallery thumbnail rail, selected image, and color cards are free of generating or failed placeholders.
+- [x] Record concrete HTTP asset checks for every restored Long Mile Duffle gallery and color-card image.
+- [x] Re-check all customer-facing Panco product galleries for generating or failed placeholders and record per-product results.
+- [x] Generate completed replacement editorial full-product images for Atlas, Morrow Tote, and Rook Field Bag, retaining only final successful assets.
+- [x] Integrate confirmed final original editorial assets across Atlas, Morrow Tote, and Rook Field Bag galleries.
+- [x] Confirm the newly wired Atlas, Morrow Tote, and Rook Field Bag editorial hero URLs return final `image/*` content after redirects.
+- [x] Record explicit desktop and mobile per-product gallery evidence for Atlas, Morrow Tote, Rook Field Bag, and Long Mile Duffle after final asset resolution.
+- [x] Fix the Panco mobile completed-order summary overflow so it no longer covers confirmation, status, or delivery details.
+- [x] Verify the Panco completed-order page at phone and desktop widths with product summary, status, and shipping cards fully readable.
+- [x] Add a development-only completed-order preview state for non-notifying responsive verification.
+- [x] Record explicit phone and desktop inspection evidence for the completed-order confirmation, status, shipping cards, and order summary layout.
+- [x] Define an original Panco logo system with primary wordmark, P monogram, and light/dark application variants.
+- [x] Implement an original hand-coded Panco vector logo system without copying existing brand marks.
+- [x] Integrate the selected Panco vector logo across the storefront header, product pages, favicon, and footer.
+- [x] Record explicit desktop and mobile visual evidence for the Panco vector logo system.
+- [x] Rename the Panco product feedback section from Customer Notes to Reviews without adding fabricated reviews or ratings.
+- [x] Record explicit desktop and mobile visual evidence for the honest Panco Reviews empty state.
+- [x] Recompose the Panco homepage hero into the requested full-bleed editorial layout with centered brand mark and compact left navigation.
+- [x] Refine the Panco hero headline, utility controls, carousel indicators, and caption treatment while retaining original brand copy and assets.
+- [x] Verify the recomposed Panco homepage hero at desktop and mobile widths.
+- [x] Record explicit desktop and mobile inspection evidence for the recomposed Panco homepage hero composition.
+- [ ] Select and provision an independent production database for the Panco Vercel runtime.
+- [ ] Configure independent Vercel OAuth/session settings for Panco owner authentication.
+- [ ] Securely configure Panco Resend and Telegram order-alert credentials in Vercel.
+- [ ] Configure the required Vercel production environment variables and apply the production database schema.
+- [ ] Deploy and verify the complete Panco storefront, catalog API, admin access, and Cash on Delivery alerts on Vercel.
+- [x] Add an original Panco mobile delivery strip and refine the full-bleed homepage hero framing with a centered brand area and strong collection CTA.
+- [x] Refine the mobile Panco new-arrivals section into a clear horizontal product rail with compact pricing and swatch details.
+- [x] Verify the refined Panco homepage flow at mobile and desktop widths.
+- [x] Record explicit phone and desktop evidence for the Panco delivery strip, hero framing, centered brand area, CTA, and horizontal new-arrivals rail.
+- [x] Restore the Panco announcement-bar placement while keeping its current green color treatment.
+- [x] Add a persisted owner-only Panco announcement-bar editor with editable colors, font style, rotation speed, and up to twelve messages.
+- [x] Rotate configured Panco announcement messages automatically without layout shifts.
+- [x] Add database migration, secure admin procedures, and unit coverage for announcement-bar configuration.
+- [ ] Verify the public Panco announcement bar on desktop/mobile and the owner editor after owner sign-in is available.
+- [ ] Synchronize the complete announcement-bar update to GitHub and trigger the Vercel deployment.
+- [x] Diagnose the broken Manus-host-only Panco image URL base and missing Vercel notification runtime configuration.
+- [x] Replace Manus-host-only product image paths with portable production image URLs that work on Vercel.
+- [ ] Configure the required Panco server runtime values in Vercel without exposing any credentials.
+- [ ] Verify Panco product photos and Telegram order alerts on the corrected Vercel deployment before delivery.
+- [ ] Document the required Panco Vercel production environment variables and safe sources for each value.
+- [ ] Guide secure Vercel entry of Panco database, session, email, and Telegram settings without exposing values in chat.
+- [ ] Redeploy the correct Panco GitHub branch on Vercel after all required runtime settings are configured.
+- [x] Prepare a self-service Panco Vercel deployment guide with official sources for every required production credential.
+- [x] Analyze the Sahara Wallet product page’s gallery sizing, purchase layout, and responsive interaction for original Panco adaptation.
+- [x] Refine original Panco product pages using the validated Sahara Wallet layout principles without copying source branding, copy, or imagery.
+- [x] Verify the refined Panco product flow on desktop and mobile before synchronizing the update to GitHub.
+- [ ] Guide temporary typeitaliano.com connection to the Panco Vercel project without collecting registrar credentials.
+- [ ] Verify the user-managed Vercel deployment after the temporary domain is connected.
+- [x] Inspect the correct panco-storefront Vercel deployment and identify the server-side cause of the production Cash on Delivery failure.
+- [x] Replace the unbundled Vercel API entrypoint with a self-contained function build so local tRPC server modules ship to production.
+- [ ] Guide creation or connection of the independent Panco MySQL database and secure session configuration through official provider pages.
+- [ ] Add the resulting production runtime settings in Vercel and redeploy the correct Panco project.
+- [ ] Verify one approved production Cash on Delivery request delivers the product-specific email and Telegram alerts successfully.
+- [ ] Inspect the Resend delivery result and sender configuration for the confirmed Panco Vercel email-notification failure.
+- [ ] Correct the secure Resend sender or runtime configuration without changing the working Telegram alert path.
+- [ ] Run one approved email-only Panco delivery test and confirm receipt in the owner inbox.
+- [x] Confirm that the Panco Vercel email request is delivered by Resend but placed in Gmail Spam due to the shared onboarding sender.
+- [x] Add and verify a branded Panco sending domain in Resend using DNS records at the temporary domain provider.
+- [ ] Set `ORDER_NOTIFICATION_FROM` in Vercel to the verified branded Panco sender and run an approved inbox-placement test.
+- [x] Validate the Resend API key from the dedicated saadyou50@gmail.com account through secure server-side configuration.
+- [x] Send one controlled Panco Cash on Delivery test notification after the dedicated key is validated.
+- [x] Map the current Interpanco references and replace them with the confirmed Panco brand name.
+- [x] Update Panco branding across English, French, Arabic, metadata, admin labels, and order-notification copy.
+- [x] Validate the dedicated saadyou50 Panco Resend key and run one controlled Panco order-notification test.
+- [x] Validate the dedicated saadyou50 Panco Resend key through a successful controlled Cash on Delivery submission.
+- [x] Send one controlled Panco Cash on Delivery test notification and confirm the storefront reports request delivery success.
+- [x] Replace all remaining customer-facing and owner-facing Interpanco references with Panco across localization, metadata, catalog, admin, notification, and styling sources.
+- [x] Run TypeScript and unit checks after the Panco rename and verify English, French, Arabic, title, and metadata show Panco consistently.
+- [x] Search for and remove residual Interpanco and legacy brand strings before finalizing the Panco rename.
+- [x] Confirm the Panco rename compiles, localized Panco and order-notification unit tests pass, and English, French, and Arabic storefronts display Panco consistently.
+- [x] Locate and tighten the multiline collection-heading spacing so its second line sits closer to the first.
+- [x] Verify the refined collection heading at desktop and mobile widths.
+- [x] Confirm the compact collection-heading CSS adjustment is present and visually matches the requested close two-line treatment.
+- [x] Explicitly inspect the tightened collection heading in desktop and mobile views and confirm its second line has the requested compact placement.
+- [x] Obtain an independent visual review confirming the compact two-line collection-heading treatment on desktop and mobile.
+- [x] Add the approved Resend DKIM, sending MX, sending SPF, and monitoring-only DMARC records to the typeitaliano.com Vercel DNS zone without altering routing records.
+- [x] Confirm Resend marks typeitaliano.com verified and sending-enabled after DNS propagation.
+- [ ] Configure the verified Panco sender in Vercel and perform one separately approved email-only inbox-placement test.
+- [x] Investigate the owner-reported non-receipt of a Resend-delivered branded Panco order email without sending another notification.
+- [x] Confirm that a branded Panco sender email is visible in the saadyou50@gmail.com Inbox after switching from the different Gmail account initially open in the browser.
+- [x] Audit the supplied reference’s warm neutral color system and translate its principles into an original Panco palette without copying branding or content.
+- [x] Refine Panco’s public storefront with the approved warm charcoal, tobacco, parchment, and muted olive visual direction.
+- [x] Audit and remove Panco production dependencies that would prevent independent Vercel operation after the current deployment is handed over.
+- [ ] Implement secure independent owner sign-in for `/admin` without hard-coded passwords or Manus-only authentication dependencies.
+- [ ] Provide protected admin workflows for Panco product creation, edits, prices, and published-catalog visibility.
+- [ ] Add persistent, consent-based newsletter subscriber capture and protected owner management.
+- [ ] Verify the independent Vercel production configuration and synchronize the completed Panco release to GitHub.
+- [ ] Diagnose and repair the Production `/admin` unavailable sign-in state after the owner configured the independent admin password.

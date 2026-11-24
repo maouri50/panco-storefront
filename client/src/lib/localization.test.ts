@@ -7,26 +7,31 @@ describe("Locale helpers", () => {
   it("defaults missing or unsupported stored locales to English", () => {
     expect(normalizeLocale(null)).toBe("en");
     expect(normalizeLocale("de")).toBe("en");
-    expect(normalizeLocale("en")).toBe("en");
-    expect(normalizeLocale("ar")).toBe("ar");
-    expect(normalizeLocale("fr")).toBe("fr");
+    for (const locale of ["en", "ar", "fr"]) expect(normalizeLocale(locale)).toBe(locale);
   });
-
-  it("keeps the catalog structure while supplying Arabic product labels", () => {
-    const localized = localizeProduct(catalogProducts[0], "ar");
-    expect(localized.slug).toBe("atlas-card-wallet");
-    expect(localized.name).toBe("محفظة أطلس للبطاقات");
-    expect(localized.colors[0]?.name).toBe("خمري داكن");
-    expect(localizeProduct(catalogProducts[0], "fr").name).toBe("Porte-cartes Atlas");
+  it("keeps product identity, images and MAD price while supplying Arabic and French scooter labels", () => {
+    for (const product of catalogProducts) {
+      const ar = localizeProduct(product, "ar");
+      const fr = localizeProduct(product, "fr");
+      expect(ar.slug).toBe(product.slug);
+      expect(fr.slug).toBe(product.slug);
+      expect(ar.price).toBe(product.price);
+      expect(fr.image).toBe(product.image);
+      expect(ar.category).toContain("كهربائي");
+      expect(fr.category).toContain("électrique");
+      expect(JSON.stringify(ar)).not.toMatch(/جلد|محفظة/);
+      expect(JSON.stringify(fr)).not.toMatch(/cuir|maroquinerie/i);
+    }
+    expect(localizeProduct(catalogProducts[0], "ar").colors[0]?.name).toBe("رمادي غرافيتي");
   });
-
-  it("keeps the requested Last Products heading on one line without changing localized editorial breaks", () => {
-    expect(homeCopy.en.everyday).toBe("Last Products");
-    expect(homeCopy.fr.everyday).toContain("\n");
-    expect(homeCopy.ar.everyday).toContain("\n");
+  it("provides three electric-mobility campaigns and meaningful headings in each supported locale", () => {
+    for (const locale of ["en", "fr", "ar"] as const) {
+      expect(homeCopy[locale].hero).toHaveLength(3);
+      expect(homeCopy[locale].everyday.length).toBeGreaterThan(0);
+      expect(JSON.stringify(homeCopy[locale])).not.toMatch(/leather|maroquinerie|cuir|جلد/i);
+    }
   });
-
-  it("uses an honest Reviews label and no-review state across supported storefront languages", () => {
+  it("retains honest reviews labels without fabricated feedback", () => {
     expect(productCopy.en.customerNotes).toBe("Reviews");
     expect(productCopy.en.noNotes).toContain("reviews");
     expect(productCopy.fr.customerNotes).toBe("Avis");

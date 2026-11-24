@@ -2,17 +2,17 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
+import { normalizeDatabaseUrl } from "./databaseUrl";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
 function createDatabase(connectionString: string) {
-  const connectionUrl = new URL(connectionString);
+  const connectionUrl = new URL(normalizeDatabaseUrl(connectionString));
   const hostname = connectionUrl.hostname;
 
   if (hostname.endsWith(".tidbcloud.com")) {
-    // TiDB Cloud's connection URL was provisioned with the restricted `sys`
-    // schema. Panco's application schema is the writable `panco` database.
-    connectionUrl.pathname = "/panco";
+    // Keep the explicitly configured application or preview schema.
+    // normalizeDatabaseUrl handles only the legacy restricted sys setup.
     return drizzle({
       connection: {
         uri: connectionUrl.toString(),

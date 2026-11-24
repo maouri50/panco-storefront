@@ -160,14 +160,24 @@ var ENV = {
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? ""
 };
 
+// server/databaseUrl.ts
+function normalizeDatabaseUrl(connectionString) {
+  const url = new URL(connectionString);
+  if (url.hostname.endsWith(".tidbcloud.com") && url.pathname === "/sys") {
+    url.pathname = "/panco";
+  }
+  return url.toString();
+}
+
 // server/db.ts
 var _db = null;
 function createDatabase(connectionString) {
-  const hostname = new URL(connectionString).hostname;
+  const connectionUrl = new URL(normalizeDatabaseUrl(connectionString));
+  const hostname = connectionUrl.hostname;
   if (hostname.endsWith(".tidbcloud.com")) {
     return drizzle({
       connection: {
-        uri: connectionString,
+        uri: connectionUrl.toString(),
         ssl: {
           minVersion: "TLSv1.2",
           rejectUnauthorized: true
@@ -192,7 +202,7 @@ async function getDb() {
 // server/announcementStore.ts
 var defaultAnnouncementConfig = {
   enabled: true,
-  messages: ["Cash on Delivery available", "Hand-finished leather goods", "Panco / measured objects"],
+  messages: ["Cash on Delivery available", "Electric scooters for your everyday", "Panco / electric mobility"],
   backgroundColor: "#18362a",
   textColor: "#f6f5f2",
   fontStyle: "mono",
@@ -237,6 +247,71 @@ async function saveAnnouncementConfig(config) {
 
 // server/catalogStore.ts
 import { asc, desc, eq as eq3 } from "drizzle-orm";
+
+// shared/scooterCatalog.ts
+var scooterImages = {
+  hero: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/EXZTxNTZvndqGJRa.webp",
+  urban: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/GoREmTnXwQjJXJEp.webp",
+  cityPro: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/IFVLAACfzcbkqyVq.webp",
+  foldX: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/TiuyDgFgmHZhfcPv.webp",
+  cargo: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/aNNIDHGzrQwMdXff.webp"
+};
+var scooterProducts = [
+  {
+    slug: "panco-urban",
+    name: "Panco Urban",
+    category: "Urban electric scooter",
+    price: "2,490 MAD",
+    image: scooterImages.urban,
+    gallery: [scooterImages.urban],
+    swatches: ["#343b3e"],
+    colors: [{ name: "Graphite", color: "#343b3e", image: scooterImages.urban }],
+    tag: "Preview model",
+    description: "An urban electric-scooter concept for everyday journeys. Tell us about your route so we can help you choose the right model. Illustrative image and starter price; the exact equipment and availability must be confirmed before ordering.",
+    highlights: ["Urban mobility selection", "Confirm range, motor and battery with our team", "Check rider weight limit and route suitability", "Illustrative model \u2014 final equipment to be confirmed"]
+  },
+  {
+    slug: "panco-city-pro",
+    name: "Panco City Pro",
+    category: "Commuter electric scooter",
+    price: "3,990 MAD",
+    image: scooterImages.cityPro,
+    gallery: [scooterImages.cityPro],
+    swatches: ["#222826"],
+    colors: [{ name: "Black", color: "#222826", image: scooterImages.cityPro }],
+    tag: "Preview model",
+    description: "A commuter-focused electric-scooter concept. Compare comfort, battery capacity and braking equipment against your daily journey. Illustrative image and starter price; specifications and availability are confirmed by the Panco team.",
+    highlights: ["Commuter mobility selection", "Ask about braking and lighting equipment", "Confirm battery capacity and charging requirements", "Illustrative model \u2014 final equipment to be confirmed"]
+  },
+  {
+    slug: "panco-fold-x",
+    name: "Panco Fold X",
+    category: "Folding electric scooter",
+    price: "2,990 MAD",
+    image: scooterImages.foldX,
+    gallery: [scooterImages.foldX],
+    swatches: ["#b3b6b3"],
+    colors: [{ name: "Silver", color: "#b3b6b3", image: scooterImages.foldX }],
+    tag: "Preview model",
+    description: "A folding electric-scooter concept for journeys with limited storage space. Check the folded dimensions, weight and locking mechanism of the actual model before choosing. Illustrative image and starter price; final details are confirmed before dispatch.",
+    highlights: ["Folding mobility selection", "Confirm actual folded size and carrying weight", "Check the manufacturer\u2019s folding and locking instructions", "Illustrative model \u2014 final equipment to be confirmed"]
+  },
+  {
+    slug: "panco-cargo",
+    name: "Panco Cargo",
+    category: "Utility electric scooter",
+    price: "4,990 MAD",
+    image: scooterImages.cargo,
+    gallery: [scooterImages.cargo],
+    swatches: ["#566257"],
+    colors: [{ name: "Olive", color: "#566257", image: scooterImages.cargo }],
+    tag: "Preview model",
+    description: "A utility electric-scooter concept with a practical riding setup. Confirm approved accessories, load limits and local riding requirements with our team. Illustrative image and starter price; no load capacity or technical specification is implied.",
+    highlights: ["Utility mobility selection", "Confirm approved accessories and load limits", "Discuss your route and storage needs with Panco", "Illustrative model \u2014 final equipment to be confirmed"]
+  }
+];
+
+// server/catalogStore.ts
 var parseArray = (value, fallback) => {
   try {
     const result = JSON.parse(value);
@@ -245,23 +320,44 @@ var parseArray = (value, fallback) => {
     return fallback;
   }
 };
-var mapCatalogItem = (item) => ({
-  id: item.id,
-  slug: item.slug,
-  name: item.name,
-  category: item.category,
-  price: item.price,
-  was: item.was ?? void 0,
-  image: item.image,
-  gallery: parseArray(item.galleryJson, [item.image]),
-  swatches: parseArray(item.swatchesJson, []),
-  colors: parseArray(item.colorsJson, []),
-  tag: item.tag ?? void 0,
-  description: item.description,
-  highlights: parseArray(item.highlightsJson, []),
-  published: item.published,
-  displayOrder: item.displayOrder
-});
+var isUsableImageReference = (value) => {
+  if (typeof value !== "string" || !value.trim()) return false;
+  if (value.startsWith("/") && !value.startsWith("//")) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+var mapCatalogItem = (item) => {
+  const image = isUsableImageReference(item.image) ? item.image : scooterImages.urban;
+  const gallery = parseArray(item.galleryJson, [image]).filter(isUsableImageReference);
+  const safeGallery = gallery.length ? gallery : [image];
+  const swatches = parseArray(item.swatchesJson, []);
+  const rawColors = parseArray(item.colorsJson, []).map((color) => ({
+    ...color,
+    image: isUsableImageReference(color?.image) ? color.image : image
+  }));
+  const colors = rawColors.length ? rawColors : [{ name: "Standard", color: swatches[0] || "#343b3e", image }];
+  return {
+    id: item.id,
+    slug: item.slug,
+    name: item.name,
+    category: item.category,
+    price: item.price,
+    was: item.was ?? void 0,
+    image,
+    gallery: safeGallery,
+    swatches,
+    colors,
+    tag: item.tag ?? void 0,
+    description: item.description,
+    highlights: parseArray(item.highlightsJson, []),
+    published: item.published,
+    displayOrder: item.displayOrder
+  };
+};
 var toValues = (item) => ({
   slug: item.slug,
   name: item.name,
@@ -282,7 +378,7 @@ async function listCatalogItems(publicOnly = false) {
   const db = await getDb();
   if (!db) return [];
   try {
-    const rows = publicOnly ? await db.select().from(catalogItems).where(eq3(catalogItems.published, true)).orderBy(asc(catalogItems.displayOrder), desc(catalogItems.createdAt)) : await db.select().from(catalogItems).orderBy(asc(catalogItems.displayOrder), desc(catalogItems.createdAt));
+    const rows = publicOnly ? await db.select().from(catalogItems).where(eq3(catalogItems.published, true)).orderBy(desc(catalogItems.createdAt), asc(catalogItems.displayOrder)) : await db.select().from(catalogItems).orderBy(asc(catalogItems.displayOrder), desc(catalogItems.createdAt));
     return rows.map(mapCatalogItem);
   } catch (error) {
     if (publicOnly) {
@@ -323,29 +419,40 @@ async function seedCatalogItems(items) {
 }
 
 // server/catalogDefaults.ts
-var cardholder = "/manus-storage/north-atelier-cardholder_12ba7095.jpg";
-var tote = "/manus-storage/north-atelier-tote_a6b855c4.jpg";
-var weekender = "/manus-storage/north-atelier-weekender_e238bcf4.webp";
-var hero = "/manus-storage/north-atelier-hero_6fac9d50.jpg";
-var workshop = "/manus-storage/north-atelier-workshop_151c4843.jpg";
-var initialCatalogItems = [
-  { slug: "atlas-card-wallet", name: "Atlas Card Wallet", category: "Small leather goods", price: "$78", was: "$92", image: cardholder, gallery: [cardholder, cardholder, cardholder], swatches: ["#66363f", "#352a2a"], colors: [{ name: "Oxblood", color: "#66363f", image: cardholder }, { name: "Night brown", color: "#352a2a", image: cardholder }], tag: "New", description: "A compact wallet cut for the cards, cash, and small routines that stay closest. Light in the hand, softly structured, and finished to improve with use.", highlights: ["Four card slots with a folded bill pocket", "Vegetable-tanned full-grain leather", "Hand-burnished edges and saddle stitching", "Small enough for front-pocket carry"], published: true, displayOrder: 1 },
-  { slug: "morrow-tote", name: "Morrow Tote", category: "Daily carry", price: "$248", image: tote, gallery: [tote, workshop, hero], swatches: ["#A45F3D", "#8A593C"], colors: [{ name: "Saddle", color: "#A45F3D", image: tote }, { name: "Umber", color: "#8A593C", image: hero }], description: "A generous everyday tote balanced between soft proportion and uncomplicated utility. Built for a notebook, a layer, and the objects that make a day work.", highlights: ["Magnetic top closure", "Interior hanging pocket", "Comfortable shoulder straps", "Solid brass hardware"], published: true, displayOrder: 2 },
-  { slug: "rook-field-bag", name: "Rook Field Bag", category: "Shoulder bag", price: "$186", was: "$214", image: weekender, gallery: [weekender, workshop, cardholder], swatches: ["#A55E33", "#633B22"], colors: [{ name: "Cedar", color: "#A55E33", image: weekender }, { name: "Chestnut", color: "#633B22", image: cardholder }], tag: "Studio edit", description: "A field-sized bag for the things that should be within reach. Its compact silhouette carries the small architecture of a day without asking for attention.", highlights: ["Adjustable shoulder strap", "Front utility pocket", "Soft-lined interior", "Made in a limited workshop run"], published: true, displayOrder: 3 },
-  { slug: "long-mile-duffle", name: "Long Mile Duffle", category: "Weekend carry", price: "$320", image: hero, gallery: [hero, workshop, tote], swatches: ["#6D3D24", "#352B22"], colors: [{ name: "Oxhide", color: "#6D3D24", image: hero }, { name: "Dark umber", color: "#352B22", image: tote }], description: "A soft-sided duffle for one good night away or a few days beyond the familiar. Balanced carry, durable zips, and a shape that gets better with every trip.", highlights: ["Wide zip opening", "Removable shoulder strap", "Reinforced leather base", "Cabin-ready proportions"], published: true, displayOrder: 4 }
-];
+var initialCatalogItems = scooterProducts.map((product, index2) => ({
+  ...product,
+  published: true,
+  displayOrder: index2 + 1
+}));
+
+// shared/orderMoney.ts
+function formatOrderTotal(price, quantity) {
+  const match = price.match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
+  if (!match || !Number.isInteger(quantity) || quantity < 1) return `${price} \xD7 ${quantity}`;
+  const [, prefix, raw, suffix] = match;
+  let numeric = raw.replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric.lastIndexOf(",");
+  const dot = numeric.lastIndexOf(".");
+  if (comma !== -1 && dot !== -1) {
+    const decimal = comma > dot ? "," : ".";
+    const grouping = decimal === "," ? "." : ",";
+    numeric = numeric.split(grouping).join("").replace(decimal, ".");
+  } else if (comma !== -1 || dot !== -1) {
+    const separator = comma !== -1 ? "," : ".";
+    const parts = numeric.split(separator);
+    const grouped = parts[0].length >= 1 && parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
+    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+  }
+  if (!/^\d+(\.\d+)?$/.test(numeric)) return `${price} \xD7 ${quantity}`;
+  const total = Number(numeric) * quantity;
+  if (!Number.isFinite(total)) return `${price} \xD7 ${quantity}`;
+  return `${prefix}${total.toFixed(Number.isInteger(total) ? 0 : 2)}${suffix}`;
+}
 
 // server/orderNotifications.ts
 var escapeHtml = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 function orderTotal(order) {
-  const numericText = order.productPrice.replace(/[^\d.,]/g, "").replace(",", ".");
-  const numericPrice = Number(numericText);
-  if (!Number.isFinite(numericPrice)) return `${order.productPrice} \xD7 ${order.quantity}`;
-  const prefix = order.productPrice.match(/^[^\d]+/)?.[0] ?? "";
-  const suffix = order.productPrice.match(/[^\d.,]+$/)?.[0] ?? "";
-  const total = numericPrice * order.quantity;
-  const precision = Number.isInteger(total) ? 0 : 2;
-  return `${prefix}${total.toFixed(precision)}${suffix}`;
+  return formatOrderTotal(order.productPrice, order.quantity);
 }
 function getNotificationConfig() {
   return {
@@ -464,20 +571,32 @@ async function sendOrderNotifications(order, config = getNotificationConfig()) {
     whatsapp = "sent";
   }
   if (config.telegramBotToken && config.telegramChatId) {
+    const caption = telegramOrderCaption(order);
     const telegramResponse = await fetch(`https://api.telegram.org/bot${config.telegramBotToken}/sendPhoto`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: config.telegramChatId,
         photo: order.productImageUrl,
-        caption: telegramOrderCaption(order)
+        caption
       })
     });
     const telegramPayload = await telegramResponse.json().catch(() => null);
     if (!telegramResponse.ok || !telegramPayload?.ok) {
-      throw new Error("The order email was sent, but the Telegram alert could not be sent. Please check the Panco Telegram bot token and owner chat ID.");
+      const fallbackResponse = await fetch(`https://api.telegram.org/bot${config.telegramBotToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: config.telegramChatId, text: caption })
+      });
+      const fallbackPayload = await fallbackResponse.json().catch(() => null);
+      if (!fallbackResponse.ok || !fallbackPayload?.ok) {
+        console.error("[Panco Telegram order alert] Both photo and text delivery failed.");
+      } else {
+        telegram = "sent";
+      }
+    } else {
+      telegram = "sent";
     }
-    telegram = "sent";
   }
   return { email, whatsapp, telegram };
 }
@@ -574,6 +693,75 @@ function createCashOnDeliveryReference(timestamp2 = Date.now(), uuid = crypto.ra
   return `PA-${timestamp2.toString(36).toUpperCase()}-${uuid.slice(0, 4).toUpperCase()}`;
 }
 
+// server/imageStorage.ts
+import { put } from "@vercel/blob";
+
+// server/storage.ts
+function getForgeConfig() {
+  const forgeUrl = ENV.forgeApiUrl;
+  const forgeKey = ENV.forgeApiKey;
+  if (!forgeUrl || !forgeKey) {
+    throw new Error(
+      "Storage config missing: set BUILT_IN_FORGE_API_URL and BUILT_IN_FORGE_API_KEY"
+    );
+  }
+  return { forgeUrl: forgeUrl.replace(/\/+$/, ""), forgeKey };
+}
+function normalizeKey(relKey) {
+  return relKey.replace(/^\/+/, "");
+}
+function appendHashSuffix(relKey) {
+  const hash = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+  const lastDot = relKey.lastIndexOf(".");
+  if (lastDot === -1) return `${relKey}_${hash}`;
+  return `${relKey.slice(0, lastDot)}_${hash}${relKey.slice(lastDot)}`;
+}
+async function storagePut(relKey, data, contentType = "application/octet-stream") {
+  const { forgeUrl, forgeKey } = getForgeConfig();
+  const key = appendHashSuffix(normalizeKey(relKey));
+  const presignUrl = new URL("v1/storage/presign/put", forgeUrl + "/");
+  presignUrl.searchParams.set("path", key);
+  const presignResp = await fetch(presignUrl, {
+    headers: { Authorization: `Bearer ${forgeKey}` }
+  });
+  if (!presignResp.ok) {
+    const msg = await presignResp.text().catch(() => presignResp.statusText);
+    throw new Error(`Storage presign failed (${presignResp.status}): ${msg}`);
+  }
+  const { url: s3Url } = await presignResp.json();
+  if (!s3Url) throw new Error("Forge returned empty presign URL");
+  const blob = typeof data === "string" ? new Blob([data], { type: contentType }) : new Blob([data], { type: contentType });
+  const uploadResp = await fetch(s3Url, {
+    method: "PUT",
+    headers: { "Content-Type": contentType },
+    body: blob
+  });
+  if (!uploadResp.ok) {
+    throw new Error(`Storage upload to S3 failed (${uploadResp.status})`);
+  }
+  return { key, url: `/manus-storage/${key}` };
+}
+
+// server/imageStorage.ts
+async function uploadCatalogImage(key, data, contentType) {
+  try {
+    const bytes = new Uint8Array(data.byteLength);
+    bytes.set(data);
+    const blob = await put(key, new Blob([bytes.buffer], { type: contentType }), {
+      access: "public",
+      addRandomSuffix: true,
+      contentType
+    });
+    return { key: blob.pathname, url: blob.url };
+  } catch (error) {
+    if (process.env.BUILT_IN_FORGE_API_URL && process.env.BUILT_IN_FORGE_API_KEY) {
+      console.warn("[Panco image storage] Vercel Blob unavailable; using preview storage fallback.", error);
+      return storagePut(key, data, contentType);
+    }
+    throw error;
+  }
+}
+
 // shared/const.ts
 var ONE_YEAR_MS = 1e3 * 60 * 60 * 24 * 365;
 var NOT_ADMIN_ERR_MSG = "You do not have required permission (10002)";
@@ -620,6 +808,11 @@ var announcementInput = z2.object({
   textColor: z2.string().regex(/^#[0-9a-fA-F]{6}$/),
   fontStyle: z2.enum(["mono", "serif", "sans"]),
   rotationSeconds: z2.number().int().min(2).max(20)
+});
+var catalogImageUploadInput = z2.object({
+  fileName: z2.string().trim().min(1).max(160),
+  contentType: z2.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]),
+  data: z2.string().min(1).max(36e5)
 });
 var appRouter = router({
   adminAuth: router({
@@ -671,6 +864,19 @@ var appRouter = router({
   catalog: router({
     publicList: publicProcedure.query(() => listCatalogItems(true)),
     adminList: adminProcedure.query(() => listCatalogItems(false)),
+    uploadImage: adminProcedure.input(catalogImageUploadInput).mutation(async ({ input }) => {
+      const match = input.data.match(/^data:(image\/(?:jpeg|png|webp|avif));base64,(.+)$/);
+      if (!match || match[1] !== input.contentType) throw new TRPCError2({ code: "BAD_REQUEST", message: "Choose a valid JPEG, PNG, WebP, or AVIF image." });
+      const buffer = Buffer.from(match[2], "base64");
+      if (!buffer.length || buffer.length > 25e5) throw new TRPCError2({ code: "PAYLOAD_TOO_LARGE", message: "Images must be 2.5 MB or smaller." });
+      const safeName = input.fileName.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "product-image";
+      try {
+        return await uploadCatalogImage(`panco/catalog/${safeName}`, buffer, input.contentType);
+      } catch (error) {
+        console.error("[Panco catalog image upload]", error);
+        throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "Image storage is not available yet. You can still paste a public image URL." });
+      }
+    }),
     create: adminProcedure.input(catalogInput).mutation(({ input }) => createCatalogItem(input)),
     update: adminProcedure.input(z2.object({ id: z2.number().int().positive(), item: catalogInput })).mutation(({ input }) => updateCatalogItem(input.id, input.item)),
     remove: adminProcedure.input(z2.object({ id: z2.number().int().positive() })).mutation(({ input }) => deleteCatalogItem(input.id)),
@@ -689,10 +895,52 @@ async function createContext(opts) {
   };
 }
 
+// server/_core/storageProxy.ts
+function registerStorageProxy(app2) {
+  app2.get("/manus-storage/*", async (req, res) => {
+    const key = req.params[0];
+    if (!key) {
+      res.status(400).send("Missing storage key");
+      return;
+    }
+    if (!ENV.forgeApiUrl || !ENV.forgeApiKey) {
+      res.status(500).send("Storage proxy not configured");
+      return;
+    }
+    try {
+      const forgeUrl = new URL(
+        "v1/storage/presign/get",
+        ENV.forgeApiUrl.replace(/\/+$/, "") + "/"
+      );
+      forgeUrl.searchParams.set("path", key);
+      const forgeResp = await fetch(forgeUrl, {
+        headers: { Authorization: `Bearer ${ENV.forgeApiKey}` }
+      });
+      if (!forgeResp.ok) {
+        const body = await forgeResp.text().catch(() => "");
+        console.error(`[StorageProxy] forge error: ${forgeResp.status} ${body}`);
+        res.status(502).send("Storage backend error");
+        return;
+      }
+      const { url } = await forgeResp.json();
+      if (!url) {
+        res.status(502).send("Empty signed URL from backend");
+        return;
+      }
+      res.set("Cache-Control", "no-store");
+      res.redirect(307, url);
+    } catch (err) {
+      console.error("[StorageProxy] failed:", err);
+      res.status(502).send("Storage proxy error");
+    }
+  });
+}
+
 // server/vercelApiApp.ts
 var app = express();
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
+registerStorageProxy(app);
 app.use(
   "/api/trpc",
   createExpressMiddleware({

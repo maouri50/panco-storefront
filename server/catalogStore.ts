@@ -1,6 +1,7 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { catalogItems, type CatalogItem, type InsertCatalogItem } from "../drizzle/schema";
 import { getDb } from "./db";
+import { scooterImages } from "../shared/scooterCatalog";
 
 export type CatalogColor = { name: string; color: string; image: string };
 export type CatalogInput = {
@@ -41,7 +42,7 @@ const isUsableImageReference = (value: unknown): value is string => {
 };
 
 export const mapCatalogItem = (item: CatalogItem): CatalogInput & { id: number } => {
-  const image = isUsableImageReference(item.image) ? item.image : "/panco-media/north-atelier-cardholder_12ba7095.jpg";
+  const image = isUsableImageReference(item.image) ? item.image : scooterImages.urban;
   const gallery = parseArray<string>(item.galleryJson, [image]).filter(isUsableImageReference);
   const safeGallery = gallery.length ? gallery : [image];
   const swatches = parseArray<string>(item.swatchesJson, []);
@@ -49,7 +50,7 @@ export const mapCatalogItem = (item: CatalogItem): CatalogInput & { id: number }
     ...color,
     image: isUsableImageReference(color?.image) ? color.image : image,
   }));
-  const colors = rawColors.length ? rawColors : [{ name: "Studio selection", color: swatches[0] || "#805238", image }];
+  const colors = rawColors.length ? rawColors : [{ name: "Standard", color: swatches[0] || "#343b3e", image }];
   return {
     id: item.id,
     slug: item.slug,

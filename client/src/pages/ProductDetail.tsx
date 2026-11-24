@@ -1,40 +1,41 @@
 /**
- * Panco style note — Coastal Ledger product page:
- * split gallery / purchase ledger, sharp paper panels, original material data,
+ * Panco electric scooter product page:
+ * split gallery / purchase ledger, model details,
  * and an explicit Cash on Delivery path without copying third-party content.
  */
 import { useEffect, useState } from "react";
 import { Link, useRoute } from "wouter";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ClipboardCheck, Globe2, Minus, PackageCheck, Plus, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
-import { catalogProducts, getProduct } from "@/lib/catalog";
 import { trpc } from "@/lib/trpc";
 import { useManagedCatalog } from "@/hooks/useManagedCatalog";
 import { useLocale } from "@/contexts/LocaleContext";
 import { localizeProduct, productCopy } from "@/lib/localization";
 import { hasCompleteCodOrderFields } from "@/lib/codOrderForm";
+import { scooterProducts } from "@shared/scooterCatalog";
+import { formatOrderTotal } from "@shared/orderMoney";
 import { PancoLogo } from "@/components/PancoLogo";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import "@/productDetailResponsive.css";
 
 const detailItems = [
-  { title: "Materials & construction", text: "Full-grain vegetable-tanned leather, solid hardware, hand-burnished edges, and hand-checked stitching. Natural shifts in grain and tone are expected and welcomed." },
-  { title: "Personal marking", text: "A small heat-stamped monogram area can be requested for selected objects. Add a note when you place a Cash on Delivery request and the studio will confirm availability." },
-  { title: "Care & repair", text: "Wipe with a soft dry cloth and condition only when the leather feels dry. For a repair assessment, contact the studio with clear photos of your piece." },
-  { title: "Delivery & Cash on Delivery", text: "Cash on Delivery is available at checkout. We will confirm your name, delivery address, and phone number before dispatch. Payment is collected once your order arrives." },
+  { title: "Specification & equipment", text: "The photos and starter prices are illustrative. Ask Panco to confirm the exact model, included equipment, battery and motor details, range, load limits, and current availability before ordering." },
+  { title: "Battery, riding & storage care", text: "Follow the manufacturer’s manual for charging, use, cleaning, and storage. Use only the charger specified as compatible by the manufacturer. Wear a helmet, follow local riding rules, keep the scooter away from immersion and standing water, and store it as instructed in the manual." },
+  { title: "Before your first ride", text: "Read the model’s manual, check the scooter and its controls, and confirm the route is permitted under local rules. For questions about a model or its equipment, contact the Panco team before ordering." },
+  { title: "Delivery & Cash on Delivery", text: "Cash on Delivery is available at checkout. We will confirm your name, delivery address, phone number, model availability, and order details before dispatch. Payment is collected once your order arrives." },
 ];
 
 const arabicDetailItems = [
-  { title: "المواد والصناعة", text: "جلد طبيعي مدبوغ نباتياً، وقطع معدنية متينة، وحواف مصقولة يدوياً، وخياطة مفحوصة بعناية. اختلافات الحبيبات واللون الطبيعية جزء من جمال القطعة." },
-  { title: "الوسم الشخصي", text: "يمكن طلب مساحة صغيرة لوضع الأحرف الأولى لبعض القطع. أضف ملاحظة عند تقديم طلب الدفع عند الاستلام، وسيؤكد الاستوديو التوفر." },
-  { title: "العناية والإصلاح", text: "امسح بقطعة قماش ناعمة وجافة، واستخدم مرطب الجلد فقط عندما يشعر الجلد بالجفاف. لطلب الإصلاح، تواصل مع الاستوديو بصور واضحة للقطعة." },
-  { title: "التوصيل والدفع عند الاستلام", text: "الدفع عند الاستلام متاح عند الطلب. نؤكد الاسم والعنوان ورقم الهاتف قبل الشحن، ويُدفع المبلغ عند وصول الطلب." },
+  { title: "المواصفات والتجهيزات", text: "الصور والأسعار الأولية توضيحية. تواصل مع فريق بانكو لتأكيد الطراز والتجهيزات المرفقة وتفاصيل البطارية والمحرك والمدى وحدود الحمولة والتوفر الحالي قبل الطلب." },
+  { title: "العناية بالبطارية والقيادة والتخزين", text: "اتبع دليل الشركة المصنّعة للشحن والاستخدام والتنظيف والتخزين. استخدم الشاحن الذي تؤكد الشركة توافقه مع الطراز فقط. ارتدِ خوذة، واتبع القواعد المحلية للقيادة، وتجنب غمر السكوتر بالماء أو تعريضه للمياه الراكدة، وخزّنه وفقاً للدليل." },
+  { title: "قبل أول رحلة", text: "اقرأ دليل الطراز، وافحص السكوتر وأدوات التحكم، وتأكد من أن مسارك مسموح به وفق القواعد المحلية. لأي سؤال عن الطراز أو تجهيزاته، تواصل مع فريق بانكو قبل الطلب." },
+  { title: "التوصيل والدفع عند الاستلام", text: "الدفع عند الاستلام متاح عند الطلب. نؤكد الاسم والعنوان ورقم الهاتف وتوفر الطراز وتفاصيل الطلب قبل الشحن، ويُدفع المبلغ عند وصول الطلب." },
 ];
 
 const frenchDetailItems = [
-  { title: "Matières et construction", text: "Cuir pleine fleur tanné végétal, pièces solides, tranches polies à la main et coutures contrôlées une à une. Les variations naturelles du grain et de la teinte sont attendues et bienvenues." },
-  { title: "Marquage personnel", text: "Une petite zone de marquage à chaud peut être demandée pour certains objets. Ajoutez une note à votre demande et l’atelier confirmera la disponibilité." },
-  { title: "Soin et réparation", text: "Essuyez avec un chiffon doux et sec et nourrissez le cuir seulement lorsqu’il paraît sec. Pour une réparation, contactez l’atelier avec des photos nettes de votre pièce." },
-  { title: "Livraison et paiement", text: "Le paiement à la livraison est disponible à la commande. Nous confirmons votre nom, votre adresse et votre téléphone avant l’expédition ; le paiement est collecté à l’arrivée." },
+  { title: "Spécifications et équipements", text: "Les photos et prix de départ sont illustratifs. Avant de commander, demandez à Panco de confirmer le modèle exact, les équipements inclus, les détails de batterie et de moteur, l’autonomie, la charge maximale et la disponibilité." },
+  { title: "Batterie, conduite et rangement", text: "Suivez le manuel du fabricant pour la charge, l’utilisation, le nettoyage et le rangement. Utilisez uniquement le chargeur déclaré compatible par le fabricant. Portez un casque, respectez les règles locales, évitez toute immersion ou eau stagnante et rangez la trottinette conformément au manuel." },
+  { title: "Avant le premier trajet", text: "Lisez le manuel du modèle, vérifiez la trottinette et ses commandes, et assurez-vous que votre itinéraire est autorisé par les règles locales. Pour toute question sur un modèle ou ses équipements, contactez l’équipe Panco avant de commander." },
+  { title: "Livraison et paiement", text: "Le paiement à la livraison est disponible à la commande. Nous confirmons votre nom, votre adresse, votre téléphone, la disponibilité du modèle et les détails de commande avant l’expédition ; le paiement est collecté à l’arrivée." },
 ];
 
 type CompletedOrder = {
@@ -57,7 +58,8 @@ export default function ProductDetail() {
   const copy = productCopy[locale];
   const isArabic = locale === "ar";
   const isFrench = locale === "fr";
-  const rawProduct = products.find(item => item.slug === params?.slug) ?? getProduct(params?.slug ?? "") ?? catalogProducts[0];
+  const requestedProduct = products.find(item => item.slug === params?.slug);
+  const rawProduct = requestedProduct ?? products[0] ?? scooterProducts[0];
   const product = localizeProduct(rawProduct, locale);
   const localizedProducts = products.map((item) => localizeProduct(item, locale));
   const [selectedImage, setSelectedImage] = useState(product.gallery[0]);
@@ -74,11 +76,11 @@ export default function ProductDetail() {
       productName: product.name,
       productPrice: product.price,
       productImageUrl: product.image,
-      color: product.colors[0]?.name ?? "Studio selection",
+      color: product.colors[0]?.name ?? "Graphite",
       quantity: 1,
       customerName: "Panco preview",
       phone: "+212 600 000 000",
-      address: "Studio preview",
+      address: "Panco preview address",
       city: "Marrakech",
     };
   });
@@ -93,20 +95,11 @@ export default function ProductDetail() {
   useEffect(() => {
     setSelectedImage(product.gallery[0]);
     setSelectedColor(product.colors[0]);
-  }, [locale, rawProduct.slug]);
+  }, [locale, rawProduct.slug, product.gallery[0], product.colors[0]?.image, product.colors[0]?.name]);
 
   const selectColor = (color: typeof product.colors[number]) => {
     setSelectedColor(color);
     setSelectedImage(color.image);
-  };
-
-  const orderTotal = (price: string, count: number) => {
-    const numeric = Number(price.replace(/[^\d.,]/g, "").replace(",", "."));
-    if (!Number.isFinite(numeric)) return `${price} × ${count}`;
-    const prefix = price.match(/^[^\d]+/)?.[0] ?? "";
-    const suffix = price.match(/[^\d.,]+$/)?.[0] ?? "";
-    const total = numeric * count;
-    return `${prefix}${total.toFixed(Number.isInteger(total) ? 0 : 2)}${suffix}`;
   };
 
   const closeCompletedOrder = () => {
@@ -116,15 +109,22 @@ export default function ProductDetail() {
   };
 
   const successCopy = isArabic
-    ? { reference: "مرجع الطلب", thanks: "شكرًا،", received: "وصل طلب الدفع عند الاستلام إلى بانكو. سنتصل لتأكيد العنوان وموعد التوصيل.", status: "حالة الطلب", new: "تم استلام الطلب", confirm: "تأكيد بانكو", courier: "تسليم إلى المندوب", summary: "ملخص الطلب", variant: "اللون", quantity: "الكمية", unit: "سعر القطعة", total: "المجموع", shipping: "وجهة التوصيل", contact: "قناة التواصل", return: "العودة إلى القطعة" }
+    ? { reference: "مرجع الطلب", thanks: "شكرًا،", received: "وصل طلب السكوتر إلى بانكو. سيتواصل فريقنا معك لتأكيد توفر الطراز وتفاصيل التوصيل.", status: "حالة الطلب", new: "تم استلام الطلب", confirm: "تأكيد بانكو", courier: "تسليم إلى المندوب", summary: "ملخص الطلب", variant: "اللون", quantity: "الكمية", unit: "سعر المنتج", total: "المجموع", shipping: "وجهة التوصيل", contact: "قناة التواصل", return: "العودة إلى المنتج" }
     : isFrench
-      ? { reference: "Référence de commande", thanks: "Merci,", received: "Votre demande de paiement à la livraison est arrivée chez Panco. Nous vous appellerons pour confirmer l’adresse et la livraison.", status: "Statut de la demande", new: "Demande reçue", confirm: "Confirmation Panco", courier: "Remise au transporteur", summary: "Récapitulatif", variant: "Variante", quantity: "Quantité", unit: "Prix unitaire", total: "Total", shipping: "Destination", contact: "Contact", return: "Retour à l’objet" }
-      : { reference: "Order reference", thanks: "Thank you,", received: "Your Cash on Delivery request has reached Panco. We will call to confirm the address and delivery time.", status: "Order status", new: "Request received", confirm: "Panco confirmation", courier: "Courier hand-off", summary: "Order summary", variant: "Variant", quantity: "Quantity", unit: "Unit price", total: "Total to pay", shipping: "Shipping destination", contact: "Contact channel", return: "Return to the object" };
+      ? { reference: "Référence de commande", thanks: "Merci,", received: "Votre demande pour la trottinette est arrivée chez Panco. Notre équipe vous contactera pour confirmer le modèle et la livraison.", status: "Statut de la demande", new: "Demande reçue", confirm: "Confirmation Panco", courier: "Remise au transporteur", summary: "Récapitulatif", variant: "Variante", quantity: "Quantité", unit: "Prix du produit", total: "Total", shipping: "Destination", contact: "Contact", return: "Retour au produit" }
+      : { reference: "Order reference", thanks: "Thank you,", received: "Your scooter request has reached Panco. Our team will contact you to confirm model availability and delivery details.", status: "Order status", new: "Request received", confirm: "Panco confirmation", courier: "Courier hand-off", summary: "Order summary", variant: "Variant", quantity: "Quantity", unit: "Product price", total: "Total to pay", shipping: "Shipping destination", contact: "Contact channel", return: "Return to product" };
+
+  if (!requestedProduct) {
+    return <div className="product-page" dir={direction}>
+      <div className="product-page__bar"><Link href="/" className="product-page__back"><ArrowLeft size={14} /> {copy.back}</Link><span>{copy.ledger}</span></div>
+      <main className="panco-order-success"><section className="panco-order-success__main"><h1>{isArabic ? "الطراز غير متاح" : isFrench ? "Modèle introuvable" : "Model not found"}</h1><p className="panco-order-success__intro">{isArabic ? "لم نتمكن من العثور على هذا الطراز. عُد إلى قائمة السكوترات للاطلاع على المنتجات المتاحة." : isFrench ? "Nous n’avons pas trouvé ce modèle. Revenez à la gamme pour consulter les produits disponibles." : "We couldn’t find this model. Return to the scooter range to view available products."}</p><Link href="/#shop">{copy.viewEdit} <ArrowRight size={15} /></Link></section></main>
+    </div>;
+  }
 
   if (completedOrder) {
     return <div className="product-page product-page--complete" dir={direction}>
       <div className="product-page__bar"><Link href="/" className="product-page__back"><ArrowLeft size={14} /> {copy.back}</Link><span>{copy.available}</span><span>{copy.ledger}</span></div>
-      <header className="product-page__nav"><Link href="/" className="product-page__brand"><PancoLogo variant="dark" /></Link><div><Link href="/#shop">{isArabic ? "المتجر" : isFrench ? "Boutique" : "Shop"}</Link><Link href="/#story">{isArabic ? "الاستوديو" : isFrench ? "Atelier" : "Studio"}</Link><Link href="/contact">{isArabic ? "تواصل" : isFrench ? "Contact" : "Contact"}</Link><button type="button" onClick={() => setBagOpen(true)}><ShoppingBag size={19} /></button></div></header>
+      <header className="product-page__nav"><Link href="/" className="product-page__brand"><PancoLogo variant="dark" /></Link><div><Link href="/#shop">{isArabic ? "المتجر" : isFrench ? "Boutique" : "Shop"}</Link><Link href="/#story">{isArabic ? "عن بانكو" : isFrench ? "À propos de Panco" : "About Panco"}</Link><Link href="/contact">{isArabic ? "تواصل" : isFrench ? "Contact" : "Contact"}</Link><button type="button" onClick={() => setBagOpen(true)}><ShoppingBag size={19} /></button></div></header>
       <main className="panco-order-success">
         <section className="panco-order-success__main">
           <div className="panco-order-success__reference"><span><Check size={18} /></span><p>{successCopy.reference} #{completedOrder.orderReference}</p></div>
@@ -134,7 +134,7 @@ export default function ProductDetail() {
           <div className="panco-order-success__details"><article><p>{successCopy.shipping}</p><b>{completedOrder.address}<br />{completedOrder.city}</b></article><article><p>{successCopy.contact}</p><b>{completedOrder.customerName}<br />{completedOrder.phone}</b></article></div>
           <button type="button" onClick={closeCompletedOrder}>{successCopy.return} <ArrowRight size={15} /></button>
         </section>
-        <aside className="panco-order-summary"><h2>{successCopy.summary}</h2><div className="panco-order-summary__item"><img src={completedOrder.productImageUrl} alt={completedOrder.productName} /><div><b>{completedOrder.productName}</b><span>{completedOrder.color} · ×{completedOrder.quantity}</span></div><strong>{completedOrder.productPrice}</strong></div><dl><div><dt>{successCopy.unit}</dt><dd>{completedOrder.productPrice}</dd></div><div><dt>{successCopy.quantity}</dt><dd>×{completedOrder.quantity}</dd></div><div className="panco-order-summary__total"><dt>{successCopy.total}</dt><dd>{orderTotal(completedOrder.productPrice, completedOrder.quantity)}</dd></div></dl></aside>
+        <aside className="panco-order-summary"><h2>{successCopy.summary}</h2><div className="panco-order-summary__item"><img src={completedOrder.productImageUrl} alt={completedOrder.productName} /><div><b>{completedOrder.productName}</b><span>{completedOrder.color} · ×{completedOrder.quantity}</span></div><strong>{completedOrder.productPrice}</strong></div><dl><div><dt>{successCopy.unit}</dt><dd>{completedOrder.productPrice}</dd></div><div><dt>{successCopy.quantity}</dt><dd>×{completedOrder.quantity}</dd></div><div className="panco-order-summary__total"><dt>{successCopy.total}</dt><dd>{formatOrderTotal(completedOrder.productPrice, completedOrder.quantity)}</dd></div></dl></aside>
       </main>
     </div>;
   }
@@ -142,9 +142,9 @@ export default function ProductDetail() {
   return (
     <div className="product-page" dir={direction}>
       <div className="product-page__bar"><Link href="/" className="product-page__back"><ArrowLeft size={14} /> {copy.back}</Link><span>{copy.available}</span><span>{copy.ledger}</span></div>
-      <header className="product-page__nav"><Link href="/" className="product-page__brand"><PancoLogo variant="dark" /></Link><div><Link href="/#shop">{isArabic ? "المتجر" : isFrench ? "Boutique" : "Shop"}</Link><Link href="/#story">{isArabic ? "الاستوديو" : isFrench ? "Atelier" : "Studio"}</Link><Link href="/contact">{isArabic ? "تواصل" : isFrench ? "Contact" : "Contact"}</Link><button type="button" onClick={() => setBagOpen(true)}><ShoppingBag size={19} /> {bagOpen ? "" : quantity}</button></div></header>
+      <header className="product-page__nav"><Link href="/" className="product-page__brand"><PancoLogo variant="dark" /></Link><div><Link href="/#shop">{isArabic ? "المتجر" : isFrench ? "Boutique" : "Shop"}</Link><Link href="/#story">{isArabic ? "عن بانكو" : isFrench ? "À propos de Panco" : "About Panco"}</Link><Link href="/contact">{isArabic ? "تواصل" : isFrench ? "Contact" : "Contact"}</Link><button type="button" onClick={() => setBagOpen(true)}><ShoppingBag size={19} /> {bagOpen ? "" : quantity}</button></div></header>
 
-      <section className="mobile-product-ledger"><div className="mobile-product-ledger__row"><p>{product.category} / {isArabic ? "بانكو" : "Panco"}</p><span>{locale === "ar" ? "رقم القطعة" : "Object no."} {String(products.findIndex(item => item.slug === product.slug) + 1).padStart(2, "0")}</span></div><div><h1>{product.name}</h1><div><b>{product.price}</b>{product.was && <del>{product.was}</del>}<small>{copy.available}</small></div></div></section>
+      <section className="mobile-product-ledger"><div className="mobile-product-ledger__row"><p>{product.category} / {isArabic ? "بانكو" : "Panco"}</p><span>{isArabic ? "المنتج رقم" : isFrench ? "Produit n°" : "Product no."} {String(Math.max(0, products.findIndex(item => item.slug === product.slug)) + 1).padStart(2, "0")}</span></div><div><h1>{product.name}</h1><div><b>{product.price}</b>{product.was && <del>{product.was}</del>}<small>{copy.available}</small></div></div></section>
 
       <main className="product-detail">
         <section className="product-detail__gallery">
@@ -172,14 +172,14 @@ export default function ProductDetail() {
         </aside>
       </main>
 
-      <section className="product-reviews"><div><p className="detail-kicker">{copy.customerNotes}</p><h2>{copy.noNotes.split("\n").map((line, index) => index === 1 ? <em key={line}>{line}</em> : <span key={line}>{line}<br /></span>)}</h2><p>{copy.noNotesBody}</p></div><a href="mailto:hello@panco.example" className="review-contact">{copy.ask} <ArrowRight size={15} /></a></section>
+      <section className="product-reviews"><div><p className="detail-kicker">{copy.customerNotes}</p><h2>{copy.noNotes.split("\n").map((line, index) => index === 1 ? <em key={line}>{line}</em> : <span key={line}>{line}<br /></span>)}</h2><p>{copy.noNotesBody}</p></div><Link href="/contact" className="review-contact">{copy.ask} <ArrowRight size={15} /></Link></section>
 
-      <section className="related-section"><div className="related-section__head"><div><p className="detail-kicker">{isArabic ? "اختيارات الاستوديو" : isFrench ? "Sélection de l’atelier" : "Curated selection"}</p><h2>{copy.related.split("\n").map((line, index) => index === 1 ? <em key={line}>{line}</em> : <span key={line}>{line}<br /></span>)}</h2></div><Link href="/#shop">{copy.viewEdit} <ArrowRight size={15} /></Link></div><div className="related-grid">{localizedProducts.filter((item) => item.slug !== product.slug).slice(0, 3).map((item) => <Link href={`/products/${item.slug}`} className="related-card" key={item.slug}><div><img src={item.image} alt={item.name} /><span>{isArabic ? "عرض القطعة" : isFrench ? "Voir l’objet" : "View object"} <ArrowRight size={15} /></span></div><p>{item.category}</p><h3>{item.name}</h3><b>{item.price}</b></Link>)}</div></section>
+      <section className="related-section"><div className="related-section__head"><div><p className="detail-kicker">{isArabic ? "سكوترات أخرى" : isFrench ? "Autres trottinettes" : "More scooters"}</p><h2>{copy.related.split("\n").map((line, index) => index === 1 ? <em key={line}>{line}</em> : <span key={line}>{line}<br /></span>)}</h2></div><Link href="/#shop">{copy.viewEdit} <ArrowRight size={15} /></Link></div><div className="related-grid">{localizedProducts.filter((item) => item.slug !== product.slug).slice(0, 3).map((item) => <Link href={`/products/${item.slug}`} className="related-card" key={item.slug}><div><img src={item.image} alt={item.name} /><span>{isArabic ? "عرض السكوتر" : isFrench ? "Voir la trottinette" : "View scooter"} <ArrowRight size={15} /></span></div><p>{item.category}</p><h3>{item.name}</h3><b>{item.price}</b></Link>)}</div></section>
       <footer className="product-footer product-footer--full">
-        <div className="product-footer__statement"><Link href="/"><span className="brand-monogram brand-monogram--footer" aria-hidden="true">P</span> Panco</Link><p>{isArabic ? "قطع ترافقك في الطريق الطويل. مصنوعة بعناية لتكتسب شخصيتها مع الاستعمال." : isFrench ? "Des objets pour le long chemin. Finis à la main avec retenue, dessinés pour gagner du caractère avec l’usage." : "Objects for the long way home. Hand-finished with restraint, designed to gain character with use."}</p><button type="button" onClick={() => setLocale(locale === "ar" ? "en" : locale === "fr" ? "en" : "ar")}><Globe2 size={14} /> {isArabic ? "English" : isFrench ? "English" : "العربية"}</button></div>
-        <div className="product-footer__links"><div><p>{isArabic ? "استكشاف" : isFrench ? "Explorer" : "Exploration"}</p><Link href="/#shop">{isArabic ? "تسوّق التشكيلة" : isFrench ? "Voir la sélection" : "Shop the edit"}</Link><Link href="/#story">{isArabic ? "ملاحظات الاستوديو" : isFrench ? "Notes de l’atelier" : "Studio notes"}</Link><Link href="/#journal">{isArabic ? "المجلة" : "Journal"}</Link><Link href="/contact">{isArabic ? "تواصل معنا" : isFrench ? "Contacter Panco" : "Contact Panco"}</Link></div><div><p>{isArabic ? "عملي" : isFrench ? "Pratique" : "Practical"}</p><a href="#product-details">{isArabic ? "العناية والإصلاح" : isFrench ? "Soin et réparation" : "Care & repair"}</a><a href="#product-details">{isArabic ? "تفاصيل التوصيل" : isFrench ? "Détails de livraison" : "Delivery details"}</a><a href="#product-details">{copy.cashTitle}</a><Link href="/admin">{isArabic ? "لوحة الكتالوج" : isFrench ? "Gestion du catalogue" : "Catalog desk"}</Link></div></div>
-        <div className="product-footer__newsletter"><p>{isArabic ? "ابقَ على تواصل" : isFrench ? "Rester en contact" : "Stay connected"}</p><h2>{isArabic ? "رسائل متفرقة\nمن الاستوديو." : isFrench ? "Quelques nouvelles\nde l’atelier." : "Occasional notes\nfrom the studio."}</h2><NewsletterSignup locale={locale} compact /></div>
-        <div className="product-footer__base"><span>© 2026 Panco</span><span>{isArabic ? "صُنع ببطء. استُخدم جيداً." : isFrench ? "Fait lentement. Bien porté." : "Made slowly. Used well."}</span></div>
+        <div className="product-footer__statement"><Link href="/"><span className="brand-monogram brand-monogram--footer" aria-hidden="true">P</span> Panco</Link><p>{isArabic ? "سكوترات كهربائية لمشاويرك اليومية. اختر الطراز المناسب لاحتياجاتك بعد مراجعة تفاصيله." : isFrench ? "Des trottinettes électriques pour vos trajets quotidiens. Choisissez votre modèle après avoir vérifié ses détails." : "Electric scooters for everyday journeys. Choose a model after reviewing its details."}</p><button type="button" onClick={() => setLocale(locale === "ar" ? "en" : locale === "fr" ? "en" : "ar")}><Globe2 size={14} /> {isArabic ? "English" : isFrench ? "English" : "العربية"}</button></div>
+        <div className="product-footer__links"><div><p>{isArabic ? "استكشاف" : isFrench ? "Explorer" : "Explore"}</p><Link href="/#shop">{isArabic ? "تسوّق السكوترات" : isFrench ? "Voir les trottinettes" : "Shop scooters"}</Link><Link href="/#story">{isArabic ? "عن بانكو" : isFrench ? "À propos de Panco" : "About Panco"}</Link><Link href="/#journal">{isArabic ? "ملاحظات القيادة" : isFrench ? "Notes de conduite" : "Ride notes"}</Link><Link href="/contact">{isArabic ? "تواصل معنا" : isFrench ? "Contacter Panco" : "Contact Panco"}</Link></div><div><p>{isArabic ? "معلومات" : isFrench ? "Informations" : "Information"}</p><a href="#product-details">{isArabic ? "المواصفات والتجهيزات" : isFrench ? "Spécifications et équipements" : "Specifications & equipment"}</a><a href="#product-details">{isArabic ? "العناية بالبطارية والقيادة" : isFrench ? "Batterie et conduite" : "Battery & riding care"}</a><a href="#product-details">{copy.cashTitle}</a><Link href="/admin">{isArabic ? "إدارة المنتجات" : isFrench ? "Gestion des produits" : "Product management"}</Link></div></div>
+        <div className="product-footer__newsletter"><p>{isArabic ? "ابقَ على تواصل" : isFrench ? "Rester en contact" : "Stay connected"}</p><h2>{isArabic ? "أخبار متفرقة\nمن بانكو." : isFrench ? "Quelques nouvelles\nde Panco." : "Occasional notes\nfrom Panco."}</h2><NewsletterSignup locale={locale} compact /></div>
+        <div className="product-footer__base"><span>© 2026 Panco</span><span>{isArabic ? "تنقل يومي. اختر بعناية." : isFrench ? "La mobilité au quotidien. Choisissez avec soin." : "Everyday mobility. Choose with care."}</span></div>
       </footer>
 
       {bagOpen && <div className="detail-bag-modal" role="dialog" aria-modal="true"><div><button type="button" className="detail-bag-modal__close" onClick={() => setBagOpen(false)}>{locale === "ar" ? "إغلاق" : "Close"}</button><span><Check size={21} /></span><p className="detail-kicker">{copy.added}</p><h2>{product.name}</h2><small>{selectedColor.name} / {copy.quantity} {quantity}</small><div className="detail-bag-modal__summary"><img src={selectedColor.image} alt="" /><div><b>{product.name}</b><p>{selectedColor.name}</p><strong>{product.price}</strong></div></div><button type="button" className="detail-bag-modal__checkout" onClick={() => { setBagOpen(false); setDirectOrderOpen(true); setRequestSent(false); }}>{copy.continueCod} <ArrowRight size={15} /></button><button type="button" className="detail-bag-modal__continue" onClick={() => setBagOpen(false)}>{copy.keepBrowsing}</button></div></div>}

@@ -1,62 +1,86 @@
 import type { Locale } from "@/contexts/LocaleContext";
 import type { Product } from "@/lib/catalog";
+import { scooterProducts } from "@shared/scooterCatalog";
 
 type ProductCopy = Pick<Product, "name" | "category" | "description" | "highlights"> & {
   colors: Record<string, string>;
   tag?: string;
 };
 
+const scooterSlugs = {
+  urban: "panco-urban",
+  cityPro: "panco-city-pro",
+  foldX: "panco-fold-x",
+  cargo: "panco-cargo",
+} as const;
+
 const arabicProducts: Record<string, ProductCopy> = {
-  "atlas-card-wallet": {
-    name: "محفظة أطلس للبطاقات",
-    category: "إكسسوارات جلدية صغيرة",
-    tag: "جديد",
-    description: "محفظة صغيرة للبطاقات والنقود والتفاصيل اليومية الأقرب إليك. خفيفة في اليد، متوازنة في شكلها، وتزداد جمالاً مع الاستعمال.",
-    highlights: ["أربع فتحات للبطاقات وجيب مطوي للنقود", "جلد طبيعي مدبوغ نباتياً", "حواف مصقولة يدوياً وخياطة سرجية", "حجم مناسب للجيب الأمامي"],
-    colors: { Oxblood: "خمري داكن", "Night brown": "بني ليلي" },
+  [scooterSlugs.urban]: {
+    name: "Panco Urban", category: "سكوتر كهربائي حضري", tag: "نموذج للمعاينة",
+    description: "فكرة سكوتر كهربائي حضري للمشاوير اليومية. الصورة والسعر الأولي توضيحيان وليسا مواصفات مؤكدة لمنتج فعلي. يرجى تأكيد الطراز والتجهيزات والتوفر مع فريق بانكو قبل الطلب.",
+    highlights: ["مناسب للمشاوير اليومية في المدينة", "تصميم عملي للتنقل الحضري", "تفاصيل قيادة واضحة وسهلة الاستخدام", "يرجى مراجعة مواصفات النسخة المعروضة قبل الشراء"],
+    colors: { Black: "أسود", Graphite: "رمادي غرافيتي", Sand: "رملي", Blue: "أزرق", Silver: "فضي", Olive: "زيتي" },
   },
-  "morrow-tote": {
-    name: "حقيبة مورو اليومية",
-    category: "حمل يومي",
-    description: "حقيبة يومية رحبة تجمع بين النعومة والبساطة العملية. صُممت للدفتر وطبقة إضافية وكل ما يجعل اليوم أكثر سهولة.",
-    highlights: ["إغلاق مغناطيسي علوي", "جيب داخلي معلّق", "أحزمة كتف مريحة", "قطع معدنية من النحاس الصلب"],
-    colors: { Saddle: "بني سرج", Umber: "بني ترابي" },
+  [scooterSlugs.cityPro]: {
+    name: "Panco City Pro", category: "سكوتر كهربائي للتنقل اليومي", tag: "نموذج للمعاينة",
+    description: "فكرة سكوتر كهربائي للرحلات اليومية. الصورة والسعر الأولي توضيحيان ولا يؤكدان منتجاً أو تجهيزات فعلية. يرجى تأكيد المواصفات والتوفر مع فريق بانكو قبل الطلب.",
+    highlights: ["مصمم للرحلات اليومية داخل المدينة", "تصميم عملي للتنقل المعتاد", "تعرّف على التجهيزات حسب النسخة المعروضة", "يرجى مراجعة مواصفات النسخة المعروضة قبل الشراء"],
+    colors: { Black: "أسود", Graphite: "رمادي غرافيتي", Sand: "رملي", Blue: "أزرق", Silver: "فضي", Olive: "زيتي" },
   },
-  "rook-field-bag": {
-    name: "حقيبة روك الميدانية",
-    category: "حقيبة كتف",
-    tag: "اختيار الاستوديو",
-    description: "حقيبة عملية بحجم ميداني للأشياء التي يجب أن تبقى في المتناول. يحمل شكلها الهادئ بنية اليوم دون أن يطلب الانتباه.",
-    highlights: ["حزام كتف قابل للتعديل", "جيب أمامي عملي", "بطانة داخلية ناعمة", "صناعة محدودة داخل الورشة"],
-    colors: { Cedar: "خشب الأرز", Chestnut: "كستنائي" },
+  [scooterSlugs.foldX]: {
+    name: "Panco Fold X", category: "سكوتر كهربائي قابل للطي", tag: "نموذج للمعاينة",
+    description: "فكرة سكوتر كهربائي قابل للطي للمشاوير التي تتطلب تخزيناً عملياً. الصورة والسعر الأولي توضيحيان ولا يؤكدان منتجاً أو مواصفات فعلية. يرجى تأكيد التفاصيل والتوفر مع فريق بانكو قبل الطلب.",
+    highlights: ["تصميم قابل للطي", "يساعد على تخزين السكوتر عند عدم الاستخدام", "ملائم لإضافته إلى روتين التنقل اليومي", "يرجى مراجعة مواصفات النسخة المعروضة قبل الشراء"],
+    colors: { Black: "أسود", Graphite: "رمادي غرافيتي", Sand: "رملي", Blue: "أزرق", Silver: "فضي", Olive: "زيتي" },
   },
-  "long-mile-duffle": {
-    name: "حقيبة لونغ مايل للسفر",
-    category: "حمل نهاية الأسبوع",
-    description: "حقيبة سفر ناعمة لليلة بعيدة أو أيام قليلة خارج المألوف. حمل متوازن وسحابات متينة وشكل يزداد جمالاً مع كل رحلة.",
-    highlights: ["فتحة سحاب واسعة", "حزام كتف قابل للإزالة", "قاعدة جلدية مقوّاة", "أبعاد مناسبة لمقصورة الطائرة"],
-    colors: { Oxhide: "جلد ثور", "Dark umber": "بني ترابي داكن" },
+  [scooterSlugs.cargo]: {
+    name: "Panco Cargo", category: "سكوتر كهربائي متعدد الاستخدامات", tag: "نموذج للمعاينة",
+    description: "فكرة سكوتر كهربائي للاستخدامات المتنوعة. الصورة والسعر الأولي توضيحيان ولا يؤكدان منتجاً أو قدرة حمولة فعلية. يرجى تأكيد التجهيزات والحدود والتوفر مع فريق بانكو قبل الطلب.",
+    highlights: ["تصميم عملي للاستخدام اليومي", "توجه متعدد الاستخدامات داخل المدينة", "تحقق من التجهيزات المضمنة في النسخة المعروضة", "يرجى مراجعة مواصفات النسخة المعروضة قبل الشراء"],
+    colors: { Black: "أسود", Graphite: "رمادي غرافيتي", Sand: "رملي", Blue: "أزرق", Silver: "فضي", Olive: "زيتي" },
   },
 };
 
 const frenchProducts: Record<string, ProductCopy> = {
-  "atlas-card-wallet": { name: "Porte-cartes Atlas", category: "Petite maroquinerie", tag: "Nouveau", description: "Un portefeuille compact pour les cartes, les billets et les petits rituels du quotidien. Léger en main, souplement structuré, il se patine avec l’usage.", highlights: ["Quatre fentes pour cartes et une poche à billets", "Cuir pleine fleur tanné végétal", "Tranches polies à la main et couture sellier", "Format adapté à la poche avant"], colors: { Oxblood: "Bordeaux", "Night brown": "Brun nuit" } },
-  "morrow-tote": { name: "Cabas Morrow", category: "Porté quotidien", description: "Un cabas généreux qui équilibre proportions souples et utilité simple. Pensé pour un carnet, une couche et tout ce qui fait fonctionner une journée.", highlights: ["Fermeture aimantée", "Poche intérieure suspendue", "Anses confortables", "Pièces en laiton massif"], colors: { Saddle: "Cognac", Umber: "Terre d’ombre" } },
-  "rook-field-bag": { name: "Sac de terrain Rook", category: "Sac bandoulière", tag: "Sélection studio", description: "Un sac de terrain pour garder l’essentiel à portée de main. Sa silhouette compacte porte l’architecture d’une journée sans attirer l’attention.", highlights: ["Bandoulière réglable", "Poche utilitaire avant", "Intérieur doublé souple", "Fabriqué en petite série"], colors: { Cedar: "Cèdre", Chestnut: "Châtaigne" } },
-  "long-mile-duffle": { name: "Sac de voyage Long Mile", category: "Week-end", description: "Un sac souple pour une belle nuit ailleurs ou quelques jours hors de l’ordinaire. Porté équilibré, fermetures solides et forme qui s’embellit à chaque voyage.", highlights: ["Large ouverture zippée", "Bandoulière amovible", "Base en cuir renforcée", "Dimensions cabine"], colors: { Oxhide: "Cuir brun", "Dark umber": "Brun foncé" } },
+  [scooterSlugs.urban]: {
+    name: "Panco Urban", category: "Trottinette électrique urbaine", tag: "Modèle de prévisualisation",
+    description: "Un concept de trottinette électrique urbaine pour les trajets quotidiens. La photo et le prix de départ sont illustratifs et ne confirment pas un produit réel. Veuillez confirmer le modèle, les équipements et la disponibilité avec l’équipe Panco avant de commander.",
+    highlights: ["Adaptée aux déplacements quotidiens en ville", "Conception pratique pour la mobilité urbaine", "Commandes pensées pour une utilisation claire", "Consultez les caractéristiques de la version proposée avant l’achat"],
+    colors: { Black: "Noir", Graphite: "Gris graphite", Sand: "Sable", Blue: "Bleu", Silver: "Argent", Olive: "Olive" },
+  },
+  [scooterSlugs.cityPro]: {
+    name: "Panco City Pro", category: "Trottinette électrique pour les trajets quotidiens", tag: "Modèle de prévisualisation",
+    description: "Un concept de trottinette électrique pour les déplacements quotidiens. La photo et le prix de départ sont illustratifs et ne confirment ni un produit réel ni ses équipements. Veuillez confirmer les détails et la disponibilité avec l’équipe Panco avant de commander.",
+    highlights: ["Conçue pour les trajets quotidiens en ville", "Format pratique pour les déplacements réguliers", "Équipements à vérifier selon la version proposée", "Consultez les caractéristiques de la version proposée avant l’achat"],
+    colors: { Black: "Noir", Graphite: "Gris graphite", Sand: "Sable", Blue: "Bleu", Silver: "Argent", Olive: "Olive" },
+  },
+  [scooterSlugs.foldX]: {
+    name: "Panco Fold X", category: "Trottinette électrique pliable", tag: "Modèle de prévisualisation",
+    description: "Un concept de trottinette électrique pliable pour les trajets qui nécessitent un rangement pratique. La photo et le prix de départ sont illustratifs et ne confirment pas un produit réel. Veuillez confirmer les détails et la disponibilité avec l’équipe Panco avant de commander.",
+    highlights: ["Conception pliable", "Facilite le rangement lorsqu’elle n’est pas utilisée", "S’intègre aux déplacements quotidiens", "Consultez les caractéristiques de la version proposée avant l’achat"],
+    colors: { Black: "Noir", Graphite: "Gris graphite", Sand: "Sable", Blue: "Bleu", Silver: "Argent", Olive: "Olive" },
+  },
+  [scooterSlugs.cargo]: {
+    name: "Panco Cargo", category: "Trottinette électrique utilitaire", tag: "Modèle de prévisualisation",
+    description: "Un concept de trottinette électrique utilitaire. La photo et le prix de départ sont illustratifs et ne confirment ni un produit réel ni une capacité de charge. Veuillez confirmer les équipements, limites et disponibilités avec l’équipe Panco avant de commander.",
+    highlights: ["Conception pratique pour un usage quotidien", "Pensée pour différents besoins de déplacement en ville", "Vérifiez les équipements inclus dans la version proposée", "Consultez les caractéristiques de la version proposée avant l’achat"],
+    colors: { Black: "Noir", Graphite: "Gris graphite", Sand: "Sable", Blue: "Bleu", Silver: "Argent", Olive: "Olive" },
+  },
 };
 
 export function localizeProduct(product: Product, locale: Locale): Product {
   const collection = locale === "ar" ? arabicProducts : locale === "fr" ? frenchProducts : undefined;
   if (!collection?.[product.slug]) return product;
   const copy = collection[product.slug];
+  const starter = scooterProducts.find(item => item.slug === product.slug);
+  const sameHighlights = (first: string[], second: string[]) => first.length === second.length && first.every((value, index) => value === second[index]);
   return {
     ...product,
-    name: copy.name,
-    category: copy.category,
-    tag: copy.tag,
-    description: copy.description,
-    highlights: copy.highlights,
+    name: starter && product.name === starter.name ? copy.name : product.name,
+    category: starter && product.category === starter.category ? copy.category : product.category,
+    tag: starter && product.tag === starter.tag ? copy.tag : product.tag,
+    description: starter && product.description === starter.description ? copy.description : product.description,
+    highlights: starter && sameHighlights(product.highlights, starter.highlights) ? copy.highlights : product.highlights,
     colors: product.colors.map(color => ({ ...color, name: copy.colors[color.name] ?? color.name })),
   };
 }
@@ -64,65 +88,65 @@ export function localizeProduct(product: Product, locale: Locale): Product {
 export const homeCopy = {
   en: {
     locale: "English",
-    localeDetail: "International",
-    promo: ["Complimentary delivery over $150", "Cash on Delivery available", "Small-run objects, dispatched weekly"],
-    nav: { shop: "Shop", studio: "Studio", journal: "Journal" },
+    localeDetail: "Morocco & beyond",
+    promo: ["Electric scooters for everyday rides", "Cash on Delivery available", "Explore the Panco scooter range"],
+    nav: { shop: "Shop", studio: "About Panco", journal: "Ride notes" },
     hero: [
-      { eyebrow: "The summer field edit", title: "Carry the day\nwith you.", note: "Slow-made companions for daily miles, night trains, and long returns.", cta: "Shop the edit" },
-      { eyebrow: "For the in-between", title: "Room for\nwhat matters.", note: "A study in soft architecture, practical pockets, and enduring leather.", cta: "Explore bags" },
-      { eyebrow: "Made by hand", title: "The evidence\nof care.", note: "Each edge is burnished, every seam considered, and nothing rushed.", cta: "Meet the makers" },
+      { eyebrow: "Electric rides for the city", title: "Make room for the ride.", note: "Explore practical electric scooters for everyday city journeys.", cta: "Shop scooters" },
+      { eyebrow: "For everyday journeys", title: "A simpler way to get around.", note: "Find a Panco scooter suited to your everyday routes and routine.", cta: "Explore scooters" },
+      { eyebrow: "Choose your Panco", title: "Built around your day.", note: "Compare the available models and review each product’s listed equipment.", cta: "Meet the range" },
     ],
     newArrivals: "New arrivals",
     everyday: "Last Products",
-    collections: "See all collections",
+    collections: "See all scooters",
     stayConnected: "Stay connected",
-    notes: "Occasional notes\nfrom the studio.",
+    notes: "Occasional notes from Panco.",
     language: "Language",
   },
   ar: {
     locale: "العربية",
-    localeDetail: "المغرب والشرق الأوسط",
-    promo: ["توصيل مجاني للطلبات فوق 150 دولار", "الدفع عند الاستلام متاح", "قطع مصنوعة بكميات محدودة"],
-    nav: { shop: "المتجر", studio: "الاستوديو", journal: "المجلة" },
+    localeDetail: "المغرب وما حوله",
+    promo: ["سكوترات كهربائية للمشاوير اليومية", "الدفع عند الاستلام متاح", "اكتشف تشكيلة سكوترات بانكو"],
+    nav: { shop: "المتجر", studio: "عن بانكو", journal: "ملاحظات القيادة" },
     hero: [
-      { eyebrow: "تشكيلة الصيف", title: "احمل يومك\nمعك.", note: "رفقاء مصنوعون بهدوء للمشاوير اليومية والرحلات والعودة الطويلة.", cta: "تسوّق التشكيلة" },
-      { eyebrow: "لما بين اللحظات", title: "مساحة\nلما يهم.", note: "دراسة في الهندسة الناعمة والجيوب العملية والجلد الذي يدوم.", cta: "اكتشف الحقائب" },
-      { eyebrow: "صنع يدوي", title: "دليل\nالعناية.", note: "كل حافة مصقولة وكل غرزة مدروسة، بلا استعجال.", cta: "تعرّف على الصنّاع" },
+      { eyebrow: "تنقل كهربائي في المدينة", title: "سكوترات لمشاوير المدينة.", note: "اكتشف سكوترات كهربائية عملية للمشاوير اليومية داخل المدينة.", cta: "تسوّق السكوترات" },
+      { eyebrow: "للمشاوير اليومية", title: "طريقة أبسط للتنقل.", note: "اختر سكوتر بانكو يناسب مساراتك وروتينك اليومي.", cta: "اكتشف السكوترات" },
+      { eyebrow: "اختر بانكو المناسب", title: "مصمم ليتماشى مع يومك.", note: "قارن الطرازات المتاحة وراجع التجهيزات المذكورة لكل منتج.", cta: "تعرّف على التشكيلة" },
     ],
     newArrivals: "وصل حديثاً",
-    everyday: "قطع\nلليوميات.",
-    collections: "كل التشكيلات",
+    everyday: "منتجاتنا",
+    collections: "اكتشف كل السكوترات",
     stayConnected: "ابقَ على تواصل",
-    notes: "رسائل متفرقة\nمن الاستوديو.",
+    notes: "رسائل متفرقة من بانكو.",
     language: "اللغة",
   },
   fr: {
     locale: "Français",
-    localeDetail: "Europe & Afrique",
-    promo: ["Livraison offerte dès 150 $", "Paiement à la livraison disponible", "Objets en petites séries, expédiés chaque semaine"],
-    nav: { shop: "Boutique", studio: "Atelier", journal: "Journal" },
+    localeDetail: "Maroc et ailleurs",
+    promo: ["Trottinettes électriques pour les trajets quotidiens", "Paiement à la livraison disponible", "Découvrez la gamme Panco"],
+    nav: { shop: "Boutique", studio: "À propos de Panco", journal: "Notes de conduite" },
     hero: [
-      { eyebrow: "L’édition d’été", title: "Emportez la journée\navec vous.", note: "Des compagnons façonnés lentement pour les trajets quotidiens, les trains de nuit et les longs retours.", cta: "Voir la sélection" },
-      { eyebrow: "Pour l’entre-deux", title: "De la place\npour l’essentiel.", note: "Une étude de proportions souples, de poches utiles et de cuir qui dure.", cta: "Explorer les sacs" },
-      { eyebrow: "Fait à la main", title: "La preuve\ndu soin.", note: "Chaque tranche est polie, chaque couture pensée, rien n’est précipité.", cta: "Rencontrer les artisans" },
+      { eyebrow: "La mobilité électrique en ville", title: "Faites place au trajet.", note: "Découvrez des trottinettes électriques pratiques pour vos déplacements en ville.", cta: "Voir les trottinettes" },
+      { eyebrow: "Pour les trajets quotidiens", title: "Une façon plus simple de se déplacer.", note: "Trouvez une trottinette Panco adaptée à vos trajets et à votre quotidien.", cta: "Explorer la gamme" },
+      { eyebrow: "Choisissez votre Panco", title: "Pensée pour votre journée.", note: "Comparez les modèles disponibles et consultez les équipements indiqués pour chacun.", cta: "Découvrir la gamme" },
     ],
     newArrivals: "Nouveautés",
-    everyday: "Objets pour\nle quotidien.",
-    collections: "Voir toutes les collections",
+    everyday: "Nos produits",
+    collections: "Voir toutes les trottinettes",
     stayConnected: "Rester en contact",
-    notes: "Quelques nouvelles\nde l’atelier.",
+    notes: "Quelques nouvelles de Panco.",
     language: "Langue",
   },
 } as const;
 
 export const productCopy = {
   en: {
-    back: "Back to the atelier", available: "Cash on Delivery available", ledger: "Panco / Product ledger", object: "Panco object", details: "Details", taxes: "Taxes and delivery calculated at confirmation.", dispatch: "Available for studio dispatch", run: "Small workshop run", color: "Color", add: "Add to bag", order: "Order with Cash on Delivery", closeOrder: "Close order details", easyOrder: "Easy order / Cash on Delivery", deliverySimple: "Delivery, made\nsimple.", deliveryNote: "Payment is collected only when your delivery arrives.", fullName: "Full name", phone: "Phone number", address: "Delivery address", city: "City", note: "Order note", confirm: "Confirm Cash on Delivery request", cashTitle: "Cash on Delivery", cashBody: "We confirm delivery details before dispatch, then the courier collects the order total at your door.", customerNotes: "Reviews", noNotes: "No reviews\nyet.", noNotesBody: "This object has no published reviews yet. When genuine customer feedback is available, it will appear here.", related: "You may also\nlike these.", viewEdit: "View the studio edit", ask: "Ask about this object", quantity: "Quantity", added: "Added to your bag", continueCod: "Continue with Cash on Delivery", keepBrowsing: "Keep browsing",
+    back: "Back to scooters", available: "Cash on Delivery available", ledger: "Panco / Product details", object: "Panco electric scooter", details: "Details", taxes: "Taxes and delivery calculated at confirmation.", dispatch: "Ask us to confirm current availability", run: "Model details vary by version", color: "Color", add: "Add to bag", order: "Order with Cash on Delivery", closeOrder: "Close order details", easyOrder: "Easy order / Cash on Delivery", deliverySimple: "Delivery, made simple.", deliveryNote: "Payment is collected only when your delivery arrives.", fullName: "Full name", phone: "Phone number", address: "Delivery address", city: "City", note: "Order note", confirm: "Confirm Cash on Delivery request", cashTitle: "Cash on Delivery", cashBody: "We confirm delivery details before dispatch, then the courier collects the order total at your door.", customerNotes: "Reviews", noNotes: "No reviews yet.", noNotesBody: "This scooter has no published reviews yet. When genuine customer feedback is available, it will appear here.", related: "You may also like these.", viewEdit: "View all scooters", ask: "Ask about this scooter", quantity: "Quantity", added: "Added to your bag", continueCod: "Continue with Cash on Delivery", keepBrowsing: "Keep browsing",
   },
   ar: {
-    back: "العودة إلى الاستوديو", available: "الدفع عند الاستلام متاح", ledger: "بانكو / سجل المنتجات", object: "قطعة من بانكو", details: "التفاصيل", taxes: "تُحسب الضرائب والتوصيل عند التأكيد.", dispatch: "متاح للشحن من الاستوديو", run: "دفعة صغيرة من الورشة", color: "اللون", add: "أضف إلى الحقيبة", order: "اطلب بالدفع عند الاستلام", closeOrder: "إغلاق تفاصيل الطلب", easyOrder: "طلب سهل / الدفع عند الاستلام", deliverySimple: "توصيل\nبكل بساطة.", deliveryNote: "يتم الدفع فقط عند وصول طلبك.", fullName: "الاسم الكامل", phone: "رقم الهاتف", address: "عنوان التوصيل", city: "المدينة", note: "ملاحظة الطلب", confirm: "تأكيد طلب الدفع عند الاستلام", cashTitle: "الدفع عند الاستلام", cashBody: "نؤكد تفاصيل التوصيل قبل الشحن، ثم يستلم المندوب قيمة الطلب عند بابك.", customerNotes: "التقييمات", noNotes: "لا توجد\nتقييمات بعد.", noNotesBody: "لا توجد تقييمات منشورة لهذه القطعة حتى الآن. ستظهر آراء العملاء الحقيقية هنا عند توفرها.", related: "قد تعجبك\nهذه القطع أيضاً.", viewEdit: "شاهد تشكيلة الاستوديو", ask: "اسأل عن هذه القطعة", quantity: "الكمية", added: "أُضيف إلى حقيبتك", continueCod: "تابع إلى الدفع عند الاستلام", keepBrowsing: "تابع التصفح",
+    back: "العودة إلى السكوترات", available: "الدفع عند الاستلام متاح", ledger: "بانكو / تفاصيل المنتج", object: "سكوتر كهربائي من بانكو", details: "التفاصيل", taxes: "تُحسب الضرائب والتوصيل عند التأكيد.", dispatch: "تواصل معنا لتأكيد التوفر الحالي", run: "قد تختلف التفاصيل حسب الطراز والنسخة", color: "اللون", add: "أضف إلى الحقيبة", order: "اطلب بالدفع عند الاستلام", closeOrder: "إغلاق تفاصيل الطلب", easyOrder: "طلب سهل / الدفع عند الاستلام", deliverySimple: "توصيل بكل بساطة.", deliveryNote: "يتم الدفع فقط عند وصول طلبك.", fullName: "الاسم الكامل", phone: "رقم الهاتف", address: "عنوان التوصيل", city: "المدينة", note: "ملاحظة الطلب", confirm: "تأكيد طلب الدفع عند الاستلام", cashTitle: "الدفع عند الاستلام", cashBody: "نؤكد تفاصيل التوصيل قبل الشحن، ثم يستلم المندوب قيمة الطلب عند بابك.", customerNotes: "التقييمات", noNotes: "لا توجد تقييمات بعد.", noNotesBody: "لا توجد تقييمات منشورة لهذا السكوتر حتى الآن. ستظهر آراء العملاء الحقيقية هنا عند توفرها.", related: "قد تعجبك هذه أيضاً.", viewEdit: "شاهد كل السكوترات", ask: "اسأل عن هذا السكوتر", quantity: "الكمية", added: "أُضيف إلى حقيبتك", continueCod: "تابع إلى الدفع عند الاستلام", keepBrowsing: "تابع التصفح",
   },
   fr: {
-    back: "Retour à l’atelier", available: "Paiement à la livraison disponible", ledger: "Panco / Registre produit", object: "Objet Panco", details: "Détails", taxes: "Taxes et livraison calculées à la confirmation.", dispatch: "Disponible pour expédition atelier", run: "Petite série d’atelier", color: "Couleur", add: "Ajouter au sac", order: "Commander avec paiement à la livraison", closeOrder: "Fermer les détails", easyOrder: "Commande simple / Paiement à la livraison", deliverySimple: "Livraison,\ntout simplement.", deliveryNote: "Le paiement est collecté seulement à la livraison.", fullName: "Nom complet", phone: "Téléphone", address: "Adresse de livraison", city: "Ville", note: "Note de commande", confirm: "Confirmer la commande à la livraison", cashTitle: "Paiement à la livraison", cashBody: "Nous confirmons les détails avant l’expédition, puis le livreur collecte le montant à votre porte.", customerNotes: "Avis", noNotes: "Pas encore\nd’avis.", noNotesBody: "Cet objet n’a pas encore d’avis publiés. Les retours authentiques apparaîtront ici lorsqu’ils seront disponibles.", related: "Vous aimerez\npeut-être aussi.", viewEdit: "Voir la sélection atelier", ask: "Poser une question sur cet objet", quantity: "Quantité", added: "Ajouté à votre sac", continueCod: "Continuer avec paiement à la livraison", keepBrowsing: "Continuer à parcourir",
+    back: "Retour aux trottinettes", available: "Paiement à la livraison disponible", ledger: "Panco / Détails du produit", object: "Trottinette électrique Panco", details: "Détails", taxes: "Taxes et livraison calculées à la confirmation.", dispatch: "Contactez-nous pour confirmer la disponibilité", run: "Les détails varient selon la version", color: "Couleur", add: "Ajouter au panier", order: "Commander avec paiement à la livraison", closeOrder: "Fermer les détails", easyOrder: "Commande simple / Paiement à la livraison", deliverySimple: "Livraison, tout simplement.", deliveryNote: "Le paiement est collecté seulement à la livraison.", fullName: "Nom complet", phone: "Téléphone", address: "Adresse de livraison", city: "Ville", note: "Note de commande", confirm: "Confirmer la commande à la livraison", cashTitle: "Paiement à la livraison", cashBody: "Nous confirmons les détails avant l’expédition, puis le livreur collecte le montant à votre porte.", customerNotes: "Avis", noNotes: "Pas encore d’avis.", noNotesBody: "Cette trottinette n’a pas encore d’avis publiés. Les retours authentiques apparaîtront ici lorsqu’ils seront disponibles.", related: "Vous aimerez peut-être aussi.", viewEdit: "Voir toutes les trottinettes", ask: "Poser une question sur cette trottinette", quantity: "Quantité", added: "Ajouté à votre panier", continueCod: "Continuer avec paiement à la livraison", keepBrowsing: "Continuer à parcourir",
   },
 } as const;
