@@ -506,96 +506,122 @@ Note: ${order.note.slice(0, 180)}` : "";
     `Delivery: ${order.address}, ${order.city}${note}`
   ].join("\n").slice(0, 1024);
 }
+async function sendTelegramOrderAlert(order, botToken, chatId) {
+  const caption = telegramOrderCaption(order);
+  try {
+    const telegramResponse = await fetch(
+      `https://api.telegram.org/bot${botToken}/sendPhoto`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          photo: order.productImageUrl,
+          caption
+        })
+      }
+    );
+    const telegramPayload = await telegramResponse.json().catch(() => null);
+    if (telegramResponse.ok && telegramPayload?.ok) return true;
+    const fallbackResponse = await fetch(
+      `https://api.telegram.org/bot${botToken}/sendMessage`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text: caption })
+      }
+    );
+    const fallbackPayload = await fallbackResponse.json().catch(() => null);
+    return fallbackResponse.ok && Boolean(fallbackPayload?.ok);
+  } catch {
+    return false;
+  }
+}
 async function sendOrderNotifications(order, config = getNotificationConfig()) {
   const summary = orderSummary(order);
   let email = "not_configured";
   let whatsapp = "not_configured";
   let telegram = "not_configured";
+  const telegramDelivery = config.telegramBotToken && config.telegramChatId ? sendTelegramOrderAlert(
+    order,
+    config.telegramBotToken,
+    config.telegramChatId
+  ) : null;
   if (config.resendApiKey && config.notificationEmail) {
-    const emailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${config.resendApiKey}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        from: config.emailFrom,
-        to: [config.notificationEmail],
-        subject: `New COD order ${order.orderReference} \u2014 ${order.productName}`,
-        text: summary,
-        html: orderEmailHtml(order)
-      })
-    });
-    if (!emailResponse.ok) {
-      throw new Error("The order email could not be sent. Please check the Resend sender and API key.");
-    }
-    email = "sent";
-  }
-  if (config.metaAccessToken && config.metaPhoneNumberId && config.whatsappDestination && config.whatsappTemplateName) {
-    const whatsappResponse = await fetch(
-      `https://graph.facebook.com/${config.metaGraphVersion}/${config.metaPhoneNumberId}/messages`,
-      {
+    try {
+      const emailResponse = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${config.metaAccessToken}`,
+          Authorization: `Bearer ${config.resendApiKey}`,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          messaging_product: "whatsapp",
-          recipient_type: "individual",
-          to: config.whatsappDestination,
-          type: "template",
-          template: {
-            name: config.whatsappTemplateName,
-            language: { code: config.whatsappTemplateLanguage },
-            components: [
-              {
-                type: "body",
-                parameters: [
-                  { type: "text", text: order.orderReference },
-                  { type: "text", text: order.productName },
-                  { type: "text", text: String(order.quantity) },
-                  { type: "text", text: order.customerName },
-                  { type: "text", text: order.phone },
-                  { type: "text", text: `${order.address}, ${order.city}` }
-                ]
-              }
-            ]
-          }
+          from: config.emailFrom,
+          to: [config.notificationEmail],
+          subject: `New COD order ${order.orderReference} \u2014 ${order.productName}`,
+          text: summary,
+          html: orderEmailHtml(order)
         })
-      }
-    );
-    if (!whatsappResponse.ok) {
-      throw new Error("The order email was sent, but the WhatsApp alert could not be sent. Please check the Meta settings and approved Panco utility template.");
-    }
-    whatsapp = "sent";
-  }
-  if (config.telegramBotToken && config.telegramChatId) {
-    const caption = telegramOrderCaption(order);
-    const telegramResponse = await fetch(`https://api.telegram.org/bot${config.telegramBotToken}/sendPhoto`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: config.telegramChatId,
-        photo: order.productImageUrl,
-        caption
-      })
-    });
-    const telegramPayload = await telegramResponse.json().catch(() => null);
-    if (!telegramResponse.ok || !telegramPayload?.ok) {
-      const fallbackResponse = await fetch(`https://api.telegram.org/bot${config.telegramBotToken}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: config.telegramChatId, text: caption })
       });
-      const fallbackPayload = await fallbackResponse.json().catch(() => null);
-      if (!fallbackResponse.ok || !fallbackPayload?.ok) {
-        console.error("[Panco Telegram order alert] Both photo and text delivery failed.");
-      } else {
-        telegram = "sent";
-      }
-    } else {
+      if (!emailResponse.ok)
+        throw new Error("Email provider rejected the request.");
+      email = "sent";
+    } catch {
+      email = "failed";
+      console.error("[Panco order alert] Email delivery failed.");
+    }
+  }
+  if (config.metaAccessToken && config.metaPhoneNumberId && config.whatsappDestination && config.whatsappTemplateName) {
+    try {
+      const whatsappResponse = await fetch(
+        `https://graph.facebook.com/${config.metaGraphVersion}/${config.metaPhoneNumberId}/messages`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${config.metaAccessToken}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            messaging_product: "whatsapp",
+            recipient_type: "individual",
+            to: config.whatsappDestination,
+            type: "template",
+            template: {
+              name: config.whatsappTemplateName,
+              language: { code: config.whatsappTemplateLanguage },
+              components: [
+                {
+                  type: "body",
+                  parameters: [
+                    { type: "text", text: order.orderReference },
+                    { type: "text", text: order.productName },
+                    { type: "text", text: String(order.quantity) },
+                    { type: "text", text: order.customerName },
+                    { type: "text", text: order.phone },
+                    { type: "text", text: `${order.address}, ${order.city}` }
+                  ]
+                }
+              ]
+            }
+          })
+        }
+      );
+      if (!whatsappResponse.ok)
+        throw new Error("WhatsApp provider rejected the request.");
+      whatsapp = "sent";
+    } catch {
+      whatsapp = "failed";
+      console.error("[Panco order alert] WhatsApp delivery failed.");
+    }
+  }
+  if (telegramDelivery) {
+    if (await telegramDelivery) {
       telegram = "sent";
+    } else {
+      telegram = "failed";
+      console.error(
+        "[Panco order alert] Telegram delivery failed after photo/text fallback."
+      );
     }
   }
   return { email, whatsapp, telegram };
@@ -833,8 +859,8 @@ var appRouter = router({
       const orderReference = createCashOnDeliveryReference();
       try {
         const notifications = await sendOrderNotifications({ ...input, orderReference });
-        if (notifications.email !== "sent") throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "The order desk is not configured yet. Please try again shortly." });
-        return { success: true, orderReference, whatsappSent: notifications.whatsapp === "sent" };
+        if (notifications.email !== "sent" && notifications.whatsapp !== "sent" && notifications.telegram !== "sent") throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "The order desk is not configured yet. Please try again shortly." });
+        return { success: true, orderReference, whatsappSent: notifications.whatsapp === "sent", telegramSent: notifications.telegram === "sent" };
       } catch (error) {
         if (error instanceof TRPCError2) throw error;
         console.error("[COD order notification]", error);

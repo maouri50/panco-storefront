@@ -48,8 +48,8 @@ export const appRouter = router({
       const orderReference = createCashOnDeliveryReference();
       try {
         const notifications = await sendOrderNotifications({ ...input, orderReference });
-        if (notifications.email !== "sent") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The order desk is not configured yet. Please try again shortly." });
-        return { success: true, orderReference, whatsappSent: notifications.whatsapp === "sent" };
+        if (notifications.email !== "sent" && notifications.whatsapp !== "sent" && notifications.telegram !== "sent") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The order desk is not configured yet. Please try again shortly." });
+        return { success: true, orderReference, whatsappSent: notifications.whatsapp === "sent", telegramSent: notifications.telegram === "sent" };
       } catch (error) {
         if (error instanceof TRPCError) throw error;
         console.error("[COD order notification]", error);
