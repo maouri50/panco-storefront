@@ -1,387 +1,1152 @@
-/**
- * Panco style note — Coastal Ledger:
- * a reference-inspired retail rhythm built from shell paper, inset blue, ember accents,
- * centered house mark, oversized campaign imagery, and crisp mono retail annotations.
- */
+/** Panco category storefront: compact shopping layout, original catalog, existing COD notifications. */
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Globe2,
+  Heart,
+  LayoutGrid,
   Menu,
   Minus,
   PackageCheck,
   Plus,
   Search,
-  ShieldCheck,
-  ShoppingBag,
+  ShoppingCart,
+  SlidersHorizontal,
+  Trash2,
   Truck,
-  X,
 } from "lucide-react";
 import { type Product } from "@/lib/catalog";
 import { useManagedCatalog } from "@/hooks/useManagedCatalog";
 import { useLocale } from "@/contexts/LocaleContext";
-import { homeCopy, localizeProduct } from "@/lib/localization";
+import { localizeProduct, productCopy } from "@/lib/localization";
 import { trpc } from "@/lib/trpc";
-import { getHeaderTransitionThreshold } from "@/lib/headerTransition";
 import { PancoLogo } from "@/components/PancoLogo";
 import { nextAnnouncementIndex } from "@/lib/announcementRotation";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
-import { scooterImages } from "@shared/scooterCatalog";
+import { hasCompleteCodOrderFields } from "@/lib/codOrderForm";
+import {
+  addCartLine,
+  filterAndSortCatalog,
+  isDiscountedProduct,
+  numericCatalogPrice,
+  readCartLines,
+  setCartLineQuantity,
+  type CartLine,
+  type CatalogSort,
+} from "@/lib/storefrontCatalog";
+import { formatOrderTotal } from "@shared/orderMoney";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import "@/categoryStorefront.css";
 
-/** EDITABLE CONTENT: campaign images and localized copy for the hero carousel. */
-const heroSlides = [
-  {
-    image: scooterImages.hero,
-    align: "hero-content--left",
+const catalogCopy = {
+  en: {
+    title: "Electric scooters",
+    home: "Home",
+    shop: "Shop scooters",
+    contact: "Contact",
+    language: "Language",
+    filters: "Filters",
+    search: "Search scooters",
+    searchPlaceholder: "Search by model or keyword…",
+    category: "Category",
+    all: "All categories",
+    price: "Price · MAD",
+    min: "Minimum",
+    max: "Maximum",
+    sale: "On sale only",
+    saved: "Saved scooters only",
+    reset: "Clear filters",
+    sort: "Sort scooters",
+    newest: "Newest first",
+    low: "Price: low to high",
+    high: "Price: high to low",
+    name: "Name: A–Z",
+    results: "scooters",
+    add: "Add to cart",
+    save: "Save scooter",
+    unsave: "Remove saved scooter",
+    noResults: "No scooters match your filters.",
+    tryAgain: "Try a different model, category or price range.",
+    cart: "Your cart",
+    empty: "Your cart is empty.",
+    browse: "Keep shopping",
+    order: "Order this scooter",
+    total: "Product total",
+    quantity: "Quantity",
+    remove: "Remove",
+    cartNote:
+      "Order each scooter model separately. Delivery costs and availability are confirmed by the Panco team.",
+    cod: "Cash on Delivery",
+    codNote:
+      "Pay when your order arrives. We’ll call to confirm the model and delivery before dispatch.",
+    delivery: "Delivery confirmation",
+    deliveryNote: "Ask our team about delivery to your city and its cost.",
+    help: "Need help choosing?",
+    helpNote: "Contact Panco to confirm the specifications of a model.",
+    starter:
+      "These model photos and prices are illustrative starter content. Confirm the real model, equipment, availability and price with Panco before ordering.",
+    news: "Stay connected",
+    newsTitle: "News from Panco",
+    about: "Electric mobility, your way.",
+    aboutBody:
+      "Explore our scooter selection and talk to Panco about the right model for your everyday journeys.",
+    admin: "Product management",
+    safety:
+      "Ride safely: follow the manufacturer’s manual, wear a helmet and obey local traffic rules.",
+    thankYou: "Thank you. Request received.",
+    received:
+      "Panco will contact you to confirm model availability and delivery details.",
+    reference: "Order reference",
+    close: "Back to scooters",
+    details: "View product & colors",
+    navigation: "Navigation",
+    sending: "Sending request…",
+    saleBadge: "Sale",
+    cartOpen: "Open cart",
+    columns: "Product grid columns",
+    filterHelp: "Search and filter the available catalog.",
+    defaultColor: "Selected color",
+    unit: "Unit price",
   },
-  {
-    image: scooterImages.urban,
-    align: "hero-content--right",
+  fr: {
+    title: "Trottinettes électriques",
+    home: "Accueil",
+    shop: "Voir les trottinettes",
+    contact: "Contact",
+    language: "Langue",
+    filters: "Filtres",
+    search: "Rechercher une trottinette",
+    searchPlaceholder: "Rechercher un modèle ou un mot-clé…",
+    category: "Catégorie",
+    all: "Toutes les catégories",
+    price: "Prix · MAD",
+    min: "Minimum",
+    max: "Maximum",
+    sale: "En promotion uniquement",
+    saved: "Modèles enregistrés uniquement",
+    reset: "Effacer les filtres",
+    sort: "Trier les trottinettes",
+    newest: "Plus récentes",
+    low: "Prix croissant",
+    high: "Prix décroissant",
+    name: "Nom : A–Z",
+    results: "trottinettes",
+    add: "Ajouter au panier",
+    save: "Enregistrer ce modèle",
+    unsave: "Retirer des favoris",
+    noResults: "Aucun modèle ne correspond à vos filtres.",
+    tryAgain: "Essayez un autre modèle, une catégorie ou un prix.",
+    cart: "Votre panier",
+    empty: "Votre panier est vide.",
+    browse: "Continuer les achats",
+    order: "Commander ce modèle",
+    total: "Total des produits",
+    quantity: "Quantité",
+    remove: "Retirer",
+    cartNote:
+      "Commandez chaque modèle séparément. L’équipe Panco confirme la disponibilité et les frais de livraison.",
+    cod: "Paiement à la livraison",
+    codNote:
+      "Payez à la réception. Nous vous appelons pour confirmer le modèle et la livraison avant l’expédition.",
+    delivery: "Confirmation de livraison",
+    deliveryNote:
+      "Contactez-nous pour la livraison dans votre ville et son coût.",
+    help: "Besoin d’un conseil ?",
+    helpNote: "Contactez Panco pour confirmer les caractéristiques du modèle.",
+    starter:
+      "Ces photos et prix sont illustratifs. Confirmez le modèle réel, ses équipements, sa disponibilité et son prix avec Panco avant de commander.",
+    news: "Restez informé",
+    newsTitle: "Les nouvelles de Panco",
+    about: "La mobilité, à votre façon.",
+    aboutBody:
+      "Découvrez nos trottinettes et échangez avec Panco sur le modèle adapté à vos trajets quotidiens.",
+    admin: "Gestion des produits",
+    safety:
+      "Roulez prudemment : suivez le manuel du fabricant, portez un casque et respectez les règles locales.",
+    thankYou: "Merci. Demande reçue.",
+    received:
+      "Panco vous contactera pour confirmer la disponibilité et la livraison.",
+    reference: "Référence de commande",
+    close: "Retour aux trottinettes",
+    details: "Voir le produit et les couleurs",
+    navigation: "Navigation",
+    sending: "Envoi de la demande…",
+    saleBadge: "Promo",
+    cartOpen: "Ouvrir le panier",
+    columns: "Colonnes de produits",
+    filterHelp: "Recherchez et filtrez les modèles du catalogue.",
+    defaultColor: "Couleur sélectionnée",
+    unit: "Prix unitaire",
   },
-  {
-    image: scooterImages.cityPro,
-    align: "hero-content--left",
+  ar: {
+    title: "سكوترات كهربائية",
+    home: "الرئيسية",
+    shop: "تسوّق السكوترات",
+    contact: "تواصل معنا",
+    language: "اللغة",
+    filters: "الفلاتر",
+    search: "ابحث عن سكوتر",
+    searchPlaceholder: "ابحث عن طراز أو كلمة…",
+    category: "الفئة",
+    all: "كل الفئات",
+    price: "السعر · درهم",
+    min: "الحد الأدنى",
+    max: "الحد الأقصى",
+    sale: "التخفيضات فقط",
+    saved: "السكوترات المحفوظة فقط",
+    reset: "مسح الفلاتر",
+    sort: "ترتيب السكوترات",
+    newest: "الأحدث أولاً",
+    low: "السعر: من الأقل للأعلى",
+    high: "السعر: من الأعلى للأقل",
+    name: "الاسم: أ–ي",
+    results: "سكوترات",
+    add: "أضف إلى السلة",
+    save: "احفظ السكوتر",
+    unsave: "إزالة من المحفوظات",
+    noResults: "لا توجد سكوترات تطابق الفلاتر.",
+    tryAgain: "جرّب طرازاً أو فئة أو نطاق سعر آخر.",
+    cart: "سلة التسوق",
+    empty: "سلتك فارغة.",
+    browse: "تابع التسوق",
+    order: "اطلب هذا السكوتر",
+    total: "مجموع المنتجات",
+    quantity: "الكمية",
+    remove: "إزالة",
+    cartNote:
+      "اطلب كل طراز على حدة. يؤكد فريق بانكو توفر الطراز وتكلفة التوصيل.",
+    cod: "الدفع عند الاستلام",
+    codNote: "ادفع عند وصول طلبك. نتصل بك لتأكيد الطراز والتوصيل قبل الشحن.",
+    delivery: "تأكيد التوصيل",
+    deliveryNote: "اسأل فريقنا عن التوصيل إلى مدينتك وتكلفته.",
+    help: "تحتاج مساعدة للاختيار؟",
+    helpNote: "تواصل مع بانكو لتأكيد مواصفات الطراز.",
+    starter:
+      "صور الطرازات والأسعار توضيحية وأولية. يرجى تأكيد الطراز الفعلي والتجهيزات والتوفر والسعر مع بانكو قبل الطلب.",
+    news: "ابقَ على تواصل",
+    newsTitle: "أخبار بانكو",
+    about: "تنقّل كهربائي على طريقتك.",
+    aboutBody:
+      "استكشف السكوترات واسأل فريق بانكو عن الطراز المناسب لمشاويرك اليومية.",
+    admin: "إدارة المنتجات",
+    safety:
+      "قد بأمان: اتبع دليل الشركة المصنّعة وارتدِ خوذة والتزم بقواعد المرور المحلية.",
+    thankYou: "شكراً. تم استلام الطلب.",
+    received: "سيتواصل معك فريق بانكو لتأكيد توفر الطراز وتفاصيل التوصيل.",
+    reference: "مرجع الطلب",
+    close: "العودة إلى السكوترات",
+    details: "عرض المنتج والألوان",
+    navigation: "التنقّل",
+    sending: "يجري إرسال الطلب…",
+    saleBadge: "تخفيض",
+    cartOpen: "افتح السلة",
+    columns: "أعمدة المنتجات",
+    filterHelp: "ابحث عن الطرازات المتاحة واختر الفلاتر.",
+    defaultColor: "اللون المختار",
+    unit: "سعر الوحدة",
   },
-];
-
-const heroCopy = {
-  en: [
-    { eyebrow: "Panco electric mobility", title: "Find your way\nthrough the day." },
-    { eyebrow: "Meet the Panco Urban", title: "A scooter for\nyour city rhythm." },
-    { eyebrow: "Meet the Panco City Pro", title: "Choose your ride\nwith confidence." },
-  ],
-  fr: [
-    { eyebrow: "La mobilité électrique Panco", title: "Tracez votre route\nau fil du jour." },
-    { eyebrow: "Découvrez Panco Urban", title: "Un scooter au rythme\nde votre ville." },
-    { eyebrow: "Découvrez Panco City Pro", title: "Choisissez votre scooter\nen toute confiance." },
-  ],
-  ar: [
-    { eyebrow: "التنقّل الكهربائي من بانكو", title: "طريقك إلى\nيومك." },
-    { eyebrow: "تعرّف إلى بانكو أوربان", title: "سكوتر يواكب\nإيقاع مدينتك." },
-    { eyebrow: "تعرّف إلى بانكو سيتي برو", title: "اختر سكوترك\nبثقة." },
-  ],
 } as const;
 
-const collections = [
-  { number: "01", slug: "panco-urban", title: "Panco Urban", description: "A scooter for everyday city trips.", image: scooterImages.urban },
-  { number: "02", slug: "panco-city-pro", title: "Panco City Pro", description: "Explore the details with our team.", image: scooterImages.cityPro },
-  { number: "03", slug: "panco-fold-x", title: "Panco Fold X", description: "See whether it suits your routine.", image: scooterImages.foldX },
-  { number: "04", slug: "panco-cargo", title: "Panco Cargo", description: "Find out if it fits your daily needs.", image: scooterImages.cargo },
-];
+function storedValue(key: string): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "null");
+  } catch {
+    return null;
+  }
+}
 
-const arabicCollections = [
-  { number: "01", slug: "panco-urban", title: "بانكو أوربان", description: "سكوتر لمشاوير المدينة اليومية.", image: scooterImages.urban },
-  { number: "02", slug: "panco-city-pro", title: "بانكو سيتي برو", description: "اسأل فريقنا عن التفاصيل.", image: scooterImages.cityPro },
-  { number: "03", slug: "panco-fold-x", title: "بانكو فولد إكس", description: "اكتشف مدى ملاءمته لروتينك.", image: scooterImages.foldX },
-  { number: "04", slug: "panco-cargo", title: "بانكو كارغو", description: "تعرّف إلى خيارات احتياجاتك اليومية.", image: scooterImages.cargo },
-];
-
-const frenchCollections = [
-  { number: "01", slug: "panco-urban", title: "Panco Urban", description: "Un scooter pour les trajets en ville.", image: scooterImages.urban },
-  { number: "02", slug: "panco-city-pro", title: "Panco City Pro", description: "Échangez avec notre équipe sur les détails.", image: scooterImages.cityPro },
-  { number: "03", slug: "panco-fold-x", title: "Panco Fold X", description: "Voyez s’il convient à votre quotidien.", image: scooterImages.foldX },
-  { number: "04", slug: "panco-cargo", title: "Panco Cargo", description: "Parlons de vos besoins au quotidien.", image: scooterImages.cargo },
-];
-
-const faqItems = [
-  { question: "How do I choose a scooter?", answer: "Think about your typical route, where you will store it, and whether portability or carrying needs matter to you. Ask the Panco team to confirm the model details for your situation." },
-  { question: "Where can I check the specifications?", answer: "Specifications and model details are being confirmed by the team. Please contact Panco for the latest verified information before choosing." },
-  { question: "Are the photos and prices final?", answer: "The model photos are illustrative and the displayed prices are starter content, pending confirmation of the real catalog details by the Panco team." },
-  { question: "How does Cash on Delivery work?", answer: "Select Cash on Delivery at checkout, then pay the agreed order total when your order is delivered. The team will confirm delivery details before dispatch; delivery costs are confirmed by the team." },
-  { question: "How much does delivery cost?", answer: "Delivery availability and costs are confirmed by the Panco team for your location. Please ask the team before placing an order." },
-];
-
-const arabicFaqItems = [
-  { question: "كيف أختار السكوتر المناسب؟", answer: "فكّر في مسارك المعتاد ومكان تخزين السكوتر وما إذا كان سهولة الحمل أو احتياجات النقل مهمة لك. اسأل فريق بانكو عن تفاصيل الطراز المناسبة لحالتك." },
-  { question: "أين أجد المواصفات؟", answer: "يعمل الفريق على تأكيد المواصفات وتفاصيل الطرازات. تواصل مع بانكو للحصول على أحدث المعلومات المؤكدة قبل الاختيار." },
-  { question: "هل الصور والأسعار نهائية؟", answer: "صور الطرازات توضيحية والأسعار المعروضة محتوى أولي، بانتظار تأكيد تفاصيل الكتالوج الفعلية من فريق بانكو." },
-  { question: "كيف يعمل الدفع عند الاستلام؟", answer: "اختر الدفع عند الاستلام عند الطلب، ثم ادفع المبلغ المتفق عليه عند وصول طلبك. يؤكد الفريق تفاصيل التوصيل قبل الشحن، كما يؤكد الفريق تكاليف التوصيل." },
-  { question: "كم تبلغ تكلفة التوصيل؟", answer: "يؤكد فريق بانكو مدى توفر التوصيل وتكلفته حسب موقعك. يرجى الاستفسار من الفريق قبل تقديم الطلب." },
-];
-
-const frenchFaqItems = [
-  { question: "Comment choisir un scooter ?", answer: "Pensez à vos trajets habituels, à l’endroit où vous le rangerez et à l’importance de la portabilité ou du transport d’affaires. Demandez à l’équipe Panco quel modèle correspond à votre situation." },
-  { question: "Où consulter les caractéristiques ?", answer: "Les caractéristiques et les détails des modèles sont en cours de confirmation par l’équipe. Contactez Panco pour obtenir les informations vérifiées les plus récentes avant de choisir." },
-  { question: "Les photos et les prix sont-ils définitifs ?", answer: "Les photos des modèles sont illustratives et les prix affichés sont provisoires, en attente de confirmation du catalogue réel par l’équipe Panco." },
-  { question: "Comment fonctionne le paiement à la livraison ?", answer: "Choisissez cette option à la commande et payez le montant convenu à la réception. L’équipe confirme les détails de livraison avant l’expédition ; les frais sont confirmés par l’équipe." },
-  { question: "Quels sont les frais de livraison ?", answer: "La disponibilité et les frais de livraison selon votre adresse sont confirmés par l’équipe Panco. Veuillez la contacter avant de commander." },
-];
+type CheckoutItem = { product: Product; quantity: number };
+type CompletedRequest = {
+  reference: string;
+  productName: string;
+  productPrice: string;
+  productImageUrl: string;
+  color: string;
+  quantity: number;
+};
 
 export default function Home() {
   const { products } = useManagedCatalog();
   const { locale, direction, setLocale } = useLocale();
-  const copy = homeCopy[locale];
-  const localizedProducts = products.map((product) => localizeProduct(product, locale));
-  const productRailKey = localizedProducts.map((product) => product.slug).join("|");
-  const isArabic = locale === "ar";
-  const isFrench = locale === "fr";
-  const heroCtaLabel = isArabic ? "اكتشف السكوترات" : isFrench ? "Découvrir les scooters" : "Explore scooters";
-  const cashOnDeliveryLabel = isArabic
-    ? "الدفع عند الاستلام متاح"
-    : isFrench
-      ? "Paiement à la livraison disponible"
-      : "Cash on Delivery available";
-  const localizedCollections = isArabic ? arabicCollections : isFrench ? frenchCollections : collections;
-  const localizedFaqItems = isArabic ? arabicFaqItems : isFrench ? frenchFaqItems : faqItems;
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [cartCount, setCartCount] = useState(0);
-  const [cartItem, setCartItem] = useState<Product | null>(null);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [orderSubmitted, setOrderSubmitted] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const copy = catalogCopy[locale];
+  const orderCopy = productCopy[locale];
+  const localizedProducts = products.map(product =>
+    localizeProduct(product, locale)
+  );
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [saleOnly, setSaleOnly] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [sort, setSort] = useState<CatalogSort>("newest");
+  const [columns, setColumns] = useState(3);
+  const [showSidebar, setShowSidebar] = useState(true);
+  const [filterOpen, setFilterOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [localeOpen, setLocaleOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [scrolled, setScrolled] = useState(false);
-  const [announcementIndex, setAnnouncementIndex] = useState(0);
-  const productRailRef = useRef<HTMLDivElement>(null);
-  const announcementQuery = trpc.announcements.publicConfig.useQuery(undefined, { retry: false });
-  const announcement = announcementQuery.data;
-  const submitCashOnDelivery = trpc.orders.submitCashOnDelivery.useMutation({
-    onSuccess: () => setOrderSubmitted(true),
+  const [cartOpen, setCartOpen] = useState(false);
+  const [cartLines, setCartLines] = useState<CartLine[]>(() =>
+    readCartLines(storedValue("panco-scooter-cart"))
+  );
+  const [savedSlugs, setSavedSlugs] = useState<string[]>(() => {
+    const saved = storedValue("panco-saved-scooters");
+    return Array.isArray(saved)
+      ? Array.from(
+          new Set(
+            saved.filter((slug): slug is string => typeof slug === "string")
+          )
+        ).slice(0, 500)
+      : [];
   });
+  const [checkoutItem, setCheckoutItem] = useState<CheckoutItem | null>(null);
+  const [completed, setCompleted] = useState<CompletedRequest | null>(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [announcementIndex, setAnnouncementIndex] = useState(0);
+  const desktopSearch = useRef<HTMLInputElement>(null);
+  const mobileSearch = useRef<HTMLInputElement>(null);
+  const announcementQuery = trpc.announcements.publicConfig.useQuery(
+    undefined,
+    { retry: false }
+  );
+  const announcement = announcementQuery.data;
+  const submitCashOnDelivery = trpc.orders.submitCashOnDelivery.useMutation();
 
   useEffect(() => {
-    const slideTimer = window.setInterval(() => setActiveSlide((current) => (current + 1) % heroSlides.length), 6200);
-    const onScroll = () => {
-      const heroHeight = document.getElementById("hero")?.offsetHeight ?? window.innerHeight;
-      const isDirectShopLink = window.location.hash === "#shop";
-      setScrolled(isDirectShopLink || window.scrollY >= getHeaderTransitionThreshold(heroHeight, window.innerHeight));
-    };
-    onScroll();
-    const initialPositionFrame = window.requestAnimationFrame(onScroll);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.clearInterval(slideTimer);
-      window.cancelAnimationFrame(initialPositionFrame);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!announcement || announcement.messages.length <= 1) {
-      setAnnouncementIndex(0);
-      return;
+    try {
+      localStorage.setItem("panco-scooter-cart", JSON.stringify(cartLines));
+    } catch {
+      /* Shopping still works without storage. */
     }
+  }, [cartLines]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("panco-saved-scooters", JSON.stringify(savedSlugs));
+    } catch {
+      /* Saved list remains usable in this session. */
+    }
+  }, [savedSlugs]);
+  useEffect(() => {
     setAnnouncementIndex(0);
-    const interval = window.setInterval(() => {
-      setAnnouncementIndex(current => nextAnnouncementIndex(current, announcement.messages.length));
-    }, announcement.rotationSeconds * 1000);
-    return () => window.clearInterval(interval);
+    if (!announcement || announcement.messages.length <= 1) return;
+    const timer = window.setInterval(
+      () =>
+        setAnnouncementIndex(current =>
+          nextAnnouncementIndex(current, announcement.messages.length)
+        ),
+      announcement.rotationSeconds * 1000
+    );
+    return () => window.clearInterval(timer);
   }, [announcement]);
 
-  useEffect(() => {
-    productRailRef.current?.scrollTo({ left: 0, behavior: "auto" });
-  }, [productRailKey]);
-
-  const addToCart = (product: Product) => {
-    setCartItem(product);
-    setCartCount((count) => count + 1);
-    setCartOpen(true);
+  // Filter using canonical category values; render the same ordered records localized.
+  const searchedProducts = products.map((product, index) => ({
+    ...product,
+    name: localizedProducts[index].name,
+    description: `${product.name} ${product.description} ${localizedProducts[index].description} ${localizedProducts[index].category}`,
+    category: product.category,
+  }));
+  const filtered = filterAndSortCatalog(
+    searchedProducts,
+    { query, category, minPrice, maxPrice, saleOnly, savedOnly, savedSlugs },
+    sort
+  );
+  const visibleProducts = filtered
+    .map(product => localizedProducts.find(item => item.slug === product.slug)!)
+    .filter(Boolean);
+  const categories = Array.from(
+    new Set(products.map(product => product.category))
+  );
+  const cart = cartLines.flatMap(line => {
+    const product = localizedProducts.find(item => item.slug === line.slug);
+    return product ? [{ product, quantity: line.quantity }] : [];
+  });
+  const cartCount = cart.reduce((count, line) => count + line.quantity, 0);
+  const cartHasMadPrices =
+    cart.length > 0 &&
+    cart.every(
+      line =>
+        /MAD/i.test(line.product.price) &&
+        numericCatalogPrice(line.product.price) !== null
+    );
+  const cartTotal = cartHasMadPrices
+    ? `${cart.reduce((total, line) => total + numericCatalogPrice(line.product.price)! * line.quantity, 0).toLocaleString("en-US", { maximumFractionDigits: 2 })} MAD`
+    : null;
+  const filterCount = [
+    query,
+    category !== "all",
+    minPrice,
+    maxPrice,
+    saleOnly,
+    savedOnly,
+  ].filter(Boolean).length;
+  const resetFilters = () => {
+    setQuery("");
+    setCategory("all");
+    setMinPrice("");
+    setMaxPrice("");
+    setSaleOnly(false);
+    setSavedOnly(false);
   };
-
-  const removeOne = () => {
-    setCartCount((count) => Math.max(0, count - 1));
-    if (cartCount <= 1) setCartItem(null);
+  const toggleSaved = (slug: string) =>
+    setSavedSlugs(current =>
+      current.includes(slug)
+        ? current.filter(item => item !== slug)
+        : [...current, slug]
+    );
+  const openSearch = () => {
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      setFilterOpen(true);
+      window.setTimeout(() => mobileSearch.current?.focus(), 80);
+    } else {
+      setShowSidebar(true);
+      window.setTimeout(() => desktopSearch.current?.focus(), 0);
+    }
   };
-
-  const openCheckout = () => {
+  const openCheckout = (product: Product, quantity: number) => {
+    const canonical = products.find(item => item.slug === product.slug);
+    if (!canonical) return;
+    setCheckoutItem({ product: canonical, quantity });
+    setCompleted(null);
+    submitCashOnDelivery.reset();
     setCartOpen(false);
     setCheckoutOpen(true);
-    setOrderSubmitted(false);
   };
-
   const submitCheckout = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!cartItem) return;
+    if (!checkoutItem || submitCashOnDelivery.isPending) return;
     const form = new FormData(event.currentTarget);
-    submitCashOnDelivery.mutate({
-      productName: cartItem.name,
-      productPrice: cartItem.price,
-      productImageUrl: new URL(cartItem.image, window.location.origin).toString(),
-      color: cartItem.colors[0]?.name ?? "Standard",
-      quantity: Math.min(Math.max(cartCount, 1), 9),
+    const fields = {
       customerName: String(form.get("customerName") ?? ""),
       phone: String(form.get("phone") ?? ""),
       address: String(form.get("address") ?? ""),
       city: String(form.get("city") ?? ""),
-      note: String(form.get("note") ?? "") || undefined,
+    };
+    if (!hasCompleteCodOrderFields(fields)) return;
+    const { product, quantity } = checkoutItem;
+    const color = product.colors[0];
+    const payload = {
+      productName: product.name,
+      productPrice: product.price,
+      productImageUrl: new URL(
+        color?.image || product.image,
+        window.location.origin
+      ).toString(),
+      color: color?.name || "Standard",
+      quantity,
+      ...fields,
+    };
+    submitCashOnDelivery.mutate(payload, {
+      onSuccess: result => {
+        setCompleted({ ...payload, reference: result.orderReference });
+        setCartLines(current =>
+          current.filter(line => line.slug !== product.slug)
+        );
+      },
     });
   };
 
-  const slide = { ...heroSlides[activeSlide], ...heroCopy[locale][activeSlide] };
+  const filterControls = (mobile = false) => (
+    <>
+      <div className="catalog-filter-group">
+        <h3>{copy.search}</h3>
+        <div className="catalog-search-field">
+          <Search size={17} />
+          <input
+            ref={mobile ? mobileSearch : desktopSearch}
+            aria-label={copy.search}
+            placeholder={copy.searchPlaceholder}
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+          />
+        </div>
+      </div>
+      <div className="catalog-filter-group">
+        <h3>{copy.category}</h3>
+        <select
+          aria-label={copy.category}
+          value={category}
+          onChange={event => setCategory(event.target.value)}
+        >
+          <option value="all">{copy.all}</option>
+          {categories.map(value => (
+            <option key={value} value={value}>
+              {localizedProducts.find(
+                (_, index) => products[index].category === value
+              )?.category ?? value}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="catalog-filter-group">
+        <h3>{copy.price}</h3>
+        <div className="catalog-price-fields">
+          <label>
+            {copy.min}
+            <input
+              type="number"
+              min="0"
+              inputMode="decimal"
+              aria-label={copy.min}
+              placeholder="0"
+              value={minPrice}
+              onChange={event => setMinPrice(event.target.value)}
+            />
+          </label>
+          <label>
+            {copy.max}
+            <input
+              type="number"
+              min="0"
+              inputMode="decimal"
+              aria-label={copy.max}
+              placeholder="—"
+              value={maxPrice}
+              onChange={event => setMaxPrice(event.target.value)}
+            />
+          </label>
+        </div>
+      </div>
+      <div className="catalog-filter-group">
+        <label className="catalog-check">
+          <input
+            type="checkbox"
+            checked={saleOnly}
+            onChange={event => setSaleOnly(event.target.checked)}
+          />
+          {copy.sale}
+        </label>
+        <label className="catalog-check">
+          <input
+            type="checkbox"
+            checked={savedOnly}
+            onChange={event => setSavedOnly(event.target.checked)}
+          />
+          {copy.saved} ({savedSlugs.length})
+        </label>
+      </div>
+      <button className="catalog-reset" type="button" onClick={resetFilters}>
+        {copy.reset}
+      </button>
+      {mobile && (
+        <button
+          className="catalog-green-button"
+          type="button"
+          onClick={() => setFilterOpen(false)}
+        >
+          {visibleProducts.length} {copy.results} <ArrowRight size={16} />
+        </button>
+      )}
+    </>
+  );
 
   return (
-    <div className="storefront" dir={direction}>
-      <div
-        className={`utility-bar ${announcement?.enabled === false ? "utility-bar--disabled" : ""}`}
-        data-font={announcement?.fontStyle ?? "mono"}
-        style={{ "--announcement-bg": announcement?.backgroundColor ?? "#18362a", "--announcement-text": announcement?.textColor ?? "#f6f5f2" } as CSSProperties}
-      >
-        <button type="button" className="utility-locale" onClick={() => setLocaleOpen((value) => !value)}>
-          <Globe2 size={13} /> {copy.locale} <ChevronDown size={12} />
-        </button>
-        {localeOpen && (
-          <div className="locale-menu" role="menu">
-            <button type="button" className={locale === "en" ? "is-active" : ""} onClick={() => { setLocale("en"); setLocaleOpen(false); }}>English <small>International</small></button>
-            <button type="button" className={locale === "fr" ? "is-active" : ""} onClick={() => { setLocale("fr"); setLocaleOpen(false); }}>Français <small>Europe & Afrique</small></button>
-            <button type="button" className={locale === "ar" ? "is-active" : ""} onClick={() => { setLocale("ar"); setLocaleOpen(false); }}>العربية <small>المغرب والشرق الأوسط</small></button>
+    <div className="storefront storefront--catalog" dir={direction}>
+      <header className="catalog-header">
+        {announcement?.enabled !== false && (
+          <div
+            className="catalog-announcement"
+            data-font={announcement?.fontStyle ?? "mono"}
+            style={
+              {
+                "--announcement-bg": announcement?.backgroundColor ?? "#18362a",
+                "--announcement-text": announcement?.textColor ?? "#ffffff",
+              } as CSSProperties
+            }
+          >
+            <span key={announcementIndex}>
+              {announcement?.messages?.[announcementIndex] ??
+                orderCopy.available}
+            </span>
           </div>
         )}
-        <span className="utility-message" key={announcementIndex}>{announcement?.messages?.[announcementIndex] ?? cashOnDeliveryLabel}</span>
-        <span className="utility-side">Panco / Since 2024</span>
-      </div>
-
-      <header className={`top-nav ${scrolled ? "top-nav--solid" : ""}`}>
-        <div className="top-nav__side top-nav__side--left">
-          <button type="button" aria-label="Open navigation" className="icon-button top-nav__menu" onClick={() => setMenuOpen(true)}><Menu size={21} /></button>
-          <nav className="desktop-nav" aria-label="Primary navigation">
-            <a href="#shop">{copy.nav.shop}</a>
-            <a href="#story">{isArabic ? "عن بانكو" : isFrench ? "À propos" : "About Panco"}</a>
-            <a href="#journal">{copy.nav.journal}</a>
-            <Link href="/contact">{isArabic ? "تواصل" : isFrench ? "Contact" : "Contact"}</Link>
-          </nav>
-        </div>
-        <a className="house-mark" href="#top" aria-label="Panco home">
-          <PancoLogo variant="light" />
-        </a>
-        <div className="top-nav__side top-nav__side--right">
-          <button type="button" className="icon-button" aria-label="Search" onClick={() => setSearchOpen(true)}><Search size={20} /></button>
-          <button type="button" className="icon-button bag-trigger" aria-label="Open shopping bag" onClick={() => setCartOpen(true)}>
-            <ShoppingBag size={20} />
-            {cartCount > 0 && <span>{cartCount}</span>}
+        <div className="catalog-nav">
+          <button
+            type="button"
+            className="catalog-menu-trigger"
+            aria-label={copy.navigation}
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu size={23} />
           </button>
+          <Link className="catalog-brand" href="/" aria-label="Panco home">
+            <PancoLogo variant="dark" />
+          </Link>
+          <nav className="catalog-nav-links" aria-label={copy.navigation}>
+            <a href="#shop">{copy.shop}</a>
+            <Link href="/contact">{copy.contact}</Link>
+          </nav>
+          <div className="catalog-nav-actions">
+            <button type="button" aria-label={copy.search} onClick={openSearch}>
+              <Search size={20} />
+            </button>
+            <label className="catalog-locale-select">
+              <Globe2 size={15} />
+              <span className="sr-only">{copy.language}</span>
+              <select
+                aria-label={copy.language}
+                value={locale}
+                onChange={event =>
+                  setLocale(event.target.value as "en" | "fr" | "ar")
+                }
+              >
+                <option value="en">EN</option>
+                <option value="fr">FR</option>
+                <option value="ar">العربية</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              className="catalog-cart-trigger"
+              aria-label={copy.cartOpen}
+              onClick={() => setCartOpen(true)}
+            >
+              <ShoppingCart size={21} />
+              <span>{cartCount}</span>
+            </button>
+          </div>
         </div>
       </header>
-
       <main id="top">
-        <section id="hero" className="hero-carousel" aria-label="Featured Panco campaign">
-          <img src={slide.image} alt={isArabic ? "سكوتر كهربائي من بانكو" : isFrench ? "Scooter électrique Panco" : "Panco electric scooter"} className="hero-carousel__image" key={slide.image} />
-          <div className="hero-carousel__wash" />
-          <div className={`hero-content ${slide.align}`}>
-            <p className="kicker kicker--light">{slide.eyebrow}</p>
-            <h1>{slide.title.split("\n").map((line) => <span key={line}>{line}</span>)}</h1>
-            <a href="#shop" className="hero-cta">{heroCtaLabel} <ArrowRight size={16} /></a>
-          </div>
-          <div className="hero-carousel__footer">
-            <div className="hero-pagination" aria-label="Select campaign slide">
-            {heroSlides.map((_, index) => <button type="button" aria-label={`View slide ${index + 1}`} className={index === activeSlide ? "is-active" : ""} onClick={() => setActiveSlide(index)} key={index} />)}
-            </div>
-          </div>
+        <section className="catalog-heading">
+          <nav aria-label="Breadcrumb">
+            <Link href="/">{copy.home}</Link>
+            <span>/</span>
+            <span>{copy.title}</span>
+          </nav>
+          <h1>{copy.title}</h1>
         </section>
-
-        <section id="shop" className="product-section page-section">
-          <div className="section-heading">
-            <div>
-              <p className="kicker">{copy.newArrivals}</p>
-              {locale === "en" ? <h2 className="shop-heading--single-line">Panco electric scooters</h2> : <h2>{isArabic ? <>سكوترات<br /><em>بانكو الكهربائية</em></> : <>Les scooters<br /><em>électriques Panco</em></>}</h2>}
-            </div>
-            <a href="#collections" className="underlined-link">{copy.collections} <ArrowRight size={15} /></a>
-          </div>
-          <div className="product-rail" ref={productRailRef}>
-            {localizedProducts.map((product, index) => (
-              <article className="catalog-card" key={product.name}>
-                <div className="catalog-card__image">
-                  <Link href={`/products/${product.slug}`} className="catalog-card__link"><img src={product.image} alt={product.name} /></Link>
-                  <span className="catalog-number">{String(index + 1).padStart(2, "0")}</span>
-                  {(product.was || product.tag) && <span className="catalog-tag">{product.was ? "SALE" : product.tag}</span>}
-                </div>
-                <div className="catalog-card__meta">
-                  <div>
-                    <p>{product.category}</p>
-                    <h3><Link href={`/products/${product.slug}`}>{product.name}</Link></h3>
-                  </div>
-                  <div className="catalog-price"><div>{product.swatches.map((color) => <span key={color} style={{ backgroundColor: color }} />)}</div><b>{product.price}</b>{product.was && <del>{product.was}</del>}</div>
-                </div>
-              </article>
-            ))}
-            {localizedProducts.length === 0 && <p className="catalog-empty">{isArabic ? "تُضاف الطرازات قريباً. تواصل مع فريق بانكو لمعرفة التفاصيل." : isFrench ? "Les modèles seront bientôt présentés. Contactez l’équipe Panco pour en savoir plus." : "Models will appear here soon. Contact the Panco team for details."}</p>}
-          </div>
-          <p className="catalog-note">{isArabic ? "صور الطرازات والأسعار توضيحية ومؤقتة حتى يؤكد الفريق تفاصيل الكتالوج الفعلية." : isFrench ? "Photos et prix indicatifs, en attente de confirmation du catalogue réel par l’équipe." : "Model photos and prices are illustrative starter content pending confirmation of the real catalog details by the team."}</p>
-          <div className="rail-hint"><span>{isArabic ? "اسحب أو مرّر للتصفح" : isFrench ? "Faites glisser ou défiler pour parcourir" : "Drag or scroll to browse"}</span><div><ChevronLeft size={15} /><ChevronRight size={15} /></div></div>
-        </section>
-
-        <section id="collections" className="collections-section page-section">
-          <div className="collections-intro">
-            <p className="kicker">{isArabic ? "اختر سكوترك" : isFrench ? "Choisissez votre scooter" : "Find your Panco scooter"}</p>
-            <h2>{isArabic ? <>تنقّلٌ<br /><em>على طريقتك.</em></> : isFrench ? <>La ville, à votre<br /><em>façon d’avancer.</em></> : <>A city ride,<br /><em>your way.</em></>}</h2>
-            <p>{isArabic ? "تعرّف إلى طرازات بانكو واسأل فريقنا عن التفاصيل المؤكدة." : isFrench ? "Découvrez les modèles Panco et demandez à notre équipe les informations confirmées." : "Explore Panco models and ask our team for confirmed details."}</p>
-          </div>
-          <div className="collection-grid">
-            {localizedCollections.map((collection, index) => (
-              <a className={`collection-tile collection-tile--${index + 1}`} href={`/products/${collection.slug}`} key={collection.slug}>
-                <img src={collection.image} alt="" />
-                <div className="collection-tile__wash" />
-                <div className="collection-tile__caption"><span>{collection.number}</span><div><h3>{collection.title}</h3><p>{collection.description}</p></div><ArrowRight size={17} /></div>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section id="story" className="craft-section">
-          <div className="craft-section__image"><img src={scooterImages.hero} alt={isArabic ? "سكوتر كهربائي من بانكو في المدينة" : isFrench ? "Scooter électrique Panco en ville" : "Panco electric scooter in the city"} /><span>{isArabic ? "بانكو / تنقّل يومي" : isFrench ? "Panco / Mobilité au quotidien" : "Panco / Everyday mobility"}</span></div>
-          <div className="craft-section__copy">
-            <p className="kicker">{isArabic ? "تنقّل يناسب يومك" : isFrench ? "La mobilité au rythme de votre journée" : "Mobility for your kind of day"}</p>
-            <h2>{isArabic ? <>طريقك<br /><em>يبدأ باختيارك.</em></> : isFrench ? <>Choisir son trajet,<br /><em>à sa façon.</em></> : <>A route of your own,<br /><em>chosen well.</em></>}</h2>
-            <p className="lead">{isArabic ? "تبدأ الرحلة من مشاويرك المعتادة: إلى أين تذهب، وما الذي تحتاج إلى حمله، وأين ستضع السكوتر عند الوصول؟" : isFrench ? "Tout commence par vos trajets habituels : où allez-vous, que devez-vous emporter et où rangerez-vous le scooter à l’arrivée ?" : "Start with the trips you actually make: where you go, what you need to carry, and where the scooter will be kept when you arrive."}</p>
-            <p>{isArabic ? "استكشف طرازات بانكو الكهربائية وقارن التفاصيل التي يؤكدها الفريق. إذا لم تكن متأكداً من الملاءمة لروتينك، اسألنا قبل الاختيار." : isFrench ? "Découvrez les scooters électriques Panco et comparez les détails confirmés par l’équipe. Si vous hésitez sur leur adéquation à votre quotidien, demandez-nous conseil avant de choisir." : "Explore Panco electric scooter models and compare the details confirmed by our team. If you are unsure what fits your routine, ask us before choosing."}</p>
-            <a href="#collections" className="outline-link">{isArabic ? "استكشف الطرازات" : isFrench ? "Découvrir les modèles" : "Explore the models"} <ArrowRight size={15} /></a>
-            <div className="craft-figures"><div><b>01</b><span>{isArabic ? <>مسارك<br />اليومي</> : isFrench ? <>Vos trajets<br />habituels</> : <>Your regular<br />routes</>}</span></div><div><b>02</b><span>{isArabic ? <>مكان<br />التخزين</> : isFrench ? <>Lieu de<br />rangement</> : <>Where you’ll<br />store it</>}</span></div><div><b>03</b><span>{isArabic ? <>تفاصيل<br />مؤكدة</> : isFrench ? <>Détails<br />confirmés</> : <>Confirmed<br />details</>}</span></div></div>
-          </div>
-        </section>
-
-        <section className="small-things-section page-section">
-          <div className="small-things-copy"><p className="kicker">{isArabic ? "اختر ما يناسب مشاويرك" : isFrench ? "Un modèle adapté à vos trajets" : "A model for your route"}</p><h2>{isArabic ? <>مشاوير المدينة،<br /><em>على طريقتك.</em></> : isFrench ? <>Vos trajets en ville,<br /><em>à votre façon.</em></> : <>City trips,<br /><em>your way.</em></>}</h2><a href="#collections" className="underlined-link">{isArabic ? "استكشف طرازات بانكو" : isFrench ? "Découvrir les modèles Panco" : "Explore Panco models"} <ArrowRight size={15} /></a></div>
-          {localizedProducts[0] ? <div className="small-things-product"><Link href={`/products/${localizedProducts[0].slug}`}><img src={localizedProducts[0].image} alt={localizedProducts[0].name} /></Link><div><span>{isArabic ? "طراز بانكو" : isFrench ? "Modèle Panco" : "Panco model"}</span><h3><Link href={`/products/${localizedProducts[0].slug}`}>{localizedProducts[0].name}</Link></h3><p>{localizedProducts[0].description}</p></div></div> : <div className="small-things-product"><img src={scooterImages.urban} alt={isArabic ? "صورة توضيحية لسكوتر بانكو أوربان" : isFrench ? "Illustration du scooter Panco Urban" : "Illustrative image of the Panco Urban scooter"} /><div><span>{isArabic ? "صورة توضيحية" : isFrench ? "Image illustrative" : "Illustrative image"}</span><h3>{isArabic ? "بانكو أوربان" : "Panco Urban"}</h3><p>{isArabic ? "صور الطرازات والأسعار مؤقتة حتى يؤكد الفريق تفاصيل الكتالوج." : isFrench ? "Photos et prix provisoires, en attente de confirmation du catalogue par l’équipe." : "Model photos and prices are illustrative pending catalog confirmation by the team."}</p></div></div>}
-        </section>
-
-        <section id="journal" className="journal-section">
-          <div className="journal-article"><p className="kicker kicker--light">{isArabic ? "من مجلة بانكو" : isFrench ? "Du journal Panco" : "From the Panco journal"}</p><h2>{isArabic ? <>قبل الانطلاق،<br /><em>سلامتك أولاً.</em></> : isFrench ? <>Avant de partir,<br /><em>roulez prudemment.</em></> : <>Before you ride,<br /><em>ride safely.</em></>}</h2><p>{isArabic ? "قبل كل رحلة، اتبع دليل الشركة المصنّعة، وافحص السكوتر ومعدّات الوقاية، والتزم بقواعد المرور المحلية. إذا لاحظت مشكلة، لا تواصل القيادة واستشر الفريق." : isFrench ? "Avant chaque trajet, suivez le guide du fabricant, vérifiez le scooter et vos équipements de protection, et respectez le code de la route local. En cas de problème, arrêtez-vous et demandez conseil à l’équipe." : "Before each ride, follow the manufacturer’s guide, check the scooter and your protective equipment, and obey local traffic rules. If you notice a problem, stop riding and ask the team for advice."}</p><a href="#top" className="journal-link">{isArabic ? "اسأل فريق بانكو" : isFrench ? "Contacter l’équipe Panco" : "Ask the Panco team"} <ArrowRight size={15} /></a></div>
-          <div className="journal-image"><img src={scooterImages.cityPro} alt={isArabic ? "سكوتر بانكو الكهربائي" : isFrench ? "Scooter électrique Panco" : "Panco electric scooter"} /><span>{isArabic ? "دليل بانكو / سلامة وعناية" : isFrench ? "Guide Panco / Sécurité et entretien" : "Panco guide / Safe riding & care"}</span></div>
-        </section>
-
-        <section className="newsletter-section page-section">
-          <div><p className="kicker">{isArabic ? "ابقَ على تواصل" : isFrench ? "Restez informé" : "Stay in the loop"}</p><h2>{isArabic ? <>أخبار بانكو،<br /><em>من وقت لآخر.</em></> : isFrench ? <>Les nouvelles Panco,<br /><em>de temps en temps.</em></> : <>Panco updates,<br /><em>now and then.</em></>}</h2></div>
-          <NewsletterSignup locale={locale} />
-        </section>
-
-        <section className="faq-section page-section">
-          <div className="faq-intro"><p className="kicker">{isArabic ? "معلومات بانكو" : isFrench ? "Informations Panco" : "Panco information"}</p><h2>{isArabic ? <>أسئلة<br /><em>مدروسة.</em></> : isFrench ? <>Des questions<br /><em>réfléchies.</em></> : <>Questions,<br /><em>considered.</em></>}</h2><p>{isArabic ? <>هل تحتاج إلى شيء أكثر تحديداً؟ <Link href="/contact">تواصل مع فريق بانكو.</Link></> : isFrench ? <>Besoin de précisions ? <Link href="/contact">Contactez l’équipe Panco.</Link></> : <>Need more specific details? <Link href="/contact">Contact the Panco team.</Link></>}</p></div>
-          <div className="faq-list">
-            {localizedFaqItems.map((item, index) => (
-              <div className={`faq-item ${openFaq === index ? "faq-item--open" : ""}`} key={item.question}>
-                <button type="button" onClick={() => setOpenFaq(openFaq === index ? null : index)}><span>{String(index + 1).padStart(2, "0")}</span>{item.question}<ChevronDown size={18} /></button>
-                {openFaq === index && <p>{item.answer}</p>}
+        <section
+          className="catalog-layout"
+          id="shop"
+          data-sidebar={showSidebar}
+        >
+          {showSidebar && (
+            <aside className="catalog-filters">
+              <div className="catalog-filter-head">
+                <h2>{copy.filters}</h2>
+                <SlidersHorizontal size={18} />
               </div>
-            ))}
+              {filterControls()}
+            </aside>
+          )}
+          <div className="catalog-listing" id="collections">
+            <div className="catalog-toolbar">
+              <button
+                className="catalog-filter-toggle"
+                type="button"
+                onClick={() =>
+                  window.matchMedia("(max-width: 900px)").matches
+                    ? setFilterOpen(true)
+                    : setShowSidebar(value => !value)
+                }
+              >
+                <SlidersHorizontal size={18} />
+                {copy.filters}
+                {filterCount > 0 && <span>{filterCount}</span>}
+              </button>
+              <p className="catalog-result-count" aria-live="polite">
+                {visibleProducts.length} {copy.results}
+              </p>
+              <div className="catalog-view-controls" aria-label={copy.columns}>
+                {[2, 3, 4].map(value => (
+                  <button
+                    type="button"
+                    key={value}
+                    aria-label={`${value} ${copy.columns}`}
+                    aria-pressed={columns === value}
+                    onClick={() => setColumns(value)}
+                  >
+                    <LayoutGrid size={16} />
+                    <small>{value}</small>
+                  </button>
+                ))}
+              </div>
+              <select
+                className="catalog-sort"
+                aria-label={copy.sort}
+                value={sort}
+                onChange={event => setSort(event.target.value as CatalogSort)}
+              >
+                <option value="newest">{copy.newest}</option>
+                <option value="price-asc">{copy.low}</option>
+                <option value="price-desc">{copy.high}</option>
+                <option value="name">{copy.name}</option>
+              </select>
+            </div>
+            <div className="catalog-grid" data-columns={columns}>
+              {visibleProducts.map((product, index) => (
+                <article className="scooter-card" key={product.slug}>
+                  <div className="scooter-card__media">
+                    <Link href={`/products/${product.slug}`}>
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        loading={index < 3 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
+                    </Link>
+                    {(isDiscountedProduct(product) || product.tag) && (
+                      <span className="scooter-card__badge">
+                        {isDiscountedProduct(product)
+                          ? copy.saleBadge
+                          : product.tag}
+                      </span>
+                    )}
+                    <button
+                      className="scooter-card__save"
+                      type="button"
+                      aria-label={`${savedSlugs.includes(product.slug) ? copy.unsave : copy.save}: ${product.name}`}
+                      aria-pressed={savedSlugs.includes(product.slug)}
+                      onClick={() => toggleSaved(product.slug)}
+                    >
+                      <Heart
+                        size={19}
+                        fill={
+                          savedSlugs.includes(product.slug)
+                            ? "currentColor"
+                            : "none"
+                        }
+                      />
+                    </button>
+                  </div>
+                  <div className="scooter-card__body">
+                    <p>{product.category}</p>
+                    <h2>
+                      <Link href={`/products/${product.slug}`}>
+                        {product.name}
+                      </Link>
+                    </h2>
+                    <div className="scooter-card__swatches" aria-hidden="true">
+                      {product.swatches.map((color, index) => (
+                        <span
+                          key={`${color}-${index}`}
+                          style={{ backgroundColor: color }}
+                        />
+                      ))}
+                    </div>
+                    <div className="scooter-card__prices">
+                      {isDiscountedProduct(product) && <del>{product.was}</del>}
+                      <strong>{product.price}</strong>
+                    </div>
+                    <button
+                      className="scooter-card__add"
+                      type="button"
+                      onClick={() => {
+                        setCartLines(current =>
+                          addCartLine(current, product.slug)
+                        );
+                        setCartOpen(true);
+                      }}
+                    >
+                      {copy.add}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            {visibleProducts.length === 0 && (
+              <div className="catalog-empty">
+                <Search size={28} />
+                <h2>{copy.noResults}</h2>
+                <p>{copy.tryAgain}</p>
+                <button
+                  className="catalog-reset"
+                  type="button"
+                  onClick={resetFilters}
+                >
+                  {copy.reset}
+                </button>
+              </div>
+            )}
+            <p className="catalog-note">{copy.starter}</p>
           </div>
+        </section>
+        <section className="catalog-services" id="journal">
+          <article>
+            <PackageCheck size={27} />
+            <div>
+              <h2>{copy.cod}</h2>
+              <p>{copy.codNote}</p>
+            </div>
+          </article>
+          <article>
+            <Truck size={27} />
+            <div>
+              <h2>{copy.delivery}</h2>
+              <p>{copy.deliveryNote}</p>
+            </div>
+          </article>
+          <Link href="/contact">
+            <SlidersHorizontal size={27} />
+            <div>
+              <h2>{copy.help}</h2>
+              <p>{copy.helpNote}</p>
+            </div>
+          </Link>
         </section>
       </main>
-
-      <footer className="footer">
-        <div className="footer__intro"><a className="footer-brand" href="#top"><PancoLogo variant="light" /></a><p>{isArabic ? "سكوترات كهربائية لمشاوير المدينة. استكشف الطرازات واسأل فريق بانكو عن التفاصيل المؤكدة." : isFrench ? "Des scooters électriques pour vos trajets en ville. Découvrez les modèles et demandez à l’équipe Panco les informations confirmées." : "Electric scooters for city trips. Explore the models and ask the Panco team for confirmed details."}</p></div>
-        <div className="footer__links"><div><p>{isArabic ? "استكشف" : isFrench ? "Explorer" : "Explore"}</p><a href="#shop">{copy.nav.shop}</a><a href="#story">{isArabic ? "اختيار السكوتر" : isFrench ? "Choisir son scooter" : "Choosing a scooter"}</a><a href="#journal">{copy.nav.journal}</a><a href="#top">{isArabic ? "السلامة والعناية" : isFrench ? "Sécurité et entretien" : "Safety & care"}</a></div><div><p>{isArabic ? "معلومات الطلب" : isFrench ? "Informations pratiques" : "Order information"}</p><a href="#top">{isArabic ? "تكاليف التوصيل (يؤكدها الفريق)" : isFrench ? "Frais de livraison (à confirmer par l’équipe)" : "Delivery costs (confirmed by the team)"}</a><a href="#top">{isArabic ? "الدفع عند الاستلام" : isFrench ? "Paiement à la livraison" : "Cash on Delivery"}</a><a href="#top">{isArabic ? "الإرجاع" : isFrench ? "Retours" : "Returns"}</a><Link href="/contact">{isArabic ? "تواصل معنا" : isFrench ? "Contact" : "Contact"}</Link></div><div><p>{isArabic ? "تابعنا" : isFrench ? "Suivre" : "Follow"}</p><a href="#top">Instagram</a><a href="#top">Pinterest</a><a href="#top">{isArabic ? "النشرة البريدية" : isFrench ? "Newsletter" : "Newsletter"}</a></div></div>
-        <div className="footer__base"><span>© 2026 Panco</span><span>{isArabic ? "تنقّل في المدينة على طريقتك." : isFrench ? "La mobilité en ville, à votre façon." : "City mobility, your way."}</span><span>{isArabic ? "الخصوصية / الشروط" : isFrench ? "Confidentialité / Conditions" : "Privacy / Terms"}</span></div>
+      <footer className="catalog-footer" id="story">
+        <div>
+          <Link href="/" className="catalog-brand">
+            <PancoLogo variant="dark" />
+          </Link>
+          <h2>{copy.about}</h2>
+          <p>{copy.aboutBody}</p>
+          <p>{copy.safety}</p>
+        </div>
+        <div className="catalog-footer-links">
+          <h2>{copy.navigation}</h2>
+          <a href="#shop">{copy.shop}</a>
+          <Link href="/contact">{copy.contact}</Link>
+          <Link href="/admin">{copy.admin}</Link>
+          <button
+            className="catalog-reset"
+            type="button"
+            onClick={() => setCartOpen(true)}
+          >
+            {copy.cart}
+          </button>
+        </div>
+        <div className="product-footer__newsletter">
+          <p>{copy.news}</p>
+          <h2>{copy.newsTitle}</h2>
+          <NewsletterSignup locale={locale} compact />
+        </div>
+        <div className="catalog-footer__base">
+          <span>© {new Date().getFullYear()} Panco</span>
+          <span>{copy.cod}</span>
+          <span>MAD · {locale === "ar" ? "المغرب" : "Morocco"}</span>
+        </div>
       </footer>
 
-      {menuOpen && <div className="mobile-menu" role="dialog" aria-modal="true"><div className="mobile-menu__head"><a className="house-mark house-mark--dark" href="#top"><PancoLogo variant="dark" /></a><button className="icon-button" type="button" onClick={() => setMenuOpen(false)} aria-label={isArabic ? "إغلاق القائمة" : "Close navigation"}><X size={20} /></button></div><nav><a href="#shop" onClick={() => setMenuOpen(false)}><span>01</span> {copy.nav.shop} <ArrowRight size={18} /></a><a href="#collections" onClick={() => setMenuOpen(false)}><span>02</span> {isArabic ? "التشكيلات" : isFrench ? "Modèles" : "Models"} <ArrowRight size={18} /></a><a href="#story" onClick={() => setMenuOpen(false)}><span>03</span> {isArabic ? "عن بانكو" : isFrench ? "À propos" : "About Panco"} <ArrowRight size={18} /></a><a href="#journal" onClick={() => setMenuOpen(false)}><span>04</span> {copy.nav.journal} <ArrowRight size={18} /></a><Link href="/contact" onClick={() => setMenuOpen(false)}><span>05</span> {isArabic ? "تواصل" : isFrench ? "Contact" : "Contact"} <ArrowRight size={18} /></Link></nav><button className="mobile-menu__search" type="button" onClick={() => { setMenuOpen(false); setSearchOpen(true); }}><Search size={17} /> {isArabic ? "ابحث في بانكو" : isFrench ? "Rechercher Panco" : "Search Panco"}</button></div>}
-
-      {searchOpen && <div className="search-overlay" role="dialog" aria-modal="true"><button type="button" className="search-overlay__close" onClick={() => setSearchOpen(false)} aria-label={isArabic ? "إغلاق البحث" : isFrench ? "Fermer la recherche" : "Close search"}><X size={22} /></button><div><p className="kicker">{isArabic ? "ابحث في بانكو" : isFrench ? "Rechercher Panco" : "Search Panco"}</p><input autoFocus placeholder={isArabic ? "جرّب «سكوتر» أو «المدينة»" : isFrench ? "Essayez « scooter » ou « ville »" : "Try ‘scooter’ or ‘city’"} /><div className="search-suggestions"><span>{isArabic ? "مقترحات" : isFrench ? "Suggestions" : "Suggested"}</span><button onClick={() => setSearchOpen(false)}>{isArabic ? "بانكو أوربان" : "Panco Urban"}</button><button onClick={() => setSearchOpen(false)}>{isArabic ? "بانكو سيتي برو" : "Panco City Pro"}</button><button onClick={() => setSearchOpen(false)}>{isArabic ? "بانكو فولد إكس" : "Panco Fold X"}</button></div></div></div>}
-
-      <div className={`drawer-backdrop ${cartOpen ? "drawer-backdrop--open" : ""}`} onClick={() => setCartOpen(false)} />
-      <aside className={`bag-drawer ${cartOpen ? "bag-drawer--open" : ""}`} aria-label={isArabic ? "حقيبة التسوق" : isFrench ? "Sac" : "Shopping bag"}>
-        <div className="bag-drawer__header"><span>{isArabic ? "حقيبتك" : isFrench ? "Votre sac" : "Your bag"} {cartCount ? `(${cartCount})` : ""}</span><button type="button" onClick={() => setCartOpen(false)} aria-label={isArabic ? "إغلاق الحقيبة" : isFrench ? "Fermer le sac" : "Close bag"}><X size={20} /></button></div>
-        {cartCount && cartItem ? <div className="bag-drawer__filled"><div className="bag-item"><img src={cartItem.image} alt={cartItem.name} /><div><p>{cartItem.name}</p><small>{cartItem.category}</small><b>{cartItem.price}</b><div className="quantity"><button type="button" onClick={removeOne}><Minus size={13} /></button><span>{cartCount}</span><button type="button" onClick={() => setCartCount((count) => count + 1)}><Plus size={13} /></button></div></div></div><div className="bag-benefits"><p><Truck size={16} /> {isArabic ? "تُؤكد تكاليف التوصيل مع فريق بانكو." : isFrench ? "Les frais de livraison sont confirmés par l’équipe Panco." : "Delivery costs are confirmed by the Panco team."}</p><p><PackageCheck size={16} /> {isArabic ? "الدفع عند الاستلام متاح" : isFrench ? "Paiement à la livraison disponible" : "Cash on Delivery available"}</p></div><button type="button" className="checkout-button" onClick={openCheckout}>{isArabic ? "إتمام الطلب" : isFrench ? "Commander" : "Checkout"} <ArrowRight size={16} /></button><span className="bag-note">{isArabic ? "اختر الدفع عند الاستلام في الخطوة التالية." : isFrench ? "Choisissez le paiement à la livraison à l’étape suivante." : "Choose Cash on Delivery at the next step."}</span></div> : <div className="bag-drawer__empty"><ShoppingBag size={28} strokeWidth={1.35} /><h3>{isArabic ? "حقيبتك فارغة." : isFrench ? "Votre sac est vide." : "Your bag is empty."}</h3><p>{isArabic ? "اختر سكوتر بانكو يناسب مشاويرك." : isFrench ? "Choisissez un scooter Panco adapté à vos trajets." : "Find a Panco scooter that suits your route."}</p><button type="button" onClick={() => { setCartOpen(false); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }}>{isArabic ? "استكشف الطرازات" : isFrench ? "Découvrir les modèles" : "Explore the models"} <ArrowRight size={15} /></button></div>}
-      </aside>
-
-      {checkoutOpen && <div className="checkout-overlay" role="dialog" aria-modal="true" aria-label={isArabic ? "إتمام طلب الدفع عند الاستلام" : "Cash on Delivery checkout"}><div className="checkout-card"><button className="checkout-close" type="button" onClick={() => setCheckoutOpen(false)} aria-label={isArabic ? "إغلاق الطلب" : "Close checkout"}><X size={20} /></button>{orderSubmitted ? <div className="order-success"><span><Check size={26} /></span><p className="kicker">{isArabic ? "تم إرسال الطلب" : isFrench ? "Demande envoyée" : "Order request sent"}</p><h2>{isArabic ? <>سنؤكد<br /><em>تفاصيل التوصيل.</em></> : isFrench ? <>Nous confirmerons<br /><em>les détails de livraison.</em></> : <>We’ll confirm your<br /><em>delivery details.</em></>}</h2><p>{isArabic ? "أُرسل طلب الدفع عند الاستلام إلى فريق بانكو. سنتصل بك قبل الشحن." : isFrench ? "Votre demande de paiement à la livraison a été envoyée à Panco. Nous vous appellerons avant l’expédition." : "Your Panco Cash on Delivery request has been sent to the order desk. We will call before dispatch."}</p><button type="button" onClick={() => setCheckoutOpen(false)}>{isArabic ? "العودة إلى بانكو" : isFrench ? "Retour chez Panco" : "Back to Panco"} <ArrowRight size={15} /></button></div> : <form onSubmit={submitCheckout}><p className="kicker">{isArabic ? "إتمام الطلب / الخطوة 01" : isFrench ? "Commande / étape 01" : "Checkout / step 01"}</p><h2>{isArabic ? "تفاصيل التوصيل" : isFrench ? "Détails de livraison" : "Delivery details"}</h2><p className="checkout-card__intro">{isArabic ? "يُدفع المبلغ عند وصول الطلب." : isFrench ? "Le montant est collecté à la livraison." : "Your total is collected when the order is delivered."}</p><div className="checkout-fields"><label>{isArabic ? "الاسم الكامل" : isFrench ? "Nom complet" : "Full name"}<input required name="customerName" placeholder={isArabic ? "الاسم المستلم" : isFrench ? "Nom du destinataire" : "Name on the delivery"} /></label><label>{isArabic ? "رقم الهاتف" : isFrench ? "Numéro de téléphone" : "Phone number"}<input required name="phone" type="tel" placeholder={isArabic ? "لتأكيد التوصيل" : isFrench ? "Pour confirmer la livraison" : "For delivery confirmation"} /></label><label className="span-two">{isArabic ? "عنوان التوصيل" : isFrench ? "Adresse de livraison" : "Delivery address"}<input required name="address" placeholder={isArabic ? "الشارع والبناية والمنطقة" : isFrench ? "Rue, bâtiment, quartier" : "Street, building, area"} /></label><label>{isArabic ? "المدينة" : isFrench ? "Ville" : "City"}<input required name="city" placeholder={isArabic ? "مدينتك" : isFrench ? "Votre ville" : "Your city"} /></label><label>{isArabic ? "ملاحظة الطلب" : isFrench ? "Note de commande" : "Order note"}<input name="note" placeholder={isArabic ? "اختياري" : isFrench ? "Facultatif" : "Optional"} /></label></div><fieldset><legend>{isArabic ? "طريقة الدفع" : isFrench ? "Mode de paiement" : "Payment method"}</legend><label className="payment-option payment-option--selected"><input type="radio" name="payment" defaultChecked /><span><Truck size={19} /></span><div><b>{isArabic ? "الدفع عند الاستلام" : isFrench ? "Paiement à la livraison" : "Cash on Delivery"}</b><small>{isArabic ? "ادفع للمندوب عند وصول طلبك." : isFrench ? "Payez le coursier à l’arrivée de votre commande." : "Pay the courier once your order arrives."}</small></div><Check size={16} /></label><label className="payment-option payment-option--muted"><input type="radio" name="payment" disabled /><span><ShieldCheck size={19} /></span><div><b>{isArabic ? "الدفع عبر الإنترنت" : isFrench ? "Paiement en ligne" : "Pay online"}</b><small>{isArabic ? "أضف مزود دفع لاحقاً." : isFrench ? "Ajoutez un prestataire de paiement plus tard." : "Connect a payment provider later."}</small></div></label></fieldset>{submitCashOnDelivery.error && <p className="direct-order-error" role="alert">{submitCashOnDelivery.error.message}</p>}<button className="place-order" type="submit" disabled={submitCashOnDelivery.isPending}>{submitCashOnDelivery.isPending ? (isArabic ? "يجري إرسال الطلب…" : isFrench ? "Envoi de la demande…" : "Sending request…") : (isArabic ? "تقديم طلب الدفع عند الاستلام" : isFrench ? "Envoyer la demande" : "Place Cash on Delivery request")} <ArrowRight size={16} /></button><p className="checkout-footnote">{isArabic ? "يُرسل طلبك بأمان إلى فريق بانكو للتأكيد." : isFrench ? "Votre demande est envoyée de manière sécurisée à Panco pour confirmation." : "Your request is sent securely to the Panco order desk for confirmation."}</p></form>}</div></div>}
+      <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
+        <SheetContent
+          className="catalog-sheet"
+          side={direction === "rtl" ? "right" : "left"}
+          dir={direction}
+        >
+          <SheetHeader>
+            <SheetTitle>{copy.filters}</SheetTitle>
+            <SheetDescription>{copy.filterHelp}</SheetDescription>
+          </SheetHeader>
+          <div className="catalog-mobile-filters">{filterControls(true)}</div>
+        </SheetContent>
+      </Sheet>
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent
+          className="catalog-sheet"
+          side={direction === "rtl" ? "right" : "left"}
+          dir={direction}
+        >
+          <SheetHeader>
+            <SheetTitle>
+              <PancoLogo variant="dark" />
+            </SheetTitle>
+            <SheetDescription>{copy.title}</SheetDescription>
+          </SheetHeader>
+          <nav className="catalog-mobile-links">
+            <a href="#shop" onClick={() => setMenuOpen(false)}>
+              {copy.shop}
+              <ArrowRight size={18} />
+            </a>
+            <Link href="/contact">
+              {copy.contact}
+              <ArrowRight size={18} />
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                openSearch();
+              }}
+            >
+              {copy.search}
+              <Search size={18} />
+            </button>
+          </nav>
+        </SheetContent>
+      </Sheet>
+      <Sheet open={cartOpen} onOpenChange={setCartOpen}>
+        <SheetContent
+          className="catalog-sheet"
+          side={direction === "rtl" ? "left" : "right"}
+          dir={direction}
+        >
+          <SheetHeader>
+            <SheetTitle>
+              {copy.cart} ({cartCount})
+            </SheetTitle>
+            <SheetDescription>{copy.cartNote}</SheetDescription>
+          </SheetHeader>
+          {cart.length ? (
+            <>
+              <div className="catalog-cart-items">
+                {cart.map(({ product, quantity }) => (
+                  <article className="catalog-cart-item" key={product.slug}>
+                    <Link href={`/products/${product.slug}`}>
+                      <img src={product.image} alt={product.name} />
+                    </Link>
+                    <div className="catalog-cart-item__content">
+                      <h3>
+                        <Link href={`/products/${product.slug}`}>
+                          {product.name}
+                        </Link>
+                      </h3>
+                      <p>{product.price}</p>
+                      <div className="catalog-quantity">
+                        <button
+                          type="button"
+                          aria-label={`${copy.remove}: ${product.name}`}
+                          onClick={() =>
+                            setCartLines(current =>
+                              setCartLineQuantity(
+                                current,
+                                product.slug,
+                                quantity - 1
+                              )
+                            )
+                          }
+                        >
+                          <Minus size={15} />
+                        </button>
+                        <span aria-label={copy.quantity}>{quantity}</span>
+                        <button
+                          type="button"
+                          disabled={quantity >= 9}
+                          aria-label={`${copy.quantity} +: ${product.name}`}
+                          onClick={() =>
+                            setCartLines(current =>
+                              setCartLineQuantity(
+                                current,
+                                product.slug,
+                                quantity + 1
+                              )
+                            )
+                          }
+                        >
+                          <Plus size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`${copy.remove} ${product.name}`}
+                          onClick={() =>
+                            setCartLines(current =>
+                              setCartLineQuantity(current, product.slug, 0)
+                            )
+                          }
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                      <strong>
+                        {formatOrderTotal(product.price, quantity)}
+                      </strong>
+                      <button
+                        className="catalog-green-button"
+                        type="button"
+                        onClick={() => openCheckout(product, quantity)}
+                      >
+                        {copy.order}
+                        <ArrowRight size={15} />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="catalog-cart-summary">
+                {cartTotal && (
+                  <p>
+                    <span>{copy.total}</span>
+                    <strong>{cartTotal}</strong>
+                  </p>
+                )}
+                <p className="catalog-muted">{copy.deliveryNote}</p>
+                <button
+                  className="catalog-reset"
+                  type="button"
+                  onClick={() => setCartOpen(false)}
+                >
+                  {copy.browse}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="catalog-empty">
+              <ShoppingCart size={34} />
+              <h2>{copy.empty}</h2>
+              <button
+                type="button"
+                className="catalog-green-button"
+                onClick={() => setCartOpen(false)}
+              >
+                {copy.browse}
+              </button>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
+      <Dialog
+        open={checkoutOpen}
+        onOpenChange={open => {
+          if (!submitCashOnDelivery.isPending) setCheckoutOpen(open);
+        }}
+      >
+        <DialogContent
+          className="catalog-dialog"
+          dir={direction}
+          onInteractOutside={event => {
+            if (submitCashOnDelivery.isPending) event.preventDefault();
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>{completed ? copy.thankYou : copy.cod}</DialogTitle>
+            <DialogDescription>
+              {completed ? copy.received : copy.codNote}
+            </DialogDescription>
+          </DialogHeader>
+          {completed ? (
+            <div className="catalog-order-success">
+              <Check size={30} />
+              <p>
+                {copy.reference}: <strong>{completed.reference}</strong>
+              </p>
+              <div className="catalog-order-summary">
+                <img
+                  src={completed.productImageUrl}
+                  alt={completed.productName}
+                />
+                <div>
+                  <strong>{completed.productName}</strong>
+                  <p>
+                    {completed.color} · ×{completed.quantity}
+                  </p>
+                  <b>
+                    {formatOrderTotal(
+                      completed.productPrice,
+                      completed.quantity
+                    )}
+                  </b>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="catalog-green-button"
+                onClick={() => setCheckoutOpen(false)}
+              >
+                {copy.close}
+              </button>
+            </div>
+          ) : (
+            checkoutItem && (
+              <>
+                <div className="catalog-order-summary">
+                  <img
+                    src={
+                      checkoutItem.product.colors[0]?.image ||
+                      checkoutItem.product.image
+                    }
+                    alt={checkoutItem.product.name}
+                  />
+                  <div>
+                    <strong>{checkoutItem.product.name}</strong>
+                    <p>
+                      {copy.defaultColor}:{" "}
+                      {localizeProduct(checkoutItem.product, locale).colors[0]
+                        ?.name ?? "Standard"}{" "}
+                      · ×{checkoutItem.quantity}
+                    </p>
+                    <b>
+                      {formatOrderTotal(
+                        checkoutItem.product.price,
+                        checkoutItem.quantity
+                      )}
+                    </b>
+                    <Link href={`/products/${checkoutItem.product.slug}`}>
+                      {copy.details}
+                    </Link>
+                  </div>
+                </div>
+                <form
+                  className="catalog-checkout-form"
+                  onSubmit={submitCheckout}
+                >
+                  <label>
+                    {orderCopy.fullName}
+                    <input
+                      required
+                      minLength={2}
+                      maxLength={120}
+                      name="customerName"
+                      autoComplete="name"
+                    />
+                  </label>
+                  <label>
+                    {orderCopy.phone}
+                    <input
+                      required
+                      minLength={6}
+                      maxLength={40}
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                    />
+                  </label>
+                  <label>
+                    {orderCopy.address}
+                    <input
+                      required
+                      minLength={6}
+                      maxLength={240}
+                      name="address"
+                      autoComplete="street-address"
+                    />
+                  </label>
+                  <label>
+                    {orderCopy.city}
+                    <input
+                      required
+                      minLength={2}
+                      maxLength={100}
+                      name="city"
+                      autoComplete="address-level2"
+                    />
+                  </label>
+                  {submitCashOnDelivery.error && (
+                    <p className="direct-order-error" role="alert">
+                      {submitCashOnDelivery.error.message}
+                    </p>
+                  )}
+                  <button
+                    className="catalog-green-button"
+                    type="submit"
+                    disabled={submitCashOnDelivery.isPending}
+                  >
+                    {submitCashOnDelivery.isPending
+                      ? copy.sending
+                      : orderCopy.confirm}
+                    <Check size={17} />
+                  </button>
+                </form>
+              </>
+            )
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
