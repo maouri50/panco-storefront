@@ -29,21 +29,15 @@ export type NotificationConfig = {
 };
 
 export type NotificationResult = {
-  email: "sent" | "not_configured" | "failed";
-  whatsapp: "sent" | "not_configured" | "failed";
-  telegram: "sent" | "not_configured" | "failed";
+  email: "sent" | "not_configured";
+  whatsapp: "sent" | "not_configured";
+  telegram: "sent" | "not_configured";
 };
 
 const escapeHtml = (value: string) =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+  value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-export function orderTotal(
-  order: Pick<CashOnDeliveryOrder, "productPrice" | "quantity">
-): string {
+export function orderTotal(order: Pick<CashOnDeliveryOrder, "productPrice" | "quantity">): string {
   return formatOrderTotal(order.productPrice, order.quantity);
 }
 
@@ -51,15 +45,12 @@ export function getNotificationConfig(): NotificationConfig {
   return {
     resendApiKey: process.env.RESEND_API_KEY ?? "",
     notificationEmail: process.env.ORDER_NOTIFICATION_EMAIL ?? "",
-    emailFrom:
-      process.env.ORDER_NOTIFICATION_FROM ?? "Panco <onboarding@resend.dev>",
+    emailFrom: process.env.ORDER_NOTIFICATION_FROM ?? "Panco <onboarding@resend.dev>",
     metaAccessToken: process.env.META_WHATSAPP_ACCESS_TOKEN ?? "",
     metaPhoneNumberId: process.env.META_WHATSAPP_PHONE_NUMBER_ID ?? "",
     whatsappDestination: process.env.META_WHATSAPP_OWNER_NUMBER ?? "",
-    whatsappTemplateName:
-      process.env.META_WHATSAPP_TEMPLATE_NAME ?? "panco_cod_alert",
-    whatsappTemplateLanguage:
-      process.env.META_WHATSAPP_TEMPLATE_LANGUAGE ?? "en_US",
+    whatsappTemplateName: process.env.META_WHATSAPP_TEMPLATE_NAME ?? "panco_cod_alert",
+    whatsappTemplateLanguage: process.env.META_WHATSAPP_TEMPLATE_LANGUAGE ?? "en_US",
     metaGraphVersion: process.env.META_GRAPH_VERSION ?? "v23.0",
     telegramBotToken: process.env.TELEGRAM_BOT_TOKEN ?? "",
     telegramChatId: process.env.TELEGRAM_OWNER_CHAT_ID ?? "",
@@ -104,156 +95,111 @@ export function telegramOrderCaption(order: CashOnDeliveryOrder): string {
     `Customer: ${order.customerName}`,
     `Phone: ${order.phone}`,
     `Delivery: ${order.address}, ${order.city}${note}`,
-  ]
-    .join("\n")
-    .slice(0, 1024);
-}
-
-async function sendTelegramOrderAlert(
-  order: CashOnDeliveryOrder,
-  botToken: string,
-  chatId: string
-): Promise<boolean> {
-  const caption = telegramOrderCaption(order);
-  try {
-    const telegramResponse = await fetch(
-      `https://api.telegram.org/bot${botToken}/sendPhoto`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          photo: order.productImageUrl,
-          caption,
-        }),
-      }
-    );
-    const telegramPayload = (await telegramResponse
-      .json()
-      .catch(() => null)) as { ok?: boolean } | null;
-    if (telegramResponse.ok && telegramPayload?.ok) return true;
-
-    // If the remote photo cannot be fetched, retry the order details as text.
-    const fallbackResponse = await fetch(
-      `https://api.telegram.org/bot${botToken}/sendMessage`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: chatId, text: caption }),
-      }
-    );
-    const fallbackPayload = (await fallbackResponse
-      .json()
-      .catch(() => null)) as { ok?: boolean } | null;
-    return fallbackResponse.ok && Boolean(fallbackPayload?.ok);
-  } catch {
-    return false;
-  }
+  ].join("\n").slice(0, 1024);
 }
 
 export async function sendOrderNotifications(
   order: CashOnDeliveryOrder,
-  config: NotificationConfig = getNotificationConfig()
+  config: NotificationConfig = getNotificationConfig(),
 ): Promise<NotificationResult> {
   const summary = orderSummary(order);
   let email: NotificationResult["email"] = "not_configured";
   let whatsapp: NotificationResult["whatsapp"] = "not_configured";
   let telegram: NotificationResult["telegram"] = "not_configured";
-  // Start Telegram first; email-provider delays must not prevent its request.
-  const telegramDelivery =
-    config.telegramBotToken && config.telegramChatId
-      ? sendTelegramOrderAlert(
-          order,
-          config.telegramBotToken,
-          config.telegramChatId
-        )
-      : null;
 
   if (config.resendApiKey && config.notificationEmail) {
-    try {
-      const emailResponse = await fetch("https://api.resend.com/emails", {
+    const emailResponse = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.resendApiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: config.emailFrom,
+        to: [config.notificationEmail],
+        subject: `New COD order ${order.orderReference} — ${order.productName}`,
+        text: summary,
+        html: orderEmailHtml(order),
+      }),
+    });
+
+    if (!emailResponse.ok) {
+      throw new Error("The order email could not be sent. Please check the Resend sender and API key.");
+    }
+    email = "sent";
+  }
+
+  if (config.metaAccessToken && config.metaPhoneNumberId && config.whatsappDestination && config.whatsappTemplateName) {
+    const whatsappResponse = await fetch(
+      `https://graph.facebook.com/${config.metaGraphVersion}/${config.metaPhoneNumberId}/messages`,
+      {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${config.resendApiKey}`,
+          Authorization: `Bearer ${config.metaAccessToken}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: config.emailFrom,
-          to: [config.notificationEmail],
-          subject: `New COD order ${order.orderReference} — ${order.productName}`,
-          text: summary,
-          html: orderEmailHtml(order),
-        }),
-      });
-
-      if (!emailResponse.ok)
-        throw new Error("Email provider rejected the request.");
-      email = "sent";
-    } catch {
-      // Keep other alert channels running if email is unavailable.
-      email = "failed";
-      console.error("[Panco order alert] Email delivery failed.");
-    }
-  }
-
-  if (
-    config.metaAccessToken &&
-    config.metaPhoneNumberId &&
-    config.whatsappDestination &&
-    config.whatsappTemplateName
-  ) {
-    try {
-      const whatsappResponse = await fetch(
-        `https://graph.facebook.com/${config.metaGraphVersion}/${config.metaPhoneNumberId}/messages`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${config.metaAccessToken}`,
-            "Content-Type": "application/json",
+          messaging_product: "whatsapp",
+          recipient_type: "individual",
+          to: config.whatsappDestination,
+          type: "template",
+          template: {
+            name: config.whatsappTemplateName,
+            language: { code: config.whatsappTemplateLanguage },
+            components: [
+              {
+                type: "body",
+                parameters: [
+                  { type: "text", text: order.orderReference },
+                  { type: "text", text: order.productName },
+                  { type: "text", text: String(order.quantity) },
+                  { type: "text", text: order.customerName },
+                  { type: "text", text: order.phone },
+                  { type: "text", text: `${order.address}, ${order.city}` },
+                ],
+              },
+            ],
           },
-          body: JSON.stringify({
-            messaging_product: "whatsapp",
-            recipient_type: "individual",
-            to: config.whatsappDestination,
-            type: "template",
-            template: {
-              name: config.whatsappTemplateName,
-              language: { code: config.whatsappTemplateLanguage },
-              components: [
-                {
-                  type: "body",
-                  parameters: [
-                    { type: "text", text: order.orderReference },
-                    { type: "text", text: order.productName },
-                    { type: "text", text: String(order.quantity) },
-                    { type: "text", text: order.customerName },
-                    { type: "text", text: order.phone },
-                    { type: "text", text: `${order.address}, ${order.city}` },
-                  ],
-                },
-              ],
-            },
-          }),
-        }
-      );
+        }),
+      },
+    );
 
-      if (!whatsappResponse.ok)
-        throw new Error("WhatsApp provider rejected the request.");
-      whatsapp = "sent";
-    } catch {
-      whatsapp = "failed";
-      console.error("[Panco order alert] WhatsApp delivery failed.");
+    if (!whatsappResponse.ok) {
+      throw new Error("The order email was sent, but the WhatsApp alert could not be sent. Please check the Meta settings and approved Panco utility template.");
     }
+    whatsapp = "sent";
   }
 
-  if (telegramDelivery) {
-    if (await telegramDelivery) {
-      telegram = "sent";
+  if (config.telegramBotToken && config.telegramChatId) {
+    const caption = telegramOrderCaption(order);
+    const telegramResponse = await fetch(`https://api.telegram.org/bot${config.telegramBotToken}/sendPhoto`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: config.telegramChatId,
+        photo: order.productImageUrl,
+        caption,
+      }),
+    });
+    const telegramPayload = await telegramResponse.json().catch(() => null) as { ok?: boolean } | null;
+
+    if (!telegramResponse.ok || !telegramPayload?.ok) {
+      // Telegram may reject a remote product image even though the order itself,
+      // email, and bot configuration are valid. Keep the order successful and
+      // deliver the same structured details as a text alert instead.
+      const fallbackResponse = await fetch(`https://api.telegram.org/bot${config.telegramBotToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: config.telegramChatId, text: caption }),
+      });
+      const fallbackPayload = await fallbackResponse.json().catch(() => null) as { ok?: boolean } | null;
+      if (!fallbackResponse.ok || !fallbackPayload?.ok) {
+        console.error("[Panco Telegram order alert] Both photo and text delivery failed.");
+      } else {
+        telegram = "sent";
+      }
     } else {
-      telegram = "failed";
-      console.error(
-        "[Panco order alert] Telegram delivery failed after photo/text fallback."
-      );
+      telegram = "sent";
     }
   }
 
