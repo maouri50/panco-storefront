@@ -11,3 +11,9 @@ This setup changes the Manus project/preview environment only. No GitHub push, V
 `server/resend.apiKey.test.ts` is gated by `RUN_RESEND_API_KEY_CHECK=1`; ordinary unit-test runs do not call Resend. Credentials remain server-side and are not stored in this file or source control.
 
 Official setup references: https://resend.com/docs/create-an-api-key and https://resend.com/docs/knowledge-base/403-error-resend-dev-domain . The latter restricts the temporary resend.dev sender to the Resend account owner's address.
+
+## Telegram setup — 27 November 2026
+
+A fresh `TELEGRAM_BOT_TOKEN` was entered through the secure project configuration card. `TELEGRAM_OWNER_CHAT_ID` was submitted unchanged, retaining the previous destination. Read-only Telegram getMe/getChat Vitest checks both passed. One Telegram-only controlled setup test was accepted by Telegram; its label is `Telegram alert validation — not a customer order` and its reference is `PA-TELEGRAM-TEST`. It did not create a customer order or send email. Receipt in the owner's Telegram app still requires confirmation.
+
+The restored code's existing product-photo/structured-order alert and text fallback remain intact. No notification logic was changed during setup. Preview credentials are configured; no independent Vercel variables or deployments were changed.
