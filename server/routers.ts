@@ -11,6 +11,7 @@ import { sendOrderNotifications } from "./orderNotifications";
 import { createCashOnDeliveryReference } from "./orderReference";
 import { uploadCatalogImage } from "./imageStorage";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
+import { isOrderablePrice } from "../shared/orderMoney";
 
 const catalogInput = z.object({
   slug: z.string().trim().min(2).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and hyphens only."),
@@ -44,10 +45,15 @@ export const appRouter = router({
     logout: publicProcedure.mutation(({ ctx }) => { clearAdminSession(ctx.res, ctx.req); return { success: true } as const; }),
   }),
   orders: router({
-    submitCashOnDelivery: publicProcedure.input(z.object({ productName: z.string().min(1).max(120), productPrice: z.string().min(1).max(32), productImageUrl: z.string().url().max(2000), color: z.string().min(1).max(80), quantity: z.number().int().min(1).max(9), customerName: z.string().trim().min(2).max(120), phone: z.string().trim().min(6).max(40), address: z.string().trim().min(6).max(240), city: z.string().trim().min(2).max(100), note: z.string().trim().max(500).optional() })).mutation(async ({ input }) => {
+    submitCashOnDelivery: publicProcedure.input(z.object({ productSlug: z.string().trim().min(2).max(160), productName: z.string().min(1).max(120), productPrice: z.string().min(1).max(32), productImageUrl: z.string().url().max(2000), color: z.string().min(1).max(80), quantity: z.number().int().min(1).max(9), customerName: z.string().trim().min(2).max(120), phone: z.string().trim().min(6).max(40), address: z.string().trim().min(6).max(240), city: z.string().trim().min(2).max(100), note: z.string().trim().max(500).optional() })).mutation(async ({ input }) => {
+      const product = (await listCatalogItems(true)).find(item => item.slug === input.productSlug);
+      if (!product) throw new TRPCError({ code: "NOT_FOUND", message: "This scooter is not available for ordering." });
+      if (!isOrderablePrice(product.price)) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "This model’s price is not confirmed yet. Please contact Panco before placing an order." });
+      if (input.productPrice !== product.price || input.productName !== product.name) throw new TRPCError({ code: "BAD_REQUEST", message: "The product details changed. Refresh the page and try again." });
       const orderReference = createCashOnDeliveryReference();
       try {
-        const notifications = await sendOrderNotifications({ ...input, orderReference });
+        const { productSlug: _productSlug, ...orderInput } = input;
+        const notifications = await sendOrderNotifications({ ...orderInput, productName: product.name, productPrice: product.price, orderReference });
         if (notifications.email !== "sent") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The order desk is not configured yet. Please try again shortly." });
         return { success: true, orderReference, whatsappSent: notifications.whatsapp === "sent" };
       } catch (error) {

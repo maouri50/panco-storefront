@@ -36,7 +36,7 @@ import {
   type CartLine,
   type CatalogSort,
 } from "@/lib/storefrontCatalog";
-import { formatOrderTotal } from "@shared/orderMoney";
+import { formatOrderTotal, isOrderablePrice } from "@shared/orderMoney";
 import {
   Sheet,
   SheetContent,
@@ -65,7 +65,7 @@ const catalogCopy = {
     searchPlaceholder: "Search by model or keyword…",
     category: "Category",
     all: "All categories",
-    price: "Price · MAD",
+    price: "Price · DH",
     min: "Minimum",
     max: "Maximum",
     sale: "On sale only",
@@ -78,6 +78,7 @@ const catalogCopy = {
     name: "Name: A–Z",
     results: "scooters",
     add: "Add to cart",
+    askPrice: "Ask for price",
     save: "Save scooter",
     unsave: "Remove saved scooter",
     noResults: "No scooters match your filters.",
@@ -134,7 +135,7 @@ const catalogCopy = {
     searchPlaceholder: "Rechercher un modèle ou un mot-clé…",
     category: "Catégorie",
     all: "Toutes les catégories",
-    price: "Prix · MAD",
+    price: "Prix · DH",
     min: "Minimum",
     max: "Maximum",
     sale: "En promotion uniquement",
@@ -147,6 +148,7 @@ const catalogCopy = {
     name: "Nom : A–Z",
     results: "trottinettes",
     add: "Ajouter au panier",
+    askPrice: "Demander le prix",
     save: "Enregistrer ce modèle",
     unsave: "Retirer des favoris",
     noResults: "Aucun modèle ne correspond à vos filtres.",
@@ -217,6 +219,7 @@ const catalogCopy = {
     name: "الاسم: أ–ي",
     results: "سكوترات",
     add: "أضف إلى السلة",
+    askPrice: "اسأل عن السعر",
     save: "احفظ السكوتر",
     unsave: "إزالة من المحفوظات",
     noResults: "لا توجد سكوترات تطابق الفلاتر.",
@@ -418,6 +421,7 @@ export default function Home() {
     }
   };
   const openCheckout = (product: Product, quantity: number) => {
+    if (!isOrderablePrice(product.price)) return;
     const canonical = products.find(item => item.slug === product.slug);
     if (!canonical) return;
     setCheckoutItem({ product: canonical, quantity });
@@ -440,6 +444,7 @@ export default function Home() {
     const { product, quantity } = checkoutItem;
     const color = product.colors[0];
     const payload = {
+      productSlug: product.slug,
       productName: product.name,
       productPrice: product.price,
       productImageUrl: new URL(
@@ -743,18 +748,27 @@ export default function Home() {
                       {isDiscountedProduct(product) && <del>{product.was}</del>}
                       <strong>{product.price}</strong>
                     </div>
-                    <button
-                      className="scooter-card__add"
-                      type="button"
-                      onClick={() => {
-                        setCartLines(current =>
-                          addCartLine(current, product.slug)
-                        );
-                        setCartOpen(true);
-                      }}
-                    >
-                      {copy.add}
-                    </button>
+                    {isOrderablePrice(product.price) ? (
+                      <button
+                        className="scooter-card__add"
+                        type="button"
+                        onClick={() => {
+                          setCartLines(current =>
+                            addCartLine(current, product.slug)
+                          );
+                          setCartOpen(true);
+                        }}
+                      >
+                        {copy.add}
+                      </button>
+                    ) : (
+                      <Link
+                        className="scooter-card__add"
+                        href={`/contact?product=${encodeURIComponent(product.slug)}`}
+                      >
+                        {copy.askPrice}
+                      </Link>
+                    )}
                   </div>
                 </article>
               ))}
@@ -954,16 +968,28 @@ export default function Home() {
                         </button>
                       </div>
                       <strong>
-                        {formatOrderTotal(product.price, quantity)}
+                        {isOrderablePrice(product.price)
+                          ? formatOrderTotal(product.price, quantity)
+                          : copy.askPrice}
                       </strong>
-                      <button
-                        className="catalog-green-button"
-                        type="button"
-                        onClick={() => openCheckout(product, quantity)}
-                      >
-                        {copy.order}
-                        <ArrowRight size={15} />
-                      </button>
+                      {isOrderablePrice(product.price) ? (
+                        <button
+                          className="catalog-green-button"
+                          type="button"
+                          onClick={() => openCheckout(product, quantity)}
+                        >
+                          {copy.order}
+                          <ArrowRight size={15} />
+                        </button>
+                      ) : (
+                        <Link
+                          className="catalog-green-button"
+                          href={`/contact?product=${encodeURIComponent(product.slug)}`}
+                        >
+                          {copy.askPrice}
+                          <ArrowRight size={15} />
+                        </Link>
+                      )}
                     </div>
                   </article>
                 ))}

@@ -426,6 +426,28 @@ var initialCatalogItems = scooterProducts.map((product, index2) => ({
 }));
 
 // shared/orderMoney.ts
+function isOrderablePrice(price) {
+  if (typeof price !== "string") return false;
+  const value = price.trim();
+  const match = value.match(/^(?:(?:MAD|\$)\s*)?(\d(?:[\d\s\u00a0\u202f.,]*\d)?)(?:\s*(?:MAD|DH|د\.م\.|\$))?$/i);
+  if (!match) return false;
+  let numeric = match[1].replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric.lastIndexOf(",");
+  const dot = numeric.lastIndexOf(".");
+  if (comma !== -1 && dot !== -1) {
+    const decimal = comma > dot ? "," : ".";
+    const grouping = decimal === "," ? "." : ",";
+    numeric = numeric.split(grouping).join("").replace(decimal, ".");
+  } else if (comma !== -1 || dot !== -1) {
+    const separator = comma !== -1 ? "," : ".";
+    const parts = numeric.split(separator);
+    const grouped = parts[0].length >= 1 && parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
+    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+  }
+  if (!/^\d+(\.\d+)?$/.test(numeric)) return false;
+  const amount = Number(numeric);
+  return Number.isFinite(amount) && amount > 0;
+}
 function formatOrderTotal(price, quantity) {
   const match = price.match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
   if (!match || !Number.isInteger(quantity) || quantity < 1) return `${price} \xD7 ${quantity}`;
@@ -829,10 +851,15 @@ var appRouter = router({
     })
   }),
   orders: router({
-    submitCashOnDelivery: publicProcedure.input(z2.object({ productName: z2.string().min(1).max(120), productPrice: z2.string().min(1).max(32), productImageUrl: z2.string().url().max(2e3), color: z2.string().min(1).max(80), quantity: z2.number().int().min(1).max(9), customerName: z2.string().trim().min(2).max(120), phone: z2.string().trim().min(6).max(40), address: z2.string().trim().min(6).max(240), city: z2.string().trim().min(2).max(100), note: z2.string().trim().max(500).optional() })).mutation(async ({ input }) => {
+    submitCashOnDelivery: publicProcedure.input(z2.object({ productSlug: z2.string().trim().min(2).max(160), productName: z2.string().min(1).max(120), productPrice: z2.string().min(1).max(32), productImageUrl: z2.string().url().max(2e3), color: z2.string().min(1).max(80), quantity: z2.number().int().min(1).max(9), customerName: z2.string().trim().min(2).max(120), phone: z2.string().trim().min(6).max(40), address: z2.string().trim().min(6).max(240), city: z2.string().trim().min(2).max(100), note: z2.string().trim().max(500).optional() })).mutation(async ({ input }) => {
+      const product = (await listCatalogItems(true)).find((item) => item.slug === input.productSlug);
+      if (!product) throw new TRPCError2({ code: "NOT_FOUND", message: "This scooter is not available for ordering." });
+      if (!isOrderablePrice(product.price)) throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "This model\u2019s price is not confirmed yet. Please contact Panco before placing an order." });
+      if (input.productPrice !== product.price || input.productName !== product.name) throw new TRPCError2({ code: "BAD_REQUEST", message: "The product details changed. Refresh the page and try again." });
       const orderReference = createCashOnDeliveryReference();
       try {
-        const notifications = await sendOrderNotifications({ ...input, orderReference });
+        const { productSlug: _productSlug, ...orderInput } = input;
+        const notifications = await sendOrderNotifications({ ...orderInput, productName: product.name, productPrice: product.price, orderReference });
         if (notifications.email !== "sent") throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "The order desk is not configured yet. Please try again shortly." });
         return { success: true, orderReference, whatsappSent: notifications.whatsapp === "sent" };
       } catch (error) {

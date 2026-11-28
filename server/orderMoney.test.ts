@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatOrderTotal } from "../shared/orderMoney";
+import { formatOrderTotal, isOrderablePrice } from "../shared/orderMoney";
 import { orderTotal } from "./orderNotifications";
 
 describe("COD money formatting", () => {
@@ -14,5 +14,16 @@ describe("COD money formatting", () => {
   ])("formats %s × %i as %s", (price, quantity, expected) => {
     expect(formatOrderTotal(price, quantity)).toBe(expected);
     expect(orderTotal({ productPrice: price, quantity })).toBe(expected);
+  });
+
+  it.each([
+    ["5,790 DH", true],
+    ["MAD 15,990", true],
+    ["0 DH", false],
+    ["Price to confirm", false],
+    ["1,2,3 DH", false],
+    ["-5 DH", false],
+  ])("%s orderable: %s", (price, expected) => {
+    expect(isOrderablePrice(price)).toBe(expected);
   });
 });

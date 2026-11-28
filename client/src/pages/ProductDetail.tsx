@@ -12,7 +12,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { localizeProduct, productCopy } from "@/lib/localization";
 import { hasCompleteCodOrderFields } from "@/lib/codOrderForm";
 import { scooterProducts } from "@shared/scooterCatalog";
-import { formatOrderTotal } from "@shared/orderMoney";
+import { formatOrderTotal, isOrderablePrice } from "@shared/orderMoney";
 import { PancoLogo } from "@/components/PancoLogo";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import "@/productDetailResponsive.css";
@@ -61,6 +61,7 @@ export default function ProductDetail() {
   const requestedProduct = products.find(item => item.slug === params?.slug);
   const rawProduct = requestedProduct ?? products[0] ?? scooterProducts[0];
   const product = localizeProduct(rawProduct, locale);
+  const priceIsConfirmed = isOrderablePrice(product.price);
   const localizedProducts = products.map((item) => localizeProduct(item, locale));
   const [selectedImage, setSelectedImage] = useState(product.gallery[0]);
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
@@ -69,7 +70,7 @@ export default function ProductDetail() {
   const [directOrderOpen, setDirectOrderOpen] = useState(true);
   const [requestSent, setRequestSent] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<CompletedOrder | null>(() => {
-    const hasPreviewFlag = import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("orderPreview") === "1";
+    const hasPreviewFlag = priceIsConfirmed && import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("orderPreview") === "1";
     if (!hasPreviewFlag) return null;
     return {
       orderReference: "PA-PREVIEW",
@@ -123,7 +124,7 @@ export default function ProductDetail() {
 
   if (completedOrder) {
     return <div className="product-page product-page--complete" dir={direction}>
-      <div className="product-page__bar"><Link href="/" className="product-page__back"><ArrowLeft size={14} /> {copy.back}</Link><span>{copy.available}</span><span>{copy.ledger}</span></div>
+      <div className="product-page__bar"><Link href="/" className="product-page__back"><ArrowLeft size={14} /> {copy.back}</Link><span>{priceIsConfirmed ? copy.available : copy.priceConfirm}</span><span>{copy.ledger}</span></div>
       <header className="product-page__nav"><Link href="/" className="product-page__brand"><PancoLogo variant="dark" /></Link><div><Link href="/#shop">{isArabic ? "المتجر" : isFrench ? "Boutique" : "Shop"}</Link><Link href="/#story">{isArabic ? "عن بانكو" : isFrench ? "À propos de Panco" : "About Panco"}</Link><Link href="/contact">{isArabic ? "تواصل" : isFrench ? "Contact" : "Contact"}</Link><button type="button" onClick={() => setBagOpen(true)}><ShoppingBag size={19} /></button></div></header>
       <main className="panco-order-success">
         <section className="panco-order-success__main">
@@ -141,10 +142,10 @@ export default function ProductDetail() {
 
   return (
     <div className="product-page" dir={direction}>
-      <div className="product-page__bar"><Link href="/" className="product-page__back"><ArrowLeft size={14} /> {copy.back}</Link><span>{copy.available}</span><span>{copy.ledger}</span></div>
-      <header className="product-page__nav"><Link href="/" className="product-page__brand"><PancoLogo variant="dark" /></Link><div><Link href="/#shop">{isArabic ? "المتجر" : isFrench ? "Boutique" : "Shop"}</Link><Link href="/#story">{isArabic ? "عن بانكو" : isFrench ? "À propos de Panco" : "About Panco"}</Link><Link href="/contact">{isArabic ? "تواصل" : isFrench ? "Contact" : "Contact"}</Link><button type="button" onClick={() => setBagOpen(true)}><ShoppingBag size={19} /> {bagOpen ? "" : quantity}</button></div></header>
+      <div className="product-page__bar"><Link href="/" className="product-page__back"><ArrowLeft size={14} /> {copy.back}</Link><span>{priceIsConfirmed ? copy.available : copy.priceConfirm}</span><span>{copy.ledger}</span></div>
+      <header className="product-page__nav"><Link href="/" className="product-page__brand"><PancoLogo variant="dark" /></Link><div><Link href="/#shop">{isArabic ? "المتجر" : isFrench ? "Boutique" : "Shop"}</Link><Link href="/#story">{isArabic ? "عن بانكو" : isFrench ? "À propos de Panco" : "About Panco"}</Link><Link href="/contact">{isArabic ? "تواصل" : isFrench ? "Contact" : "Contact"}</Link>{priceIsConfirmed ? <button type="button" onClick={() => setBagOpen(true)}><ShoppingBag size={19} /> {bagOpen ? "" : quantity}</button> : <Link href={`/contact?product=${encodeURIComponent(product.slug)}`}>{copy.priceConfirm}</Link>}</div></header>
 
-      <section className="mobile-product-ledger"><div className="mobile-product-ledger__row"><p>{product.category} / {isArabic ? "بانكو" : "Panco"}</p><span>{isArabic ? "المنتج رقم" : isFrench ? "Produit n°" : "Product no."} {String(Math.max(0, products.findIndex(item => item.slug === product.slug)) + 1).padStart(2, "0")}</span></div><div><h1>{product.name}</h1><div><b>{product.price}</b>{product.was && <del>{product.was}</del>}<small>{copy.available}</small></div></div></section>
+      <section className="mobile-product-ledger"><div className="mobile-product-ledger__row"><p>{product.category} / {isArabic ? "بانكو" : "Panco"}</p><span>{isArabic ? "المنتج رقم" : isFrench ? "Produit n°" : "Product no."} {String(Math.max(0, products.findIndex(item => item.slug === product.slug)) + 1).padStart(2, "0")}</span></div><div><h1>{product.name}</h1><div><b>{product.price}</b>{product.was && <del>{product.was}</del>}<small>{priceIsConfirmed ? copy.available : copy.priceConfirm}</small></div></div></section>
 
       <main className="product-detail">
         <section className="product-detail__gallery">
@@ -157,14 +158,14 @@ export default function ProductDetail() {
         <aside className="product-detail__purchase">
           <nav className="breadcrumb"><Link href="/">{isArabic ? "المتجر" : isFrench ? "Boutique" : "Store"}</Link><span>/</span><Link href="/#collections">{product.category}</Link><span>/</span><b>{product.name}</b></nav>
           <div className="product-detail__title"><p className="detail-kicker">{copy.object}</p><h1>{product.name}</h1><button type="button" onClick={() => document.getElementById("product-details")?.scrollIntoView({ behavior: "smooth" })}>{copy.details} <ChevronDown size={15} /></button></div>
-          <div className="product-detail__price"><strong>{product.price}</strong>{product.was && <del>{product.was}</del>}<span>{copy.taxes}</span></div>
-          <div className="product-detail__availability"><span /><p>{copy.dispatch}</p><small>{copy.run}</small></div>
+          <div className="product-detail__price"><strong>{product.price}</strong>{product.was && <del>{product.was}</del>}<span>{priceIsConfirmed ? copy.taxes : copy.priceConfirmNote}</span></div>
+          {priceIsConfirmed && <div className="product-detail__availability"><span /><p>{copy.dispatch}</p><small>{copy.run}</small></div>}
 
-          <fieldset className="variant-field"><legend>{copy.color} / <b>{selectedColor.name}</b></legend><div>{product.colors.map((color) => <button type="button" key={color.name} aria-label={`${copy.color} ${color.name}`} className={selectedColor.name === color.name ? "is-selected" : ""} onClick={() => selectColor(color)}><img src={color.image} alt="" /><em>{color.name}</em><Check size={12} /></button>)}</div></fieldset>
-          <div className="purchase-controls"><div className="detail-quantity"><button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))}><Minus size={14} /></button><span>{quantity}</span><button type="button" onClick={() => setQuantity((value) => value + 1)}><Plus size={14} /></button></div><button type="button" className="detail-add" onClick={() => setBagOpen(true)}>{copy.add} <Plus size={15} /></button></div>
-          {!directOrderOpen && <button type="button" className="detail-fast-order" onClick={() => { setDirectOrderOpen(true); setRequestSent(false); }}><Truck size={17} /> {copy.order} <ArrowRight size={15} /></button>}
-          {directOrderOpen && <section className="inline-order-card"><form onSubmit={(event) => { event.preventDefault(); const form = new FormData(event.currentTarget); const fields = { customerName: String(form.get("customerName") ?? ""), phone: String(form.get("phone") ?? ""), address: String(form.get("address") ?? ""), city: String(form.get("city") ?? "") }; if (!hasCompleteCodOrderFields(fields)) return; submitCashOnDelivery.mutate({ productName: product.name, productPrice: product.price, productImageUrl: new URL(selectedColor.image, window.location.origin).toString(), color: selectedColor.name, quantity, ...fields }); }}><p className="inline-order-card__heading"><ClipboardCheck size={15} /><span>{copy.easyOrder}</span></p><div className="direct-order-fields"><label>{copy.fullName}<input required name="customerName" placeholder={isArabic ? "الاسم لاستلام الطلب" : isFrench ? "Nom du destinataire" : "Enter your full name"} /></label><label>{copy.phone}<input required name="phone" type="tel" placeholder={isArabic ? "رقم الهاتف" : isFrench ? "Numéro de téléphone" : "Phone number"} /></label><label className="full-row">{copy.address}<input required name="address" placeholder={isArabic ? "عنوان التسليم" : isFrench ? "Adresse de livraison" : "Shipping address"} /></label><label className="full-row">{copy.city}<input required name="city" placeholder={isArabic ? "المدينة" : isFrench ? "Ville" : "City"} /></label></div>{submitCashOnDelivery.error && <p className="direct-order-error" role="alert">{submitCashOnDelivery.error.message}</p>}<button className="direct-order-submit" type="submit" disabled={submitCashOnDelivery.isPending}>{submitCashOnDelivery.isPending ? (isArabic ? "يجري إرسال الطلب…" : isFrench ? "Envoi de la demande…" : "Sending request…") : copy.confirm} <Check size={15} /></button></form></section>}
-          <div className="cod-card"><div><PackageCheck size={20} /><span><b>{copy.cashTitle}</b><small>{copy.deliveryNote}</small></span></div><p>{copy.cashBody}</p></div>
+          {priceIsConfirmed && <fieldset className="variant-field"><legend>{copy.color} / <b>{selectedColor.name}</b></legend><div>{product.colors.map((color) => <button type="button" key={color.name} aria-label={`${copy.color} ${color.name}`} className={selectedColor.name === color.name ? "is-selected" : ""} onClick={() => selectColor(color)}><img src={color.image} alt="" /><em>{color.name}</em><Check size={12} /></button>)}</div></fieldset>}
+          {priceIsConfirmed && <div className="purchase-controls"><div className="detail-quantity"><button type="button" onClick={() => setQuantity((value) => Math.max(1, value - 1))}><Minus size={14} /></button><span>{quantity}</span><button type="button" onClick={() => setQuantity((value) => value + 1)}><Plus size={14} /></button></div><button type="button" className="detail-add" onClick={() => setBagOpen(true)}>{copy.add} <Plus size={15} /></button></div>}
+          {priceIsConfirmed && !directOrderOpen && <button type="button" className="detail-fast-order" onClick={() => { setDirectOrderOpen(true); setRequestSent(false); }}><Truck size={17} /> {copy.order} <ArrowRight size={15} /></button>}
+          {priceIsConfirmed && directOrderOpen && <section className="inline-order-card"><form onSubmit={(event) => { event.preventDefault(); const form = new FormData(event.currentTarget); const fields = { customerName: String(form.get("customerName") ?? ""), phone: String(form.get("phone") ?? ""), address: String(form.get("address") ?? ""), city: String(form.get("city") ?? "") }; if (!hasCompleteCodOrderFields(fields)) return; submitCashOnDelivery.mutate({ productSlug: product.slug, productName: product.name, productPrice: product.price, productImageUrl: new URL(selectedColor.image, window.location.origin).toString(), color: selectedColor.name, quantity, ...fields }); }}><p className="inline-order-card__heading"><ClipboardCheck size={15} /><span>{copy.easyOrder}</span></p><div className="direct-order-fields"><label>{copy.fullName}<input required name="customerName" placeholder={isArabic ? "الاسم لاستلام الطلب" : isFrench ? "Nom du destinataire" : "Enter your full name"} /></label><label>{copy.phone}<input required name="phone" type="tel" placeholder={isArabic ? "رقم الهاتف" : isFrench ? "Numéro de téléphone" : "Phone number"} /></label><label className="full-row">{copy.address}<input required name="address" placeholder={isArabic ? "عنوان التسليم" : isFrench ? "Adresse de livraison" : "Shipping address"} /></label><label className="full-row">{copy.city}<input required name="city" placeholder={isArabic ? "المدينة" : isFrench ? "Ville" : "City"} /></label></div>{submitCashOnDelivery.error && <p className="direct-order-error" role="alert">{submitCashOnDelivery.error.message}</p>}<button className="direct-order-submit" type="submit" disabled={submitCashOnDelivery.isPending}>{submitCashOnDelivery.isPending ? (isArabic ? "يجري إرسال الطلب…" : isFrench ? "Envoi de la demande…" : "Sending request…") : copy.confirm} <Check size={15} /></button></form></section>}
+          {priceIsConfirmed ? <div className="cod-card"><div><PackageCheck size={20} /><span><b>{copy.cashTitle}</b><small>{copy.deliveryNote}</small></span></div><p>{copy.cashBody}</p></div> : <><Link className="detail-fast-order" href={`/contact?product=${encodeURIComponent(product.slug)}`}>{copy.priceContact} <ArrowRight size={15} /></Link><div className="cod-card"><div><PackageCheck size={20} /><span><b>{copy.priceConfirm}</b><small>{copy.priceConfirmNote}</small></span></div><p>{copy.priceConfirmNote}</p></div></>}
           <p className="product-description">{product.description}</p>
           <ul className="product-highlights">{product.highlights.map((item) => <li key={item}><Check size={14} /> {item}</li>)}</ul>
 
