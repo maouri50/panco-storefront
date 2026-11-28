@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const projectRoot = path.resolve(import.meta.dirname, "..");
 
-describe("Panco Vercel deployment configuration", () => {
+describe("Interpanco Vercel deployment configuration", () => {
   it("builds the Vite storefront and routes API traffic to the bundled serverless adapter", () => {
     const vercelConfig = JSON.parse(fs.readFileSync(path.join(projectRoot, "vercel.json"), "utf8")) as {
       framework?: string;

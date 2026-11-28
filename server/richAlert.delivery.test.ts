@@ -4,7 +4,7 @@ import { getNotificationConfig, sendOrderNotifications } from "./orderNotificati
 const runApprovedRichAlertTest = process.env.RUN_RICH_ALERT_DELIVERY_TEST === "true";
 const approvedIt = runApprovedRichAlertTest ? it : it.skip;
 
-describe("Panco controlled rich alert preview", () => {
+describe("Interpanco controlled rich alert preview", () => {
   approvedIt("sends one product-photo preview to the configured email and Telegram chat without creating a customer order", async () => {
     const config = getNotificationConfig();
     const result = await sendOrderNotifications(
@@ -15,7 +15,7 @@ describe("Panco controlled rich alert preview", () => {
         productImageUrl: "https://3000-ia9er38s6j3hvae0cns3n-5700966c.us2.manus.computer/manus-storage/north-atelier-cardholder_12ba7095.jpg",
         color: "Oxblood",
         quantity: 2,
-        customerName: "Panco order-alert preview",
+        customerName: "Interpanco order-alert preview",
         phone: "No customer phone",
         address: "No customer address",
         city: "Internal test only",

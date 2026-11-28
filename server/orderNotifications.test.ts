@@ -17,7 +17,7 @@ const order: CashOnDeliveryOrder = {
 const emailOnlyConfig: NotificationConfig = {
   resendApiKey: "resend-test-key",
   notificationEmail: "owner@example.com",
-  emailFrom: "Panco <onboarding@resend.dev>",
+  emailFrom: "Interpanco <onboarding@resend.dev>",
   metaAccessToken: "",
   metaPhoneNumberId: "",
   whatsappDestination: "",
@@ -55,7 +55,7 @@ describe("sendOrderNotifications", () => {
     expect(body.html).toContain("$78");
   });
 
-  it("sends an approved Panco utility template when Meta WhatsApp credentials are configured", async () => {
+  it("sends an approved Interpanco utility template when Meta WhatsApp credentials are configured", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ messages: [{ id: "wamid.test" }] }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -98,7 +98,7 @@ describe("sendOrderNotifications", () => {
     });
   });
 
-  it("sends the purchased Panco product photo and structured Cash on Delivery details to Telegram", async () => {
+  it("sends the purchased Interpanco product photo and structured Cash on Delivery details to Telegram", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true, result: { message_id: 101 } }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 

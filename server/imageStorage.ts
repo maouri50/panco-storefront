@@ -20,7 +20,7 @@ export async function uploadCatalogImage(
     // not have Vercel Blob OIDC credentials. Production uses Vercel Blob once
     // the project is connected to its Blob store.
     if (process.env.BUILT_IN_FORGE_API_URL && process.env.BUILT_IN_FORGE_API_KEY) {
-      console.warn("[Panco image storage] Vercel Blob unavailable; using preview storage fallback.", error);
+      console.warn("[Interpanco image storage] Vercel Blob unavailable; using preview storage fallback.", error);
       return storagePut(key, data, contentType);
     }
     throw error;

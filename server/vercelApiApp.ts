@@ -28,7 +28,7 @@ app.use("/api", (_req, res) => {
 });
 
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  console.error("[Panco Vercel API] Unhandled error", error);
+  console.error("[Interpanco Vercel API] Unhandled error", error);
   if (res.headersSent) return;
   res.status(500).json({ error: "Interpanco API request failed" });
 });

@@ -5,7 +5,7 @@ const inquiry = { customerName: "Atlas Test", email: "atlas@example.com", topic:
 const config = {
   resendApiKey: "re_test",
   notificationEmail: "owner@example.com",
-  emailFrom: "Panco <onboarding@resend.dev>",
+  emailFrom: "Interpanco <onboarding@resend.dev>",
   metaAccessToken: "",
   metaPhoneNumberId: "",
   whatsappDestination: "",
@@ -18,7 +18,7 @@ const config = {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("Panco contact notifications", () => {
+describe("Interpanco contact notifications", () => {
   it("renders structured owner-facing contact details", () => {
     expect(contactSummary(inquiry)).toContain("Topic: Care question");
     expect(contactEmailHtml(inquiry)).toContain("Atlas Test");

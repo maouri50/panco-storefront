@@ -777,7 +777,7 @@ async function uploadCatalogImage(key, data, contentType) {
     return { key: blob.pathname, url: blob.url };
   } catch (error) {
     if (process.env.BUILT_IN_FORGE_API_URL && process.env.BUILT_IN_FORGE_API_KEY) {
-      console.warn("[Panco image storage] Vercel Blob unavailable; using preview storage fallback.", error);
+      console.warn("[Interpanco image storage] Vercel Blob unavailable; using preview storage fallback.", error);
       return storagePut(key, data, contentType);
     }
     throw error;
@@ -979,7 +979,7 @@ app.use("/api", (_req, res) => {
   res.status(404).json({ error: "Interpanco API route not found" });
 });
 app.use((error, _req, res, _next) => {
-  console.error("[Panco Vercel API] Unhandled error", error);
+  console.error("[Interpanco Vercel API] Unhandled error", error);
   if (res.headersSent) return;
   res.status(500).json({ error: "Interpanco API request failed" });
 });

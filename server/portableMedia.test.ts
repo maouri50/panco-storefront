@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { scooterImages, scooterProducts } from "../shared/scooterCatalog";
 
-describe("portable Panco scooter media", () => {
+describe("portable Interpanco scooter media", () => {
   it("uses direct HTTPS images that do not depend on a Manus-hosted storefront or server proxy", () => {
     for (const reference of Object.values(scooterImages)) {
       const url = new URL(reference);
