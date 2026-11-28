@@ -43,7 +43,7 @@ function verifyAdminCredentials(email, password) {
 }
 async function issueAdminSessionToken(email) {
   const configuration = getConfiguration();
-  if (!isAdminConfigured()) throw new Error("Panco admin credentials are not configured.");
+  if (!isAdminConfigured()) throw new Error("Interpanco admin credentials are not configured.");
   return new SignJWT({
     email: email.trim().toLowerCase(),
     role: "admin",
@@ -202,7 +202,7 @@ async function getDb() {
 // server/announcementStore.ts
 var defaultAnnouncementConfig = {
   enabled: true,
-  messages: ["Cash on Delivery available", "Electric scooters for your everyday", "Panco / electric mobility"],
+  messages: ["Cash on Delivery available", "Electric scooters for your everyday", "Interpanco / electric mobility"],
   backgroundColor: "#18362a",
   textColor: "#f6f5f2",
   fontStyle: "mono",
@@ -259,7 +259,7 @@ var scooterImages = {
 var scooterProducts = [
   {
     slug: "panco-urban",
-    name: "Panco Urban",
+    name: "Interpanco Urban",
     category: "Urban electric scooter",
     price: "2,490 MAD",
     image: scooterImages.urban,
@@ -272,7 +272,7 @@ var scooterProducts = [
   },
   {
     slug: "panco-city-pro",
-    name: "Panco City Pro",
+    name: "Interpanco City Pro",
     category: "Commuter electric scooter",
     price: "3,990 MAD",
     image: scooterImages.cityPro,
@@ -280,12 +280,12 @@ var scooterProducts = [
     swatches: ["#222826"],
     colors: [{ name: "Black", color: "#222826", image: scooterImages.cityPro }],
     tag: "Preview model",
-    description: "A commuter-focused electric-scooter concept. Compare comfort, battery capacity and braking equipment against your daily journey. Illustrative image and starter price; specifications and availability are confirmed by the Panco team.",
+    description: "A commuter-focused electric-scooter concept. Compare comfort, battery capacity and braking equipment against your daily journey. Illustrative image and starter price; specifications and availability are confirmed by the Interpanco team.",
     highlights: ["Commuter mobility selection", "Ask about braking and lighting equipment", "Confirm battery capacity and charging requirements", "Illustrative model \u2014 final equipment to be confirmed"]
   },
   {
     slug: "panco-fold-x",
-    name: "Panco Fold X",
+    name: "Interpanco Fold X",
     category: "Folding electric scooter",
     price: "2,990 MAD",
     image: scooterImages.foldX,
@@ -298,7 +298,7 @@ var scooterProducts = [
   },
   {
     slug: "panco-cargo",
-    name: "Panco Cargo",
+    name: "Interpanco Cargo",
     category: "Utility electric scooter",
     price: "4,990 MAD",
     image: scooterImages.cargo,
@@ -307,7 +307,7 @@ var scooterProducts = [
     colors: [{ name: "Olive", color: "#566257", image: scooterImages.cargo }],
     tag: "Preview model",
     description: "A utility electric-scooter concept with a practical riding setup. Confirm approved accessories, load limits and local riding requirements with our team. Illustrative image and starter price; no load capacity or technical specification is implied.",
-    highlights: ["Utility mobility selection", "Confirm approved accessories and load limits", "Discuss your route and storage needs with Panco", "Illustrative model \u2014 final equipment to be confirmed"]
+    highlights: ["Utility mobility selection", "Confirm approved accessories and load limits", "Discuss your route and storage needs with Interpanco", "Illustrative model \u2014 final equipment to be confirmed"]
   }
 ];
 
@@ -480,7 +480,7 @@ function getNotificationConfig() {
   return {
     resendApiKey: process.env.RESEND_API_KEY ?? "",
     notificationEmail: process.env.ORDER_NOTIFICATION_EMAIL ?? "",
-    emailFrom: process.env.ORDER_NOTIFICATION_FROM ?? "Panco <onboarding@resend.dev>",
+    emailFrom: process.env.ORDER_NOTIFICATION_FROM ?? "Interpanco <onboarding@resend.dev>",
     metaAccessToken: process.env.META_WHATSAPP_ACCESS_TOKEN ?? "",
     metaPhoneNumberId: process.env.META_WHATSAPP_PHONE_NUMBER_ID ?? "",
     whatsappDestination: process.env.META_WHATSAPP_OWNER_NUMBER ?? "",
@@ -509,7 +509,7 @@ function orderSummary(order) {
 }
 function orderEmailHtml(order) {
   const summary = escapeHtml(orderSummary(order)).replaceAll("\n", "<br />");
-  return `<!doctype html><html><body style="margin:0;background:#f6f4ef;color:#1f211f;font-family:Arial,Helvetica,sans-serif"><main style="max-width:640px;margin:0 auto;padding:28px"><p style="margin:0 0 8px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#53604d">Panco order desk</p><h1 style="margin:0 0 22px;font-family:Georgia,serif;font-size:28px;font-weight:500">New Cash on Delivery order</h1><section style="overflow:hidden;border:1px solid #d9d4ca;background:#fff"><img src="${escapeHtml(order.productImageUrl)}" alt="${escapeHtml(order.productName)}" style="display:block;width:100%;max-height:360px;object-fit:cover;background:#ebe7de" /><div style="padding:22px"><p style="margin:0 0 8px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#53604d">${escapeHtml(order.orderReference)}</p><h2 style="margin:0 0 14px;font-family:Georgia,serif;font-size:24px;font-weight:500">${escapeHtml(order.productName)}</h2><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><td style="padding:7px 0;color:#6a6a63">Variant</td><td style="padding:7px 0;text-align:right">${escapeHtml(order.color)}</td></tr><tr><td style="padding:7px 0;color:#6a6a63">Quantity</td><td style="padding:7px 0;text-align:right">${order.quantity}</td></tr><tr><td style="padding:7px 0;color:#6a6a63">Unit price</td><td style="padding:7px 0;text-align:right">${escapeHtml(order.productPrice)}</td></tr><tr><td style="padding:10px 0 0;border-top:1px solid #ded9d0;font-weight:700">Order total</td><td style="padding:10px 0 0;border-top:1px solid #ded9d0;text-align:right;font-weight:700">${escapeHtml(orderTotal(order))}</td></tr></table></div></section><section style="margin-top:18px;padding:18px 20px;background:#ece9e1;font-size:14px;line-height:1.6"><strong>Delivery details</strong><br />${summary}</section></main></body></html>`;
+  return `<!doctype html><html><body style="margin:0;background:#f6f4ef;color:#1f211f;font-family:Arial,Helvetica,sans-serif"><main style="max-width:640px;margin:0 auto;padding:28px"><p style="margin:0 0 8px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#53604d">Interpanco order desk</p><h1 style="margin:0 0 22px;font-family:Georgia,serif;font-size:28px;font-weight:500">New Cash on Delivery order</h1><section style="overflow:hidden;border:1px solid #d9d4ca;background:#fff"><img src="${escapeHtml(order.productImageUrl)}" alt="${escapeHtml(order.productName)}" style="display:block;width:100%;max-height:360px;object-fit:cover;background:#ebe7de" /><div style="padding:22px"><p style="margin:0 0 8px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#53604d">${escapeHtml(order.orderReference)}</p><h2 style="margin:0 0 14px;font-family:Georgia,serif;font-size:24px;font-weight:500">${escapeHtml(order.productName)}</h2><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><td style="padding:7px 0;color:#6a6a63">Variant</td><td style="padding:7px 0;text-align:right">${escapeHtml(order.color)}</td></tr><tr><td style="padding:7px 0;color:#6a6a63">Quantity</td><td style="padding:7px 0;text-align:right">${order.quantity}</td></tr><tr><td style="padding:7px 0;color:#6a6a63">Unit price</td><td style="padding:7px 0;text-align:right">${escapeHtml(order.productPrice)}</td></tr><tr><td style="padding:10px 0 0;border-top:1px solid #ded9d0;font-weight:700">Order total</td><td style="padding:10px 0 0;border-top:1px solid #ded9d0;text-align:right;font-weight:700">${escapeHtml(orderTotal(order))}</td></tr></table></div></section><section style="margin-top:18px;padding:18px 20px;background:#ece9e1;font-size:14px;line-height:1.6"><strong>Delivery details</strong><br />${summary}</section></main></body></html>`;
 }
 function telegramOrderCaption(order) {
   const note = order.note ? `
@@ -588,7 +588,7 @@ async function sendOrderNotifications(order, config = getNotificationConfig()) {
       }
     );
     if (!whatsappResponse.ok) {
-      throw new Error("The order email was sent, but the WhatsApp alert could not be sent. Please check the Meta settings and approved Panco utility template.");
+      throw new Error("The order email was sent, but the WhatsApp alert could not be sent. Please check the Meta settings and approved Interpanco utility template.");
     }
     whatsapp = "sent";
   }
@@ -612,7 +612,7 @@ async function sendOrderNotifications(order, config = getNotificationConfig()) {
       });
       const fallbackPayload = await fallbackResponse.json().catch(() => null);
       if (!fallbackResponse.ok || !fallbackPayload?.ok) {
-        console.error("[Panco Telegram order alert] Both photo and text delivery failed.");
+        console.error("[Interpanco Telegram order alert] Both photo and text delivery failed.");
       } else {
         telegram = "sent";
       }
@@ -627,7 +627,7 @@ async function sendOrderNotifications(order, config = getNotificationConfig()) {
 var escapeHtml2 = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 function contactSummary(inquiry) {
   return [
-    "New Panco contact inquiry",
+    "New Interpanco contact inquiry",
     "",
     `From: ${inquiry.customerName}`,
     `Email: ${inquiry.email}`,
@@ -637,7 +637,7 @@ function contactSummary(inquiry) {
   ].join("\n");
 }
 function contactEmailHtml(inquiry) {
-  return `<!doctype html><html><body style="margin:0;background:#f6f4ef;color:#1f211f;font-family:Arial,Helvetica,sans-serif"><main style="max-width:640px;margin:0 auto;padding:28px"><p style="margin:0 0 8px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#53604d">Panco correspondence</p><h1 style="margin:0 0 22px;font-family:Georgia,serif;font-size:28px;font-weight:500">New contact inquiry</h1><section style="padding:22px;border:1px solid #d9d4ca;background:#fff"><p style="margin:0 0 5px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#6a6a63">${escapeHtml2(inquiry.topic)}</p><h2 style="margin:0 0 14px;font-family:Georgia,serif;font-size:24px;font-weight:500">${escapeHtml2(inquiry.customerName)}</h2><p style="margin:0 0 18px;color:#53604d">${escapeHtml2(inquiry.email)}</p><p style="margin:0;white-space:pre-wrap;line-height:1.6">${escapeHtml2(inquiry.message)}</p></section></main></body></html>`;
+  return `<!doctype html><html><body style="margin:0;background:#f6f4ef;color:#1f211f;font-family:Arial,Helvetica,sans-serif"><main style="max-width:640px;margin:0 auto;padding:28px"><p style="margin:0 0 8px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#53604d">Interpanco correspondence</p><h1 style="margin:0 0 22px;font-family:Georgia,serif;font-size:28px;font-weight:500">New contact inquiry</h1><section style="padding:22px;border:1px solid #d9d4ca;background:#fff"><p style="margin:0 0 5px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#6a6a63">${escapeHtml2(inquiry.topic)}</p><h2 style="margin:0 0 14px;font-family:Georgia,serif;font-size:24px;font-weight:500">${escapeHtml2(inquiry.customerName)}</h2><p style="margin:0 0 18px;color:#53604d">${escapeHtml2(inquiry.email)}</p><p style="margin:0;white-space:pre-wrap;line-height:1.6">${escapeHtml2(inquiry.message)}</p></section></main></body></html>`;
 }
 async function sendContactNotifications(inquiry, config = getNotificationConfig()) {
   const summary = contactSummary(inquiry);
@@ -650,12 +650,12 @@ async function sendContactNotifications(inquiry, config = getNotificationConfig(
       body: JSON.stringify({
         from: config.emailFrom,
         to: [config.notificationEmail],
-        subject: `Panco contact \u2014 ${inquiry.topic}`,
+        subject: `Interpanco contact \u2014 ${inquiry.topic}`,
         text: summary,
         html: contactEmailHtml(inquiry)
       })
     });
-    if (!response.ok) throw new Error("The Panco contact email could not be sent.");
+    if (!response.ok) throw new Error("The Interpanco contact email could not be sent.");
     email = "sent";
   }
   if (config.telegramBotToken && config.telegramChatId) {
@@ -665,7 +665,7 @@ async function sendContactNotifications(inquiry, config = getNotificationConfig(
       body: JSON.stringify({ chat_id: config.telegramChatId, text: summary })
     });
     const payload = await response.json().catch(() => null);
-    if (!response.ok || !payload?.ok) throw new Error("The Panco Telegram contact alert could not be sent.");
+    if (!response.ok || !payload?.ok) throw new Error("The Interpanco Telegram contact alert could not be sent.");
     telegram = "sent";
   }
   return { email, telegram };
@@ -676,7 +676,7 @@ import { desc as desc2, eq as eq4 } from "drizzle-orm";
 var normalizeNewsletterEmail = (email) => email.trim().toLowerCase();
 async function subscribeToNewsletter(email) {
   const db = await getDb();
-  if (!db) throw new Error("The Panco newsletter list is not configured yet.");
+  if (!db) throw new Error("The Interpanco newsletter list is not configured yet.");
   const normalizedEmail = normalizeNewsletterEmail(email);
   const now = /* @__PURE__ */ new Date();
   const existing = await db.select().from(newsletterSubscribers).where(eq4(newsletterSubscribers.email, normalizedEmail)).limit(1);
@@ -689,12 +689,12 @@ async function subscribeToNewsletter(email) {
 }
 async function listNewsletterSubscribers() {
   const db = await getDb();
-  if (!db) throw new Error("The Panco newsletter list is not configured yet.");
+  if (!db) throw new Error("The Interpanco newsletter list is not configured yet.");
   return db.select().from(newsletterSubscribers).orderBy(desc2(newsletterSubscribers.consentedAt));
 }
 async function unsubscribeNewsletter(email) {
   const db = await getDb();
-  if (!db) throw new Error("The Panco newsletter list is not configured yet.");
+  if (!db) throw new Error("The Interpanco newsletter list is not configured yet.");
   const normalizedEmail = normalizeNewsletterEmail(email);
   await db.update(newsletterSubscribers).set({ status: "unsubscribed", unsubscribedAt: /* @__PURE__ */ new Date() }).where(eq4(newsletterSubscribers.email, normalizedEmail));
   return { email: normalizedEmail, status: "unsubscribed" };
@@ -854,7 +854,7 @@ var appRouter = router({
     submitCashOnDelivery: publicProcedure.input(z2.object({ productSlug: z2.string().trim().min(2).max(160), productName: z2.string().min(1).max(120), productPrice: z2.string().min(1).max(32), productImageUrl: z2.string().url().max(2e3), color: z2.string().min(1).max(80), quantity: z2.number().int().min(1).max(9), customerName: z2.string().trim().min(2).max(120), phone: z2.string().trim().min(6).max(40), address: z2.string().trim().min(6).max(240), city: z2.string().trim().min(2).max(100), note: z2.string().trim().max(500).optional() })).mutation(async ({ input }) => {
       const product = (await listCatalogItems(true)).find((item) => item.slug === input.productSlug);
       if (!product) throw new TRPCError2({ code: "NOT_FOUND", message: "This scooter is not available for ordering." });
-      if (!isOrderablePrice(product.price)) throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "This model\u2019s price is not confirmed yet. Please contact Panco before placing an order." });
+      if (!isOrderablePrice(product.price)) throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "This model\u2019s price is not confirmed yet. Please contact Interpanco before placing an order." });
       if (input.productPrice !== product.price || input.productName !== product.name) throw new TRPCError2({ code: "BAD_REQUEST", message: "The product details changed. Refresh the page and try again." });
       const orderReference = createCashOnDeliveryReference();
       try {
@@ -873,11 +873,11 @@ var appRouter = router({
     submit: publicProcedure.input(z2.object({ customerName: z2.string().trim().min(2).max(120), email: z2.string().trim().email().max(240), topic: z2.string().trim().min(2).max(120), message: z2.string().trim().min(8).max(3e3) })).mutation(async ({ input }) => {
       try {
         const notifications = await sendContactNotifications(input);
-        if (notifications.email !== "sent" && notifications.telegram !== "sent") throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "The Panco contact desk is not configured yet. Please try again shortly." });
+        if (notifications.email !== "sent" && notifications.telegram !== "sent") throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "The Interpanco contact desk is not configured yet. Please try again shortly." });
         return { success: true };
       } catch (error) {
         if (error instanceof TRPCError2) throw error;
-        console.error("[Panco contact notification]", error);
+        console.error("[Interpanco contact notification]", error);
         throw new TRPCError2({ code: "INTERNAL_SERVER_ERROR", message: "We could not send your message. Please try again shortly." });
       }
     })
@@ -900,7 +900,7 @@ var appRouter = router({
       try {
         return await uploadCatalogImage(`panco/catalog/${safeName}`, buffer, input.contentType);
       } catch (error) {
-        console.error("[Panco catalog image upload]", error);
+        console.error("[Interpanco catalog image upload]", error);
         throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "Image storage is not available yet. You can still paste a public image URL." });
       }
     }),
@@ -976,12 +976,12 @@ app.use(
   })
 );
 app.use("/api", (_req, res) => {
-  res.status(404).json({ error: "Panco API route not found" });
+  res.status(404).json({ error: "Interpanco API route not found" });
 });
 app.use((error, _req, res, _next) => {
   console.error("[Panco Vercel API] Unhandled error", error);
   if (res.headersSent) return;
-  res.status(500).json({ error: "Panco API request failed" });
+  res.status(500).json({ error: "Interpanco API request failed" });
 });
 var vercelApiApp_default = app;
 export {

@@ -1,5 +1,5 @@
 /**
- * Panco style note — Neutral Ledger:
+ * Interpanco style note — Neutral Ledger:
  * EDITABLE COLOR SYSTEM sits below. Change the six CSS variables to retheme the full storefront.
  * Components use sharp rules, paper panels, premium campaign imagery, and restrained retail micro-type.
  */
@@ -20,7 +20,7 @@
   --color-ring: var(--ember);
 }
 
-/* EDITABLE COLOR SYSTEM — Panco parchment, tobacco leather, ink, and muted olive. */
+/* EDITABLE COLOR SYSTEM — Interpanco parchment, tobacco leather, ink, and muted olive. */
 :root {
   --ink: #211b16;
   --night: #241913;

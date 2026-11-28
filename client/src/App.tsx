@@ -1,4 +1,4 @@
-/** Panco style note — a light paper theme supports the Patina Modernism storefront. */
+/** Interpanco style note — a light paper theme supports the Patina Modernism storefront. */
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";

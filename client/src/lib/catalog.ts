@@ -1,4 +1,4 @@
-/** Editable Panco catalog data; managed inventory in /admin overrides these defaults. */
+/** Editable Interpanco catalog data; managed inventory in /admin overrides these defaults. */
 import { scooterImages, scooterProducts } from "@shared/scooterCatalog";
 
 export type Product = {

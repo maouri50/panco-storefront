@@ -48,7 +48,7 @@ export const appRouter = router({
     submitCashOnDelivery: publicProcedure.input(z.object({ productSlug: z.string().trim().min(2).max(160), productName: z.string().min(1).max(120), productPrice: z.string().min(1).max(32), productImageUrl: z.string().url().max(2000), color: z.string().min(1).max(80), quantity: z.number().int().min(1).max(9), customerName: z.string().trim().min(2).max(120), phone: z.string().trim().min(6).max(40), address: z.string().trim().min(6).max(240), city: z.string().trim().min(2).max(100), note: z.string().trim().max(500).optional() })).mutation(async ({ input }) => {
       const product = (await listCatalogItems(true)).find(item => item.slug === input.productSlug);
       if (!product) throw new TRPCError({ code: "NOT_FOUND", message: "This scooter is not available for ordering." });
-      if (!isOrderablePrice(product.price)) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "This model’s price is not confirmed yet. Please contact Panco before placing an order." });
+      if (!isOrderablePrice(product.price)) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "This model’s price is not confirmed yet. Please contact Interpanco before placing an order." });
       if (input.productPrice !== product.price || input.productName !== product.name) throw new TRPCError({ code: "BAD_REQUEST", message: "The product details changed. Refresh the page and try again." });
       const orderReference = createCashOnDeliveryReference();
       try {
@@ -67,11 +67,11 @@ export const appRouter = router({
     submit: publicProcedure.input(z.object({ customerName: z.string().trim().min(2).max(120), email: z.string().trim().email().max(240), topic: z.string().trim().min(2).max(120), message: z.string().trim().min(8).max(3000) })).mutation(async ({ input }) => {
       try {
         const notifications = await sendContactNotifications(input);
-        if (notifications.email !== "sent" && notifications.telegram !== "sent") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The Panco contact desk is not configured yet. Please try again shortly." });
+        if (notifications.email !== "sent" && notifications.telegram !== "sent") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The Interpanco contact desk is not configured yet. Please try again shortly." });
         return { success: true };
       } catch (error) {
         if (error instanceof TRPCError) throw error;
-        console.error("[Panco contact notification]", error);
+        console.error("[Interpanco contact notification]", error);
         throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "We could not send your message. Please try again shortly." });
       }
     }),
@@ -93,7 +93,7 @@ export const appRouter = router({
       try {
         return await uploadCatalogImage(`panco/catalog/${safeName}`, buffer, input.contentType);
       } catch (error) {
-        console.error("[Panco catalog image upload]", error);
+        console.error("[Interpanco catalog image upload]", error);
         throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Image storage is not available yet. You can still paste a public image URL." });
       }
     }),

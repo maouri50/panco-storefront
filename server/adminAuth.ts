@@ -52,7 +52,7 @@ export function verifyAdminCredentials(email: string, password: string) {
 
 export async function issueAdminSessionToken(email: string) {
   const configuration = getConfiguration();
-  if (!isAdminConfigured()) throw new Error("Panco admin credentials are not configured.");
+  if (!isAdminConfigured()) throw new Error("Interpanco admin credentials are not configured.");
 
   return new SignJWT({
     email: email.trim().toLowerCase(),

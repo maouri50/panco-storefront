@@ -13,7 +13,7 @@ export type AnnouncementConfig = {
 
 export const defaultAnnouncementConfig: AnnouncementConfig = {
   enabled: true,
-  messages: ["Cash on Delivery available", "Electric scooters for your everyday", "Panco / electric mobility"],
+  messages: ["Cash on Delivery available", "Electric scooters for your everyday", "Interpanco / electric mobility"],
   backgroundColor: "#18362a",
   textColor: "#f6f5f2",
   fontStyle: "mono",

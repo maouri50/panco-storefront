@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 import { PancoLogo } from "./PancoLogo";
 
 describe("PancoLogo", () => {
-  it("renders the original vector monogram with the Panco wordmark", () => {
+  it("renders the original vector monogram with the Interpanco wordmark", () => {
     const markup = renderToStaticMarkup(createElement(PancoLogo, { variant: "dark" }));
     expect(markup).toContain("panco-logo--dark");
     expect(markup).toContain("<svg");
-    expect(markup).toContain("Panco");
+    expect(markup).toContain("Interpanco");
   });
 
   it("renders a compact monogram-only version for stamps and tight placements", () => {

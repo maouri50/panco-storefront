@@ -1,4 +1,4 @@
-/** Panco category storefront: compact shopping layout, original catalog, existing COD notifications. */
+/** Interpanco category storefront: compact shopping layout, original catalog, existing COD notifications. */
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import {
@@ -91,27 +91,27 @@ const catalogCopy = {
     quantity: "Quantity",
     remove: "Remove",
     cartNote:
-      "Order each scooter model separately. Delivery costs and availability are confirmed by the Panco team.",
+      "Order each scooter model separately. Delivery costs and availability are confirmed by the Interpanco team.",
     cod: "Cash on Delivery",
     codNote:
       "Pay when your order arrives. We’ll call to confirm the model and delivery before dispatch.",
     delivery: "Delivery confirmation",
     deliveryNote: "Ask our team about delivery to your city and its cost.",
     help: "Need help choosing?",
-    helpNote: "Contact Panco to confirm the specifications of a model.",
+    helpNote: "Contact Interpanco to confirm the specifications of a model.",
     starter:
-      "These model photos and prices are illustrative starter content. Confirm the real model, equipment, availability and price with Panco before ordering.",
+      "These model photos and prices are illustrative starter content. Confirm the real model, equipment, availability and price with Interpanco before ordering.",
     news: "Stay connected",
-    newsTitle: "News from Panco",
+    newsTitle: "News from Interpanco",
     about: "Electric mobility, your way.",
     aboutBody:
-      "Explore our scooter selection and talk to Panco about the right model for your everyday journeys.",
+      "Explore our scooter selection and talk to Interpanco about the right model for your everyday journeys.",
     admin: "Product management",
     safety:
       "Ride safely: follow the manufacturer’s manual, wear a helmet and obey local traffic rules.",
     thankYou: "Thank you. Request received.",
     received:
-      "Panco will contact you to confirm model availability and delivery details.",
+      "Interpanco will contact you to confirm model availability and delivery details.",
     reference: "Order reference",
     close: "Back to scooters",
     details: "View product & colors",
@@ -161,7 +161,7 @@ const catalogCopy = {
     quantity: "Quantité",
     remove: "Retirer",
     cartNote:
-      "Commandez chaque modèle séparément. L’équipe Panco confirme la disponibilité et les frais de livraison.",
+      "Commandez chaque modèle séparément. L’équipe Interpanco confirme la disponibilité et les frais de livraison.",
     cod: "Paiement à la livraison",
     codNote:
       "Payez à la réception. Nous vous appelons pour confirmer le modèle et la livraison avant l’expédition.",
@@ -169,20 +169,20 @@ const catalogCopy = {
     deliveryNote:
       "Contactez-nous pour la livraison dans votre ville et son coût.",
     help: "Besoin d’un conseil ?",
-    helpNote: "Contactez Panco pour confirmer les caractéristiques du modèle.",
+    helpNote: "Contactez Interpanco pour confirmer les caractéristiques du modèle.",
     starter:
-      "Ces photos et prix sont illustratifs. Confirmez le modèle réel, ses équipements, sa disponibilité et son prix avec Panco avant de commander.",
+      "Ces photos et prix sont illustratifs. Confirmez le modèle réel, ses équipements, sa disponibilité et son prix avec Interpanco avant de commander.",
     news: "Restez informé",
-    newsTitle: "Les nouvelles de Panco",
+    newsTitle: "Les nouvelles de Interpanco",
     about: "La mobilité, à votre façon.",
     aboutBody:
-      "Découvrez nos trottinettes et échangez avec Panco sur le modèle adapté à vos trajets quotidiens.",
+      "Découvrez nos trottinettes et échangez avec Interpanco sur le modèle adapté à vos trajets quotidiens.",
     admin: "Gestion des produits",
     safety:
       "Roulez prudemment : suivez le manuel du fabricant, portez un casque et respectez les règles locales.",
     thankYou: "Merci. Demande reçue.",
     received:
-      "Panco vous contactera pour confirmer la disponibilité et la livraison.",
+      "Interpanco vous contactera pour confirmer la disponibilité et la livraison.",
     reference: "Référence de commande",
     close: "Retour aux trottinettes",
     details: "Voir le produit et les couleurs",
@@ -232,25 +232,25 @@ const catalogCopy = {
     quantity: "الكمية",
     remove: "إزالة",
     cartNote:
-      "اطلب كل طراز على حدة. يؤكد فريق بانكو توفر الطراز وتكلفة التوصيل.",
+      "اطلب كل طراز على حدة. يؤكد فريق إنتر بانكو توفر الطراز وتكلفة التوصيل.",
     cod: "الدفع عند الاستلام",
     codNote: "ادفع عند وصول طلبك. نتصل بك لتأكيد الطراز والتوصيل قبل الشحن.",
     delivery: "تأكيد التوصيل",
     deliveryNote: "اسأل فريقنا عن التوصيل إلى مدينتك وتكلفته.",
     help: "تحتاج مساعدة للاختيار؟",
-    helpNote: "تواصل مع بانكو لتأكيد مواصفات الطراز.",
+    helpNote: "تواصل مع إنتر بانكو لتأكيد مواصفات الطراز.",
     starter:
-      "صور الطرازات والأسعار توضيحية وأولية. يرجى تأكيد الطراز الفعلي والتجهيزات والتوفر والسعر مع بانكو قبل الطلب.",
+      "صور الطرازات والأسعار توضيحية وأولية. يرجى تأكيد الطراز الفعلي والتجهيزات والتوفر والسعر مع إنتر بانكو قبل الطلب.",
     news: "ابقَ على تواصل",
-    newsTitle: "أخبار بانكو",
+    newsTitle: "أخبار إنتر بانكو",
     about: "تنقّل كهربائي على طريقتك.",
     aboutBody:
-      "استكشف السكوترات واسأل فريق بانكو عن الطراز المناسب لمشاويرك اليومية.",
+      "استكشف السكوترات واسأل فريق إنتر بانكو عن الطراز المناسب لمشاويرك اليومية.",
     admin: "إدارة المنتجات",
     safety:
       "قد بأمان: اتبع دليل الشركة المصنّعة وارتدِ خوذة والتزم بقواعد المرور المحلية.",
     thankYou: "شكراً. تم استلام الطلب.",
-    received: "سيتواصل معك فريق بانكو لتأكيد توفر الطراز وتفاصيل التوصيل.",
+    received: "سيتواصل معك فريق إنتر بانكو لتأكيد توفر الطراز وتفاصيل التوصيل.",
     reference: "مرجع الطلب",
     close: "العودة إلى السكوترات",
     details: "عرض المنتج والألوان",
@@ -588,7 +588,7 @@ export default function Home() {
           >
             <Menu size={23} />
           </button>
-          <Link className="catalog-brand" href="/" aria-label="Panco home">
+          <Link className="catalog-brand" href="/" aria-label="Interpanco home">
             <PancoLogo variant="dark" />
           </Link>
           <nav className="catalog-nav-links" aria-label={copy.navigation}>
@@ -842,7 +842,7 @@ export default function Home() {
           <NewsletterSignup locale={locale} compact />
         </div>
         <div className="catalog-footer__base">
-          <span>© {new Date().getFullYear()} Panco</span>
+          <span>© {new Date().getFullYear()} Interpanco</span>
           <span>{copy.cod}</span>
           <span>MAD · {locale === "ar" ? "المغرب" : "Morocco"}</span>
         </div>

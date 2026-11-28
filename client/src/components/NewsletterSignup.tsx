@@ -6,9 +6,9 @@ import { useState } from "react";
 type NewsletterSignupProps = { locale: Locale; compact?: boolean };
 
 const copy = {
-  en: { intro: "Scooter model notes, product details, and Panco updates. No noise.", label: "Email address", placeholder: "you@example.com", consent: "I agree to receive Panco product updates. I can unsubscribe at any time.", submit: "Subscribe", success: "You are on the Panco list.", unavailable: "The newsletter list will open shortly." },
-  fr: { intro: "Informations sur les modèles, détails produits et nouvelles de Panco. Sans bruit.", label: "Adresse e-mail", placeholder: "nom@example.com", consent: "J’accepte de recevoir les actualités produits de Panco. Désinscription à tout moment.", submit: "S’inscrire", success: "Vous êtes inscrit à la liste Panco.", unavailable: "La liste d’information ouvrira bientôt." },
-  ar: { intro: "معلومات عن الطرازات وتفاصيل المنتجات وأخبار بانكو. بلا ضجيج.", label: "البريد الإلكتروني", placeholder: "name@example.com", consent: "أوافق على تلقي تحديثات منتجات بانكو ويمكنني إلغاء الاشتراك في أي وقت.", submit: "اشترك", success: "تمت إضافتك إلى قائمة بانكو.", unavailable: "ستتوفر قائمة الرسائل قريباً." },
+  en: { intro: "Scooter model notes, product details, and Interpanco updates. No noise.", label: "Email address", placeholder: "you@example.com", consent: "I agree to receive Interpanco product updates. I can unsubscribe at any time.", submit: "Subscribe", success: "You are on the Interpanco list.", unavailable: "The newsletter list will open shortly." },
+  fr: { intro: "Informations sur les modèles, détails produits et nouvelles de Interpanco. Sans bruit.", label: "Adresse e-mail", placeholder: "nom@example.com", consent: "J’accepte de recevoir les actualités produits de Interpanco. Désinscription à tout moment.", submit: "S’inscrire", success: "Vous êtes inscrit à la liste Interpanco.", unavailable: "La liste d’information ouvrira bientôt." },
+  ar: { intro: "معلومات عن الطرازات وتفاصيل المنتجات وأخبار إنتر بانكو. بلا ضجيج.", label: "البريد الإلكتروني", placeholder: "name@example.com", consent: "أوافق على تلقي تحديثات منتجات إنتر بانكو ويمكنني إلغاء الاشتراك في أي وقت.", submit: "اشترك", success: "تمت إضافتك إلى قائمة إنتر بانكو.", unavailable: "ستتوفر قائمة الرسائل قريباً." },
 } as const;
 
 export function NewsletterSignup({ locale, compact = false }: NewsletterSignupProps) {

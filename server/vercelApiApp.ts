@@ -24,13 +24,13 @@ app.use(
 );
 
 app.use("/api", (_req, res) => {
-  res.status(404).json({ error: "Panco API route not found" });
+  res.status(404).json({ error: "Interpanco API route not found" });
 });
 
 app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error("[Panco Vercel API] Unhandled error", error);
   if (res.headersSent) return;
-  res.status(500).json({ error: "Panco API request failed" });
+  res.status(500).json({ error: "Interpanco API request failed" });
 });
 
 export default app;
