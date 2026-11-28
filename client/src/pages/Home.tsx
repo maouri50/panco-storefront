@@ -173,7 +173,7 @@ const catalogCopy = {
     starter:
       "Ces photos et prix sont illustratifs. Confirmez le modèle réel, ses équipements, sa disponibilité et son prix avec Interpanco avant de commander.",
     news: "Restez informé",
-    newsTitle: "Les nouvelles de Interpanco",
+    newsTitle: "Les nouvelles d’Interpanco",
     about: "La mobilité, à votre façon.",
     aboutBody:
       "Découvrez nos trottinettes et échangez avec Interpanco sur le modèle adapté à vos trajets quotidiens.",

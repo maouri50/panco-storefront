@@ -124,7 +124,7 @@ export const homeCopy = {
     locale: "Français",
     localeDetail: "Maroc et ailleurs",
     promo: ["Trottinettes électriques pour les trajets quotidiens", "Paiement à la livraison disponible", "Découvrez la gamme Interpanco"],
-    nav: { shop: "Boutique", studio: "À propos de Interpanco", journal: "Notes de conduite" },
+    nav: { shop: "Boutique", studio: "À propos d’Interpanco", journal: "Notes de conduite" },
     hero: [
       { eyebrow: "La mobilité électrique en ville", title: "Faites place au trajet.", note: "Découvrez des trottinettes électriques pratiques pour vos déplacements en ville.", cta: "Voir les trottinettes" },
       { eyebrow: "Pour les trajets quotidiens", title: "Une façon plus simple de se déplacer.", note: "Trouvez une trottinette Interpanco adaptée à vos trajets et à votre quotidien.", cta: "Explorer la gamme" },
@@ -134,7 +134,7 @@ export const homeCopy = {
     everyday: "Nos produits",
     collections: "Voir toutes les trottinettes",
     stayConnected: "Rester en contact",
-    notes: "Quelques nouvelles de Interpanco.",
+    notes: "Quelques nouvelles d’Interpanco.",
     language: "Langue",
   },
 } as const;
