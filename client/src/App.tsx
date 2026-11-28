@@ -1,8 +1,9 @@
 /** Interpanco style note — a light paper theme supports the Patina Modernism storefront. */
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { LocaleProvider } from "./contexts/LocaleContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -11,6 +12,21 @@ import ProductDetail from "./pages/ProductDetail";
 import Admin from "./pages/Admin";
 import Contact from "./pages/Contact";
 function Router() {
+  const [location] = useLocation();
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash) {
+      const targetId = decodeURIComponent(hash.slice(1));
+      const frame = window.requestAnimationFrame(() => {
+        document.getElementById(targetId)?.scrollIntoView();
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    window.scrollTo(0, 0);
+  }, [location]);
+
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>

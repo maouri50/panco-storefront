@@ -297,7 +297,7 @@ export default function Home() {
   const [maxPrice, setMaxPrice] = useState("");
   const [saleOnly, setSaleOnly] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
-  const [sort, setSort] = useState<CatalogSort>("newest");
+  const [sort, setSort] = useState<CatalogSort>("price-asc");
   const [columns, setColumns] = useState(3);
   const [showSidebar, setShowSidebar] = useState(true);
   const [filterOpen, setFilterOpen] = useState(false);
