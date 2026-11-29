@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Check, Mail, MessageSquareText, Send } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -16,7 +16,7 @@ export default function Contact() {
   const { locale, direction } = useLocale();
   const copy = contactCopy[locale];
   const { products } = useManagedCatalog();
-  const productSlug = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("product");
+  const productSlug = new URLSearchParams(useSearch()).get("product");
   const inquiryProduct = productSlug ? products.find(product => product.slug === productSlug) : undefined;
   const [sent, setSent] = useState(false);
   const [topic, setTopic] = useState<string>(copy.topics[0]);

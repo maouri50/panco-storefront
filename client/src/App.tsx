@@ -11,6 +11,8 @@ import Home from "./pages/Home";
 import ProductDetail from "./pages/ProductDetail";
 import Admin from "./pages/Admin";
 import Contact from "./pages/Contact";
+import { Head } from "./components/Head";
+import type { SeoLocale } from "@shared/seo";
 function Router() {
   const [location] = useLocation();
 
@@ -40,12 +42,13 @@ function Router() {
   );
 }
 
-function App() {
+function App({ initialLocale = "en" }: { initialLocale?: SeoLocale }) {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
-        <LocaleProvider>
+        <LocaleProvider initialLocale={initialLocale}>
           <TooltipProvider>
+            <Head />
             <Toaster />
             <Router />
           </TooltipProvider>

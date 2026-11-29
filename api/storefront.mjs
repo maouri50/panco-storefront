@@ -1,0 +1,4254 @@
+// server/vercelStorefront.ts
+import "dotenv/config";
+import express from "express";
+import fs from "node:fs";
+import path from "node:path";
+
+// dist/server-ssr/entry-server.js
+import { jsx, jsxs, Fragment } from "react/jsx-runtime";
+import { renderToString } from "react-dom/server";
+import { QueryClient, dehydrate, QueryClientProvider, HydrationBoundary } from "@tanstack/react-query";
+import { httpBatchLink } from "@trpc/client";
+import { useLocation, useSearch, Link, useRoute, Switch, Route, Router as Router$1 } from "wouter";
+import superjson from "superjson";
+import { createTRPCReact, getQueryKey } from "@trpc/react-query";
+import * as React from "react";
+import { Component, createContext as createContext2, useState, useEffect, useMemo as useMemo2, useContext as useContext2, useRef as useRef2 } from "react";
+import { useTheme } from "next-themes";
+import { Toaster as Toaster$1 } from "sonner";
+import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+import { clsx } from "clsx";
+import { Slot } from "@radix-ui/react-slot";
+import { cva } from "class-variance-authority";
+import { twMerge } from "tailwind-merge";
+import { AlertCircle, Home as Home$1, AlertTriangle, RotateCcw, ArrowRight, XIcon, Menu, Search, Globe2, ShoppingCart, SlidersHorizontal, LayoutGrid, Heart, PackageCheck, Truck, Minus, Plus, Trash2, Check, ArrowLeft, ShoppingBag, ChevronDown, ClipboardCheck, ChevronRight, LogOut, ClipboardList, Save, Mail, PackagePlus, Pencil, Upload, LockKeyhole, MessageSquareText, Send } from "lucide-react";
+import * as SheetPrimitive from "@radix-ui/react-dialog";
+var trpc = createTRPCReact();
+var Toaster = ({ ...props }) => {
+  const { theme = "system" } = useTheme();
+  return /* @__PURE__ */ jsx(
+    Toaster$1,
+    {
+      theme,
+      className: "toaster group",
+      style: {
+        "--normal-bg": "var(--popover)",
+        "--normal-text": "var(--popover-foreground)",
+        "--normal-border": "var(--border)"
+      },
+      ...props
+    }
+  );
+};
+function cn(...inputs) {
+  return twMerge(clsx(inputs));
+}
+function TooltipProvider({
+  delayDuration = 0,
+  ...props
+}) {
+  return /* @__PURE__ */ jsx(
+    TooltipPrimitive.Provider,
+    {
+      "data-slot": "tooltip-provider",
+      delayDuration,
+      ...props
+    }
+  );
+}
+var buttonVariants = cva(
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        destructive: "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+        outline: "border bg-transparent shadow-xs hover:bg-accent dark:bg-transparent dark:border-input dark:hover:bg-input/50",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "hover:bg-accent dark:hover:bg-accent/50",
+        link: "text-primary underline-offset-4 hover:underline"
+      },
+      size: {
+        default: "h-9 px-4 py-2 has-[>svg]:px-3",
+        sm: "h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5",
+        lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
+        icon: "size-9",
+        "icon-sm": "size-8",
+        "icon-lg": "size-10"
+      }
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default"
+    }
+  }
+);
+function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  ...props
+}) {
+  const Comp = asChild ? Slot : "button";
+  return /* @__PURE__ */ jsx(
+    Comp,
+    {
+      "data-slot": "button",
+      className: cn(buttonVariants({ variant, size, className })),
+      ...props
+    }
+  );
+}
+function Card({ className, ...props }) {
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      "data-slot": "card",
+      className: cn(
+        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm",
+        className
+      ),
+      ...props
+    }
+  );
+}
+function CardContent({ className, ...props }) {
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      "data-slot": "card-content",
+      className: cn("px-6", className),
+      ...props
+    }
+  );
+}
+function NotFound() {
+  const [, setLocation] = useLocation();
+  const handleGoHome = () => {
+    setLocation("/");
+  };
+  return /* @__PURE__ */ jsx("div", { className: "min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100", children: /* @__PURE__ */ jsx(Card, { className: "w-full max-w-lg mx-4 shadow-lg border-0 bg-white/80 backdrop-blur-sm", children: /* @__PURE__ */ jsxs(CardContent, { className: "pt-8 pb-8 text-center", children: [
+    /* @__PURE__ */ jsx("div", { className: "flex justify-center mb-6", children: /* @__PURE__ */ jsxs("div", { className: "relative", children: [
+      /* @__PURE__ */ jsx("div", { className: "absolute inset-0 bg-red-100 rounded-full animate-pulse" }),
+      /* @__PURE__ */ jsx(AlertCircle, { className: "relative h-16 w-16 text-red-500" })
+    ] }) }),
+    /* @__PURE__ */ jsx("h1", { className: "text-4xl font-bold text-slate-900 mb-2", children: "404" }),
+    /* @__PURE__ */ jsx("h2", { className: "text-xl font-semibold text-slate-700 mb-4", children: "Page Not Found" }),
+    /* @__PURE__ */ jsxs("p", { className: "text-slate-600 mb-8 leading-relaxed", children: [
+      "Sorry, the page you are looking for doesn't exist.",
+      /* @__PURE__ */ jsx("br", {}),
+      "It may have been moved or deleted."
+    ] }),
+    /* @__PURE__ */ jsx(
+      "div",
+      {
+        id: "not-found-button-group",
+        className: "flex flex-col sm:flex-row gap-3 justify-center",
+        children: /* @__PURE__ */ jsxs(
+          Button,
+          {
+            onClick: handleGoHome,
+            className: "bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg",
+            children: [
+              /* @__PURE__ */ jsx(Home$1, { className: "w-4 h-4 mr-2" }),
+              "Go Home"
+            ]
+          }
+        )
+      }
+    )
+  ] }) }) });
+}
+var ErrorBoundary = class extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+  render() {
+    if (this.state.hasError) {
+      return /* @__PURE__ */ jsx("div", { className: "flex items-center justify-center min-h-screen p-8 bg-background", children: /* @__PURE__ */ jsxs("div", { className: "flex flex-col items-center w-full max-w-2xl p-8", children: [
+        /* @__PURE__ */ jsx(
+          AlertTriangle,
+          {
+            size: 48,
+            className: "text-destructive mb-6 flex-shrink-0"
+          }
+        ),
+        /* @__PURE__ */ jsx("h2", { className: "text-xl mb-4", children: "An unexpected error occurred." }),
+        /* @__PURE__ */ jsx("div", { className: "p-4 w-full rounded bg-muted overflow-auto mb-6", children: /* @__PURE__ */ jsx("pre", { className: "text-sm text-muted-foreground whitespace-break-spaces", children: this.state.error?.stack }) }),
+        /* @__PURE__ */ jsxs(
+          "button",
+          {
+            onClick: () => window.location.reload(),
+            className: cn(
+              "flex items-center gap-2 px-4 py-2 rounded-lg",
+              "bg-primary text-primary-foreground",
+              "hover:opacity-90 cursor-pointer"
+            ),
+            children: [
+              /* @__PURE__ */ jsx(RotateCcw, { size: 16 }),
+              "Reload Page"
+            ]
+          }
+        )
+      ] }) });
+    }
+    return this.props.children;
+  }
+};
+var STORAGE_KEY = "north-atelier-locale";
+var LocaleContext = createContext2(void 0);
+function normalizeLocale(value) {
+  return value === "ar" || value === "fr" ? value : "en";
+}
+function LocaleProvider({ children, initialLocale = "en" }) {
+  const [locale, updateLocale] = useState(initialLocale);
+  const [ready, setReady] = useState(false);
+  const search = useSearch();
+  const direction = locale === "ar" ? "rtl" : "ltr";
+  useEffect(() => {
+    const queryLocale = new URLSearchParams(window.location.search).get("lang");
+    try {
+      updateLocale(normalizeLocale(queryLocale ?? localStorage.getItem(STORAGE_KEY)));
+    } catch {
+      updateLocale(normalizeLocale(queryLocale));
+    }
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    const value2 = new URLSearchParams(search).get("lang");
+    if (value2 !== null) updateLocale(normalizeLocale(value2));
+  }, [search]);
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = direction;
+    document.documentElement.dataset.locale = locale;
+    if (ready) try {
+      localStorage.setItem(STORAGE_KEY, locale);
+    } catch {
+    }
+  }, [direction, locale, ready]);
+  const setLocale = (value2) => {
+    updateLocale(value2);
+    const url = new URL(window.location.href);
+    if (value2 === "en") url.searchParams.set("lang", "en");
+    else url.searchParams.set("lang", value2);
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  };
+  const value = useMemo2(() => ({ locale, direction, setLocale }), [direction, locale]);
+  return /* @__PURE__ */ jsx(LocaleContext.Provider, { value, children });
+}
+function useLocale() {
+  const context = useContext2(LocaleContext);
+  if (!context) throw new Error("useLocale must be used within LocaleProvider");
+  return context;
+}
+var ThemeContext = createContext2(void 0);
+function ThemeProvider({
+  children,
+  defaultTheme = "light",
+  switchable = false
+}) {
+  const [theme, setTheme] = useState(() => {
+    if (switchable) {
+      const stored = localStorage.getItem("theme");
+      return stored || defaultTheme;
+    }
+    return defaultTheme;
+  });
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "dark") {
+      root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
+    }
+    if (switchable) {
+      localStorage.setItem("theme", theme);
+    }
+  }, [theme, switchable]);
+  const toggleTheme = switchable ? () => {
+    setTheme((prev) => prev === "light" ? "dark" : "light");
+  } : void 0;
+  return /* @__PURE__ */ jsx(ThemeContext.Provider, { value: { theme, toggleTheme, switchable }, children });
+}
+var scooterImages = {
+  urban: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/GoREmTnXwQjJXJEp.webp",
+  cityPro: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/IFVLAACfzcbkqyVq.webp",
+  foldX: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/TiuyDgFgmHZhfcPv.webp",
+  cargo: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/aNNIDHGzrQwMdXff.webp"
+};
+var scooterProducts = [
+  {
+    slug: "panco-urban",
+    name: "Interpanco Urban",
+    category: "Urban electric scooter",
+    price: "2,490 MAD",
+    image: scooterImages.urban,
+    gallery: [scooterImages.urban],
+    swatches: ["#343b3e"],
+    colors: [{ name: "Graphite", color: "#343b3e", image: scooterImages.urban }],
+    tag: "Preview model",
+    description: "An urban electric-scooter concept for everyday journeys. Tell us about your route so we can help you choose the right model. Illustrative image and starter price; the exact equipment and availability must be confirmed before ordering.",
+    highlights: ["Urban mobility selection", "Confirm range, motor and battery with our team", "Check rider weight limit and route suitability", "Illustrative model \u2014 final equipment to be confirmed"]
+  },
+  {
+    slug: "panco-city-pro",
+    name: "Interpanco City Pro",
+    category: "Commuter electric scooter",
+    price: "3,990 MAD",
+    image: scooterImages.cityPro,
+    gallery: [scooterImages.cityPro],
+    swatches: ["#222826"],
+    colors: [{ name: "Black", color: "#222826", image: scooterImages.cityPro }],
+    tag: "Preview model",
+    description: "A commuter-focused electric-scooter concept. Compare comfort, battery capacity and braking equipment against your daily journey. Illustrative image and starter price; specifications and availability are confirmed by the Interpanco team.",
+    highlights: ["Commuter mobility selection", "Ask about braking and lighting equipment", "Confirm battery capacity and charging requirements", "Illustrative model \u2014 final equipment to be confirmed"]
+  },
+  {
+    slug: "panco-fold-x",
+    name: "Interpanco Fold X",
+    category: "Folding electric scooter",
+    price: "2,990 MAD",
+    image: scooterImages.foldX,
+    gallery: [scooterImages.foldX],
+    swatches: ["#b3b6b3"],
+    colors: [{ name: "Silver", color: "#b3b6b3", image: scooterImages.foldX }],
+    tag: "Preview model",
+    description: "A folding electric-scooter concept for journeys with limited storage space. Check the folded dimensions, weight and locking mechanism of the actual model before choosing. Illustrative image and starter price; final details are confirmed before dispatch.",
+    highlights: ["Folding mobility selection", "Confirm actual folded size and carrying weight", "Check the manufacturer\u2019s folding and locking instructions", "Illustrative model \u2014 final equipment to be confirmed"]
+  },
+  {
+    slug: "panco-cargo",
+    name: "Interpanco Cargo",
+    category: "Utility electric scooter",
+    price: "4,990 MAD",
+    image: scooterImages.cargo,
+    gallery: [scooterImages.cargo],
+    swatches: ["#566257"],
+    colors: [{ name: "Olive", color: "#566257", image: scooterImages.cargo }],
+    tag: "Preview model",
+    description: "A utility electric-scooter concept with a practical riding setup. Confirm approved accessories, load limits and local riding requirements with our team. Illustrative image and starter price; no load capacity or technical specification is implied.",
+    highlights: ["Utility mobility selection", "Confirm approved accessories and load limits", "Discuss your route and storage needs with Interpanco", "Illustrative model \u2014 final equipment to be confirmed"]
+  }
+];
+var isUsableProductImage = (path2) => {
+  if (typeof path2 !== "string" || !path2.trim()) return false;
+  if (path2.startsWith("/panco-media/") || path2.startsWith("/manus-storage/")) return true;
+  try {
+    const parsed = new URL(path2);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+var pancoAssetUrl = (path2) => {
+  if (path2.startsWith("/panco-media/")) return path2;
+  if (path2.startsWith("/manus-storage/panco/catalog/")) return path2;
+  const legacyStoragePath = "/" + ["manus", "storage"].join("-") + "/";
+  if (path2.startsWith(legacyStoragePath)) return path2.replace(legacyStoragePath, "/panco-media/");
+  try {
+    const parsed = new URL(path2);
+    if (parsed.pathname.startsWith("/manus-storage/panco/catalog/")) return path2;
+    if (parsed.pathname.startsWith(legacyStoragePath)) return parsed.pathname.replace(legacyStoragePath, "/panco-media/");
+  } catch {
+  }
+  return path2;
+};
+var normalizeProductMedia = (product) => {
+  const image = isUsableProductImage(product.image) ? pancoAssetUrl(product.image) : "";
+  const gallery = product.gallery.map(pancoAssetUrl).filter(isUsableProductImage);
+  const fallback = image || gallery[0] || scooterImages.urban;
+  const safeGallery = gallery.length ? gallery : [fallback];
+  const colors = product.colors.length ? product.colors.map((color) => ({ ...color, image: isUsableProductImage(color.image) ? pancoAssetUrl(color.image) : fallback })) : [{ name: "Standard", color: product.swatches[0] || "#343b3e", image: fallback }];
+  return { ...product, image: fallback, gallery: safeGallery, colors };
+};
+var catalogProducts = scooterProducts.map(normalizeProductMedia);
+function useManagedCatalog() {
+  const catalogQuery = trpc.catalog.publicList.useQuery(void 0, {
+    staleTime: 3e4,
+    retry: 1
+  });
+  const managedProducts = (catalogQuery.data ?? []).map(normalizeProductMedia);
+  const products = managedProducts.length > 0 ? managedProducts : catalogProducts;
+  return {
+    products,
+    isUsingManagedCatalog: managedProducts.length > 0,
+    isLoading: catalogQuery.isLoading
+  };
+}
+var scooterSlugs = {
+  urban: "panco-urban",
+  cityPro: "panco-city-pro",
+  foldX: "panco-fold-x",
+  cargo: "panco-cargo"
+};
+var arabicProducts = {
+  [scooterSlugs.urban]: {
+    name: "Interpanco Urban",
+    category: "\u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u062D\u0636\u0631\u064A",
+    tag: "\u0646\u0645\u0648\u0630\u062C \u0644\u0644\u0645\u0639\u0627\u064A\u0646\u0629",
+    description: "\u0641\u0643\u0631\u0629 \u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u062D\u0636\u0631\u064A \u0644\u0644\u0645\u0634\u0627\u0648\u064A\u0631 \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u0627\u0644\u0635\u0648\u0631\u0629 \u0648\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0623\u0648\u0644\u064A \u062A\u0648\u0636\u064A\u062D\u064A\u0627\u0646 \u0648\u0644\u064A\u0633\u0627 \u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0645\u0624\u0643\u062F\u0629 \u0644\u0645\u0646\u062A\u062C \u0641\u0639\u0644\u064A. \u064A\u0631\u062C\u0649 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0648\u0627\u0644\u062A\u0648\u0641\u0631 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628.",
+    highlights: ["\u0645\u0646\u0627\u0633\u0628 \u0644\u0644\u0645\u0634\u0627\u0648\u064A\u0631 \u0627\u0644\u064A\u0648\u0645\u064A\u0629 \u0641\u064A \u0627\u0644\u0645\u062F\u064A\u0646\u0629", "\u062A\u0635\u0645\u064A\u0645 \u0639\u0645\u0644\u064A \u0644\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u062D\u0636\u0631\u064A", "\u062A\u0641\u0627\u0635\u064A\u0644 \u0642\u064A\u0627\u062F\u0629 \u0648\u0627\u0636\u062D\u0629 \u0648\u0633\u0647\u0644\u0629 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", "\u064A\u0631\u062C\u0649 \u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0639\u0631\u0648\u0636\u0629 \u0642\u0628\u0644 \u0627\u0644\u0634\u0631\u0627\u0621"],
+    colors: { Black: "\u0623\u0633\u0648\u062F", Graphite: "\u0631\u0645\u0627\u062F\u064A \u063A\u0631\u0627\u0641\u064A\u062A\u064A", Sand: "\u0631\u0645\u0644\u064A", Blue: "\u0623\u0632\u0631\u0642", Silver: "\u0641\u0636\u064A", Olive: "\u0632\u064A\u062A\u064A" }
+  },
+  [scooterSlugs.cityPro]: {
+    name: "Interpanco City Pro",
+    category: "\u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0644\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u064A\u0648\u0645\u064A",
+    tag: "\u0646\u0645\u0648\u0630\u062C \u0644\u0644\u0645\u0639\u0627\u064A\u0646\u0629",
+    description: "\u0641\u0643\u0631\u0629 \u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0644\u0644\u0631\u062D\u0644\u0627\u062A \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u0627\u0644\u0635\u0648\u0631\u0629 \u0648\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0623\u0648\u0644\u064A \u062A\u0648\u0636\u064A\u062D\u064A\u0627\u0646 \u0648\u0644\u0627 \u064A\u0624\u0643\u062F\u0627\u0646 \u0645\u0646\u062A\u062C\u0627\u064B \u0623\u0648 \u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0641\u0639\u0644\u064A\u0629. \u064A\u0631\u062C\u0649 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0648\u0627\u0644\u062A\u0648\u0641\u0631 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628.",
+    highlights: ["\u0645\u0635\u0645\u0645 \u0644\u0644\u0631\u062D\u0644\u0627\u062A \u0627\u0644\u064A\u0648\u0645\u064A\u0629 \u062F\u0627\u062E\u0644 \u0627\u0644\u0645\u062F\u064A\u0646\u0629", "\u062A\u0635\u0645\u064A\u0645 \u0639\u0645\u0644\u064A \u0644\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u0645\u0639\u062A\u0627\u062F", "\u062A\u0639\u0631\u0651\u0641 \u0639\u0644\u0649 \u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u062D\u0633\u0628 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0639\u0631\u0648\u0636\u0629", "\u064A\u0631\u062C\u0649 \u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0639\u0631\u0648\u0636\u0629 \u0642\u0628\u0644 \u0627\u0644\u0634\u0631\u0627\u0621"],
+    colors: { Black: "\u0623\u0633\u0648\u062F", Graphite: "\u0631\u0645\u0627\u062F\u064A \u063A\u0631\u0627\u0641\u064A\u062A\u064A", Sand: "\u0631\u0645\u0644\u064A", Blue: "\u0623\u0632\u0631\u0642", Silver: "\u0641\u0636\u064A", Olive: "\u0632\u064A\u062A\u064A" }
+  },
+  [scooterSlugs.foldX]: {
+    name: "Interpanco Fold X",
+    category: "\u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0642\u0627\u0628\u0644 \u0644\u0644\u0637\u064A",
+    tag: "\u0646\u0645\u0648\u0630\u062C \u0644\u0644\u0645\u0639\u0627\u064A\u0646\u0629",
+    description: "\u0641\u0643\u0631\u0629 \u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0642\u0627\u0628\u0644 \u0644\u0644\u0637\u064A \u0644\u0644\u0645\u0634\u0627\u0648\u064A\u0631 \u0627\u0644\u062A\u064A \u062A\u062A\u0637\u0644\u0628 \u062A\u062E\u0632\u064A\u0646\u0627\u064B \u0639\u0645\u0644\u064A\u0627\u064B. \u0627\u0644\u0635\u0648\u0631\u0629 \u0648\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0623\u0648\u0644\u064A \u062A\u0648\u0636\u064A\u062D\u064A\u0627\u0646 \u0648\u0644\u0627 \u064A\u0624\u0643\u062F\u0627\u0646 \u0645\u0646\u062A\u062C\u0627\u064B \u0623\u0648 \u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0641\u0639\u0644\u064A\u0629. \u064A\u0631\u062C\u0649 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u0648\u0627\u0644\u062A\u0648\u0641\u0631 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628.",
+    highlights: ["\u062A\u0635\u0645\u064A\u0645 \u0642\u0627\u0628\u0644 \u0644\u0644\u0637\u064A", "\u064A\u0633\u0627\u0639\u062F \u0639\u0644\u0649 \u062A\u062E\u0632\u064A\u0646 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0639\u0646\u062F \u0639\u062F\u0645 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645", "\u0645\u0644\u0627\u0626\u0645 \u0644\u0625\u0636\u0627\u0641\u062A\u0647 \u0625\u0644\u0649 \u0631\u0648\u062A\u064A\u0646 \u0627\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u064A\u0648\u0645\u064A", "\u064A\u0631\u062C\u0649 \u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0639\u0631\u0648\u0636\u0629 \u0642\u0628\u0644 \u0627\u0644\u0634\u0631\u0627\u0621"],
+    colors: { Black: "\u0623\u0633\u0648\u062F", Graphite: "\u0631\u0645\u0627\u062F\u064A \u063A\u0631\u0627\u0641\u064A\u062A\u064A", Sand: "\u0631\u0645\u0644\u064A", Blue: "\u0623\u0632\u0631\u0642", Silver: "\u0641\u0636\u064A", Olive: "\u0632\u064A\u062A\u064A" }
+  },
+  [scooterSlugs.cargo]: {
+    name: "Interpanco Cargo",
+    category: "\u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0645\u062A\u0639\u062F\u062F \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645\u0627\u062A",
+    tag: "\u0646\u0645\u0648\u0630\u062C \u0644\u0644\u0645\u0639\u0627\u064A\u0646\u0629",
+    description: "\u0641\u0643\u0631\u0629 \u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0644\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645\u0627\u062A \u0627\u0644\u0645\u062A\u0646\u0648\u0639\u0629. \u0627\u0644\u0635\u0648\u0631\u0629 \u0648\u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0623\u0648\u0644\u064A \u062A\u0648\u0636\u064A\u062D\u064A\u0627\u0646 \u0648\u0644\u0627 \u064A\u0624\u0643\u062F\u0627\u0646 \u0645\u0646\u062A\u062C\u0627\u064B \u0623\u0648 \u0642\u062F\u0631\u0629 \u062D\u0645\u0648\u0644\u0629 \u0641\u0639\u0644\u064A\u0629. \u064A\u0631\u062C\u0649 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0648\u0627\u0644\u062D\u062F\u0648\u062F \u0648\u0627\u0644\u062A\u0648\u0641\u0631 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628.",
+    highlights: ["\u062A\u0635\u0645\u064A\u0645 \u0639\u0645\u0644\u064A \u0644\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u064A\u0648\u0645\u064A", "\u062A\u0648\u062C\u0647 \u0645\u062A\u0639\u062F\u062F \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645\u0627\u062A \u062F\u0627\u062E\u0644 \u0627\u0644\u0645\u062F\u064A\u0646\u0629", "\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0627\u0644\u0645\u0636\u0645\u0646\u0629 \u0641\u064A \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0639\u0631\u0648\u0636\u0629", "\u064A\u0631\u062C\u0649 \u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0639\u0631\u0648\u0636\u0629 \u0642\u0628\u0644 \u0627\u0644\u0634\u0631\u0627\u0621"],
+    colors: { Black: "\u0623\u0633\u0648\u062F", Graphite: "\u0631\u0645\u0627\u062F\u064A \u063A\u0631\u0627\u0641\u064A\u062A\u064A", Sand: "\u0631\u0645\u0644\u064A", Blue: "\u0623\u0632\u0631\u0642", Silver: "\u0641\u0636\u064A", Olive: "\u0632\u064A\u062A\u064A" }
+  }
+};
+var frenchProducts = {
+  [scooterSlugs.urban]: {
+    name: "Interpanco Urban",
+    category: "Trottinette \xE9lectrique urbaine",
+    tag: "Mod\xE8le de pr\xE9visualisation",
+    description: "Un concept de trottinette \xE9lectrique urbaine pour les trajets quotidiens. La photo et le prix de d\xE9part sont illustratifs et ne confirment pas un produit r\xE9el. Veuillez confirmer le mod\xE8le, les \xE9quipements et la disponibilit\xE9 avec l\u2019\xE9quipe Interpanco avant de commander.",
+    highlights: ["Adapt\xE9e aux d\xE9placements quotidiens en ville", "Conception pratique pour la mobilit\xE9 urbaine", "Commandes pens\xE9es pour une utilisation claire", "Consultez les caract\xE9ristiques de la version propos\xE9e avant l\u2019achat"],
+    colors: { Black: "Noir", Graphite: "Gris graphite", Sand: "Sable", Blue: "Bleu", Silver: "Argent", Olive: "Olive" }
+  },
+  [scooterSlugs.cityPro]: {
+    name: "Interpanco City Pro",
+    category: "Trottinette \xE9lectrique pour les trajets quotidiens",
+    tag: "Mod\xE8le de pr\xE9visualisation",
+    description: "Un concept de trottinette \xE9lectrique pour les d\xE9placements quotidiens. La photo et le prix de d\xE9part sont illustratifs et ne confirment ni un produit r\xE9el ni ses \xE9quipements. Veuillez confirmer les d\xE9tails et la disponibilit\xE9 avec l\u2019\xE9quipe Interpanco avant de commander.",
+    highlights: ["Con\xE7ue pour les trajets quotidiens en ville", "Format pratique pour les d\xE9placements r\xE9guliers", "\xC9quipements \xE0 v\xE9rifier selon la version propos\xE9e", "Consultez les caract\xE9ristiques de la version propos\xE9e avant l\u2019achat"],
+    colors: { Black: "Noir", Graphite: "Gris graphite", Sand: "Sable", Blue: "Bleu", Silver: "Argent", Olive: "Olive" }
+  },
+  [scooterSlugs.foldX]: {
+    name: "Interpanco Fold X",
+    category: "Trottinette \xE9lectrique pliable",
+    tag: "Mod\xE8le de pr\xE9visualisation",
+    description: "Un concept de trottinette \xE9lectrique pliable pour les trajets qui n\xE9cessitent un rangement pratique. La photo et le prix de d\xE9part sont illustratifs et ne confirment pas un produit r\xE9el. Veuillez confirmer les d\xE9tails et la disponibilit\xE9 avec l\u2019\xE9quipe Interpanco avant de commander.",
+    highlights: ["Conception pliable", "Facilite le rangement lorsqu\u2019elle n\u2019est pas utilis\xE9e", "S\u2019int\xE8gre aux d\xE9placements quotidiens", "Consultez les caract\xE9ristiques de la version propos\xE9e avant l\u2019achat"],
+    colors: { Black: "Noir", Graphite: "Gris graphite", Sand: "Sable", Blue: "Bleu", Silver: "Argent", Olive: "Olive" }
+  },
+  [scooterSlugs.cargo]: {
+    name: "Interpanco Cargo",
+    category: "Trottinette \xE9lectrique utilitaire",
+    tag: "Mod\xE8le de pr\xE9visualisation",
+    description: "Un concept de trottinette \xE9lectrique utilitaire. La photo et le prix de d\xE9part sont illustratifs et ne confirment ni un produit r\xE9el ni une capacit\xE9 de charge. Veuillez confirmer les \xE9quipements, limites et disponibilit\xE9s avec l\u2019\xE9quipe Interpanco avant de commander.",
+    highlights: ["Conception pratique pour un usage quotidien", "Pens\xE9e pour diff\xE9rents besoins de d\xE9placement en ville", "V\xE9rifiez les \xE9quipements inclus dans la version propos\xE9e", "Consultez les caract\xE9ristiques de la version propos\xE9e avant l\u2019achat"],
+    colors: { Black: "Noir", Graphite: "Gris graphite", Sand: "Sable", Blue: "Bleu", Silver: "Argent", Olive: "Olive" }
+  }
+};
+function localizeProduct(product, locale) {
+  const collection = locale === "ar" ? arabicProducts : locale === "fr" ? frenchProducts : void 0;
+  if (!collection?.[product.slug]) return product;
+  const copy2 = collection[product.slug];
+  const starter = scooterProducts.find((item) => item.slug === product.slug);
+  const sameHighlights = (first, second) => first.length === second.length && first.every((value, index2) => value === second[index2]);
+  return {
+    ...product,
+    name: starter && product.name === starter.name ? copy2.name : product.name,
+    category: starter && product.category === starter.category ? copy2.category : product.category,
+    tag: starter && product.tag === starter.tag ? copy2.tag : product.tag,
+    description: starter && product.description === starter.description ? copy2.description : product.description,
+    highlights: starter && sameHighlights(product.highlights, starter.highlights) ? copy2.highlights : product.highlights,
+    colors: product.colors.map((color) => ({ ...color, name: copy2.colors[color.name] ?? color.name }))
+  };
+}
+var productCopy = {
+  en: {
+    back: "Back to scooters",
+    available: "Cash on Delivery available",
+    priceConfirm: "Price to confirm",
+    priceConfirmNote: "Contact Interpanco to confirm this model\u2019s price and availability. Cash on Delivery is not available until the price is confirmed.",
+    priceContact: "Ask Interpanco about price and availability",
+    ledger: "Interpanco / Product details",
+    object: "Interpanco electric scooter",
+    details: "Details",
+    taxes: "Taxes and delivery calculated at confirmation.",
+    dispatch: "Ask us to confirm current availability",
+    run: "Model details vary by version",
+    color: "Color",
+    add: "Add to bag",
+    order: "Order with Cash on Delivery",
+    closeOrder: "Close order details",
+    easyOrder: "Easy order / Cash on Delivery",
+    deliverySimple: "Delivery, made simple.",
+    deliveryNote: "Payment is collected only when your delivery arrives.",
+    fullName: "Full name",
+    phone: "Phone number",
+    address: "Delivery address",
+    city: "City",
+    note: "Order note",
+    confirm: "Confirm Cash on Delivery request",
+    cashTitle: "Cash on Delivery",
+    cashBody: "We confirm delivery details before dispatch, then the courier collects the order total at your door.",
+    customerNotes: "Reviews",
+    noNotes: "No reviews yet.",
+    noNotesBody: "This scooter has no published reviews yet. When genuine customer feedback is available, it will appear here.",
+    related: "You may also like these.",
+    viewEdit: "View all scooters",
+    ask: "Ask about this scooter",
+    quantity: "Quantity",
+    added: "Added to your bag",
+    continueCod: "Continue with Cash on Delivery",
+    keepBrowsing: "Keep browsing"
+  },
+  ar: {
+    back: "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A",
+    available: "\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u062A\u0627\u062D",
+    priceConfirm: "\u0627\u0644\u0633\u0639\u0631 \u0642\u064A\u062F \u0627\u0644\u062A\u0623\u0643\u064A\u062F",
+    priceConfirmNote: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0644\u062A\u0623\u0643\u064A\u062F \u0633\u0639\u0631 \u0647\u0630\u0627 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u062A\u0648\u0641\u0631\u0647. \u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u0642\u0628\u0644 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0633\u0639\u0631.",
+    priceContact: "\u0627\u0633\u0623\u0644 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0639\u0646 \u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062A\u0648\u0641\u0631",
+    ledger: "\u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 / \u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0645\u0646\u062A\u062C",
+    object: "\u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0645\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
+    details: "\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644",
+    taxes: "\u062A\u064F\u062D\u0633\u0628 \u0627\u0644\u0636\u0631\u0627\u0626\u0628 \u0648\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0639\u0646\u062F \u0627\u0644\u062A\u0623\u0643\u064A\u062F.",
+    dispatch: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627 \u0644\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u062A\u0648\u0641\u0631 \u0627\u0644\u062D\u0627\u0644\u064A",
+    run: "\u0642\u062F \u062A\u062E\u062A\u0644\u0641 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u062D\u0633\u0628 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u0627\u0644\u0646\u0633\u062E\u0629",
+    color: "\u0627\u0644\u0644\u0648\u0646",
+    add: "\u0623\u0636\u0641 \u0625\u0644\u0649 \u0627\u0644\u062D\u0642\u064A\u0628\u0629",
+    order: "\u0627\u0637\u0644\u0628 \u0628\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645",
+    closeOrder: "\u0625\u063A\u0644\u0627\u0642 \u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0637\u0644\u0628",
+    easyOrder: "\u0637\u0644\u0628 \u0633\u0647\u0644 / \u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645",
+    deliverySimple: "\u062A\u0648\u0635\u064A\u0644 \u0628\u0643\u0644 \u0628\u0633\u0627\u0637\u0629.",
+    deliveryNote: "\u064A\u062A\u0645 \u0627\u0644\u062F\u0641\u0639 \u0641\u0642\u0637 \u0639\u0646\u062F \u0648\u0635\u0648\u0644 \u0637\u0644\u0628\u0643.",
+    fullName: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644",
+    phone: "\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641",
+    address: "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062A\u0648\u0635\u064A\u0644",
+    city: "\u0627\u0644\u0645\u062F\u064A\u0646\u0629",
+    note: "\u0645\u0644\u0627\u062D\u0638\u0629 \u0627\u0644\u0637\u0644\u0628",
+    confirm: "\u062A\u0623\u0643\u064A\u062F \u0637\u0644\u0628 \u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645",
+    cashTitle: "\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645",
+    cashBody: "\u0646\u0624\u0643\u062F \u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0642\u0628\u0644 \u0627\u0644\u0634\u062D\u0646\u060C \u062B\u0645 \u064A\u0633\u062A\u0644\u0645 \u0627\u0644\u0645\u0646\u062F\u0648\u0628 \u0642\u064A\u0645\u0629 \u0627\u0644\u0637\u0644\u0628 \u0639\u0646\u062F \u0628\u0627\u0628\u0643.",
+    customerNotes: "\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A",
+    noNotes: "\u0644\u0627 \u062A\u0648\u062C\u062F \u062A\u0642\u064A\u064A\u0645\u0627\u062A \u0628\u0639\u062F.",
+    noNotesBody: "\u0644\u0627 \u062A\u0648\u062C\u062F \u062A\u0642\u064A\u064A\u0645\u0627\u062A \u0645\u0646\u0634\u0648\u0631\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u062D\u062A\u0649 \u0627\u0644\u0622\u0646. \u0633\u062A\u0638\u0647\u0631 \u0622\u0631\u0627\u0621 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u062D\u0642\u064A\u0642\u064A\u0629 \u0647\u0646\u0627 \u0639\u0646\u062F \u062A\u0648\u0641\u0631\u0647\u0627.",
+    related: "\u0642\u062F \u062A\u0639\u062C\u0628\u0643 \u0647\u0630\u0647 \u0623\u064A\u0636\u0627\u064B.",
+    viewEdit: "\u0634\u0627\u0647\u062F \u0643\u0644 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A",
+    ask: "\u0627\u0633\u0623\u0644 \u0639\u0646 \u0647\u0630\u0627 \u0627\u0644\u0633\u0643\u0648\u062A\u0631",
+    quantity: "\u0627\u0644\u0643\u0645\u064A\u0629",
+    added: "\u0623\u064F\u0636\u064A\u0641 \u0625\u0644\u0649 \u062D\u0642\u064A\u0628\u062A\u0643",
+    continueCod: "\u062A\u0627\u0628\u0639 \u0625\u0644\u0649 \u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645",
+    keepBrowsing: "\u062A\u0627\u0628\u0639 \u0627\u0644\u062A\u0635\u0641\u062D"
+  },
+  fr: {
+    back: "Retour aux trottinettes",
+    available: "Paiement \xE0 la livraison disponible",
+    priceConfirm: "Prix \xE0 confirmer",
+    priceConfirmNote: "Contactez Interpanco pour confirmer le prix et la disponibilit\xE9 de ce mod\xE8le. Le paiement \xE0 la livraison ne sera propos\xE9 qu\u2019apr\xE8s confirmation du prix.",
+    priceContact: "Demander le prix et la disponibilit\xE9 \xE0 Interpanco",
+    ledger: "Interpanco / D\xE9tails du produit",
+    object: "Trottinette \xE9lectrique Interpanco",
+    details: "D\xE9tails",
+    taxes: "Taxes et livraison calcul\xE9es \xE0 la confirmation.",
+    dispatch: "Contactez-nous pour confirmer la disponibilit\xE9",
+    run: "Les d\xE9tails varient selon la version",
+    color: "Couleur",
+    add: "Ajouter au panier",
+    order: "Commander avec paiement \xE0 la livraison",
+    closeOrder: "Fermer les d\xE9tails",
+    easyOrder: "Commande simple / Paiement \xE0 la livraison",
+    deliverySimple: "Livraison, tout simplement.",
+    deliveryNote: "Le paiement est collect\xE9 seulement \xE0 la livraison.",
+    fullName: "Nom complet",
+    phone: "T\xE9l\xE9phone",
+    address: "Adresse de livraison",
+    city: "Ville",
+    note: "Note de commande",
+    confirm: "Confirmer la commande \xE0 la livraison",
+    cashTitle: "Paiement \xE0 la livraison",
+    cashBody: "Nous confirmons les d\xE9tails avant l\u2019exp\xE9dition, puis le livreur collecte le montant \xE0 votre porte.",
+    customerNotes: "Avis",
+    noNotes: "Pas encore d\u2019avis.",
+    noNotesBody: "Cette trottinette n\u2019a pas encore d\u2019avis publi\xE9s. Les retours authentiques appara\xEEtront ici lorsqu\u2019ils seront disponibles.",
+    related: "Vous aimerez peut-\xEAtre aussi.",
+    viewEdit: "Voir toutes les trottinettes",
+    ask: "Poser une question sur cette trottinette",
+    quantity: "Quantit\xE9",
+    added: "Ajout\xE9 \xE0 votre panier",
+    continueCod: "Continuer avec paiement \xE0 la livraison",
+    keepBrowsing: "Continuer \xE0 parcourir"
+  }
+};
+function PancoLogo({ variant = "dark", markOnly = false }) {
+  return /* @__PURE__ */ jsxs("span", { className: `panco-logo panco-logo--${variant}${markOnly ? " panco-logo--mark" : ""}`, children: [
+    /* @__PURE__ */ jsxs("svg", { className: "panco-logo__mark", viewBox: "0 0 48 48", "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsx("circle", { cx: "24", cy: "24", r: "20.5" }),
+      /* @__PURE__ */ jsx("path", { d: "M19 14h10 M24 14v20 M19 34h10" })
+    ] }),
+    !markOnly && /* @__PURE__ */ jsx("span", { className: "panco-logo__type", children: "Interpanco" })
+  ] });
+}
+function nextAnnouncementIndex(current, count) {
+  if (count <= 1) return 0;
+  return (current + 1) % count;
+}
+var copy = {
+  en: { intro: "Scooter model notes, product details, and Interpanco updates. No noise.", label: "Email address", placeholder: "you@example.com", consent: "I agree to receive Interpanco product updates. I can unsubscribe at any time.", submit: "Subscribe", success: "You are on the Interpanco list.", unavailable: "The newsletter list will open shortly." },
+  fr: { intro: "Informations sur les mod\xE8les, d\xE9tails produits et nouvelles de Interpanco. Sans bruit.", label: "Adresse e-mail", placeholder: "nom@example.com", consent: "J\u2019accepte de recevoir les actualit\xE9s produits de Interpanco. D\xE9sinscription \xE0 tout moment.", submit: "S\u2019inscrire", success: "Vous \xEAtes inscrit \xE0 la liste Interpanco.", unavailable: "La liste d\u2019information ouvrira bient\xF4t." },
+  ar: { intro: "\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0639\u0646 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0648\u0623\u062E\u0628\u0627\u0631 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0628\u0644\u0627 \u0636\u062C\u064A\u062C.", label: "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A", placeholder: "name@example.com", consent: "\u0623\u0648\u0627\u0641\u0642 \u0639\u0644\u0649 \u062A\u0644\u0642\u064A \u062A\u062D\u062F\u064A\u062B\u0627\u062A \u0645\u0646\u062A\u062C\u0627\u062A \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0648\u064A\u0645\u0643\u0646\u0646\u064A \u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A.", submit: "\u0627\u0634\u062A\u0631\u0643", success: "\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u062A\u0643 \u0625\u0644\u0649 \u0642\u0627\u0626\u0645\u0629 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.", unavailable: "\u0633\u062A\u062A\u0648\u0641\u0631 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0642\u0631\u064A\u0628\u0627\u064B." }
+};
+function NewsletterSignup({ locale, compact = false }) {
+  const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [notice, setNotice] = useState("");
+  const signup = trpc.newsletter.subscribe.useMutation({
+    onSuccess: () => {
+      setNotice(copy[locale].success);
+      setEmail("");
+      setConsent(false);
+    },
+    onError: (error) => setNotice(error.message.includes("not configured") ? copy[locale].unavailable : error.message)
+  });
+  const text2 = copy[locale];
+  return /* @__PURE__ */ jsxs("form", { className: `${compact ? "product-footer__newsletter" : "newsletter-form"} newsletter-signup`, onSubmit: (event) => {
+    event.preventDefault();
+    setNotice("");
+    signup.mutate({ email, consent: true });
+  }, children: [
+    !compact && /* @__PURE__ */ jsx("p", { children: text2.intro }),
+    !compact && /* @__PURE__ */ jsx("label", { htmlFor: "newsletter-email", children: text2.label }),
+    /* @__PURE__ */ jsxs("div", { className: "newsletter-signup__field", children: [
+      /* @__PURE__ */ jsx("input", { id: compact ? "product-newsletter-email" : "newsletter-email", required: true, type: "email", value: email, onChange: (event) => setEmail(event.target.value), placeholder: text2.placeholder, "aria-label": compact ? text2.label : void 0 }),
+      /* @__PURE__ */ jsx("button", { "aria-label": text2.submit, disabled: signup.isPending || !consent, children: signup.isPending ? "\u2026" : /* @__PURE__ */ jsx(ArrowRight, { size: compact ? 16 : 18 }) })
+    ] }),
+    /* @__PURE__ */ jsxs("label", { className: "newsletter-consent", children: [
+      /* @__PURE__ */ jsx("input", { required: true, type: "checkbox", checked: consent, onChange: (event) => setConsent(event.target.checked) }),
+      /* @__PURE__ */ jsx("span", { children: text2.consent })
+    ] }),
+    notice && /* @__PURE__ */ jsx("p", { className: "newsletter-feedback", role: "status", children: notice })
+  ] });
+}
+var codOrderFieldNames = ["customerName", "phone", "address", "city"];
+function hasCompleteCodOrderFields(values) {
+  return codOrderFieldNames.every((fieldName) => values[fieldName].trim().length > 0);
+}
+var MAX_CART_LINES = 100;
+var MAX_SLUG_LENGTH = 200;
+function numericCatalogPrice(price) {
+  if (typeof price !== "string" || !price.trim()) return null;
+  const match = price.trim().match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
+  if (!match) return null;
+  const [, prefix, raw, suffix] = match;
+  if (prefix.includes("-") || suffix.includes("-")) return null;
+  let numeric = raw.replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric.lastIndexOf(",");
+  const dot = numeric.lastIndexOf(".");
+  if (comma !== -1 && dot !== -1) {
+    const decimal = comma > dot ? "," : ".";
+    const grouping = decimal === "," ? "." : ",";
+    numeric = numeric.split(grouping).join("").replace(decimal, ".");
+  } else if (comma !== -1 || dot !== -1) {
+    const separator = comma !== -1 ? "," : ".";
+    const parts = numeric.split(separator);
+    const grouped = parts[0].length >= 1 && parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
+    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+  }
+  if (!/^\d+(\.\d+)?$/.test(numeric)) return null;
+  const amount = Number(numeric);
+  return Number.isFinite(amount) ? amount : null;
+}
+function isDiscountedProduct(product) {
+  if (!product.was) return false;
+  const currentPrice = numericCatalogPrice(product.price);
+  const previousPrice = numericCatalogPrice(product.was);
+  return currentPrice !== null && previousPrice !== null && previousPrice > currentPrice;
+}
+function foldText(value) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+function parseOptionalPrice(value) {
+  return value.trim() ? numericCatalogPrice(value) : null;
+}
+function filterAndSortCatalog(products, filters, sort) {
+  const query = foldText(filters.query.trim());
+  const minPrice = parseOptionalPrice(filters.minPrice);
+  const maxPrice = parseOptionalPrice(filters.maxPrice);
+  const savedSlugs = new Set(filters.savedSlugs);
+  const filtered = products.filter((product) => {
+    if (filters.category && filters.category !== "all" && product.category !== filters.category)
+      return false;
+    if (filters.saleOnly && !isDiscountedProduct(product)) return false;
+    if (filters.savedOnly && !savedSlugs.has(product.slug)) return false;
+    if (query) {
+      const searchable = foldText(
+        `${product.name} ${product.category} ${product.description}`
+      );
+      if (!searchable.includes(query)) return false;
+    }
+    if (minPrice !== null || maxPrice !== null) {
+      const price = numericCatalogPrice(product.price);
+      if (price === null) return false;
+      if (minPrice !== null && price < minPrice) return false;
+      if (maxPrice !== null && price > maxPrice) return false;
+    }
+    return true;
+  });
+  if (sort === "newest") return filtered;
+  return filtered.map((product, index2) => ({ product, index: index2 })).sort((left, right) => {
+    let comparison = 0;
+    if (sort === "name") {
+      comparison = foldText(left.product.name).localeCompare(
+        foldText(right.product.name)
+      );
+    } else {
+      const leftPrice = numericCatalogPrice(left.product.price);
+      const rightPrice = numericCatalogPrice(right.product.price);
+      if (leftPrice === null && rightPrice !== null) return 1;
+      if (leftPrice !== null && rightPrice === null) return -1;
+      if (leftPrice !== null && rightPrice !== null) {
+        comparison = leftPrice - rightPrice;
+        if (sort === "price-desc") comparison *= -1;
+      }
+    }
+    return comparison || left.index - right.index;
+  }).map(({ product }) => product);
+}
+function normalizedQuantity(quantity) {
+  if (!Number.isFinite(quantity)) return 1;
+  return Math.min(9, Math.max(1, Math.trunc(quantity)));
+}
+function normalizedCartLines(lines2) {
+  const result = [];
+  const indexes = /* @__PURE__ */ new Map();
+  for (const line of lines2) {
+    if (!line || typeof line.slug !== "string") continue;
+    const slug = line.slug.trim();
+    if (!slug || slug.length > MAX_SLUG_LENGTH || !Number.isFinite(line.quantity))
+      continue;
+    const quantity = Math.trunc(line.quantity);
+    if (quantity <= 0) continue;
+    const existingIndex = indexes.get(slug);
+    if (existingIndex !== void 0) {
+      result[existingIndex].quantity = Math.min(
+        9,
+        result[existingIndex].quantity + quantity
+      );
+    } else if (result.length < MAX_CART_LINES) {
+      indexes.set(slug, result.length);
+      result.push({ slug, quantity: Math.min(9, quantity) });
+    }
+  }
+  return result;
+}
+function addCartLine(lines2, slug) {
+  const cleanSlug = typeof slug === "string" ? slug.trim() : "";
+  if (!cleanSlug || cleanSlug.length > MAX_SLUG_LENGTH)
+    return normalizedCartLines(lines2);
+  const result = normalizedCartLines(lines2);
+  const existing = result.find((line) => line.slug === cleanSlug);
+  if (existing) {
+    existing.quantity = Math.min(9, existing.quantity + 1);
+  } else if (result.length < MAX_CART_LINES) {
+    result.push({ slug: cleanSlug, quantity: 1 });
+  }
+  return result;
+}
+function setCartLineQuantity(lines2, slug, quantity) {
+  const cleanSlug = typeof slug === "string" ? slug.trim() : "";
+  if (!cleanSlug) return normalizedCartLines(lines2);
+  if (Number.isFinite(quantity) && quantity <= 0) {
+    return normalizedCartLines(lines2).filter((line) => line.slug !== cleanSlug);
+  }
+  const result = normalizedCartLines(lines2);
+  const existing = result.find((line) => line.slug === cleanSlug);
+  if (existing) {
+    existing.quantity = normalizedQuantity(quantity);
+  } else if (result.length < MAX_CART_LINES) {
+    result.push({ slug: cleanSlug, quantity: normalizedQuantity(quantity) });
+  }
+  return result;
+}
+function isRecord(value) {
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+function readCartLines(value) {
+  try {
+    let parsed = value;
+    if (typeof parsed === "string") {
+      if (!parsed.trim()) return [];
+      parsed = JSON.parse(parsed);
+    }
+    let rawLines;
+    if (Array.isArray(parsed)) {
+      rawLines = parsed;
+    } else if (isRecord(parsed)) {
+      rawLines = parsed.lines;
+    } else {
+      return [];
+    }
+    if (!Array.isArray(rawLines)) return [];
+    const accepted = [];
+    for (const entry of rawLines) {
+      if (!isRecord(entry)) continue;
+      const slug = entry.slug;
+      const quantity = entry.quantity;
+      if (typeof slug !== "string" || !slug.trim() || slug.trim().length > MAX_SLUG_LENGTH || typeof quantity !== "number" || !Number.isSafeInteger(quantity) || quantity <= 0) {
+        continue;
+      }
+      accepted.push({ slug: slug.trim(), quantity });
+    }
+    return normalizedCartLines(accepted);
+  } catch {
+    return [];
+  }
+}
+function isOrderablePrice(price) {
+  if (typeof price !== "string") return false;
+  const value = price.trim();
+  const match = value.match(/^(?:(?:MAD|\$)\s*)?(\d(?:[\d\s\u00a0\u202f.,]*\d)?)(?:\s*(?:MAD|DH|د\.م\.|\$))?$/i);
+  if (!match) return false;
+  let numeric = match[1].replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric.lastIndexOf(",");
+  const dot = numeric.lastIndexOf(".");
+  if (comma !== -1 && dot !== -1) {
+    const decimal = comma > dot ? "," : ".";
+    const grouping = decimal === "," ? "." : ",";
+    numeric = numeric.split(grouping).join("").replace(decimal, ".");
+  } else if (comma !== -1 || dot !== -1) {
+    const separator = comma !== -1 ? "," : ".";
+    const parts = numeric.split(separator);
+    const grouped = parts[0].length >= 1 && parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
+    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+  }
+  if (!/^\d+(\.\d+)?$/.test(numeric)) return false;
+  const amount = Number(numeric);
+  return Number.isFinite(amount) && amount > 0;
+}
+function formatOrderTotal(price, quantity) {
+  const match = price.match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
+  if (!match || !Number.isInteger(quantity) || quantity < 1) return `${price} \xD7 ${quantity}`;
+  const [, prefix, raw, suffix] = match;
+  let numeric = raw.replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric.lastIndexOf(",");
+  const dot = numeric.lastIndexOf(".");
+  if (comma !== -1 && dot !== -1) {
+    const decimal = comma > dot ? "," : ".";
+    const grouping = decimal === "," ? "." : ",";
+    numeric = numeric.split(grouping).join("").replace(decimal, ".");
+  } else if (comma !== -1 || dot !== -1) {
+    const separator = comma !== -1 ? "," : ".";
+    const parts = numeric.split(separator);
+    const grouped = parts[0].length >= 1 && parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
+    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+  }
+  if (!/^\d+(\.\d+)?$/.test(numeric)) return `${price} \xD7 ${quantity}`;
+  const total = Number(numeric) * quantity;
+  if (!Number.isFinite(total)) return `${price} \xD7 ${quantity}`;
+  return `${prefix}${total.toFixed(Number.isInteger(total) ? 0 : 2)}${suffix}`;
+}
+var SITE_NAME = "Interpanco";
+var SITE_ORIGIN = "https://www.interpanco.com";
+var SEO_LOCALES = ["en", "fr", "ar"];
+var seoCopy = {
+  en: {
+    title: "Electric scooters in Morocco | Interpanco",
+    description: "Explore electric scooters (trottinettes \xE9lectriques) at Interpanco in Morocco. Compare model photos and prices in DH, with Cash on Delivery requests.",
+    contact: "Contact Interpanco | Scooter prices & model information",
+    contactDescription: "Contact Interpanco in Morocco about electric scooter prices, specifications, availability and Cash on Delivery requests.",
+    heading: "Electric scooters and electric mobility in Morocco",
+    intro: "Explore electric scooters \u2014 trottinettes \xE9lectriques \u2014 for your everyday journeys. Compare the models, product photos and prices in Moroccan dirhams (DH) in the Interpanco catalog.",
+    orderHeading: "How can I order a scooter?",
+    orderBody: "Open a product page to review its photos and details. For a model with a listed price, send a Cash on Delivery request. Interpanco will confirm availability, delivery to your city and delivery costs before dispatch. For a model without a confirmed price, contact our team first.",
+    bikeHeading: "Looking for an electric bike?",
+    bikeBody: "Electric bikes (v\xE9los \xE9lectriques or e-bikes) and electric scooters are different types of mobility. Our current catalog focuses on scooters. Contact Interpanco to ask about electric bikes and confirm whether a suitable model is available.",
+    safetyHeading: "What should I check before choosing?",
+    safetyBody: "Ask for the model\u2019s confirmed battery, motor and equipment details. Follow the manufacturer\u2019s manual, wear a helmet and check local riding rules.",
+    notFound: "Page not found | Interpanco"
+  },
+  fr: {
+    title: "Trottinettes \xE9lectriques au Maroc | Interpanco",
+    description: "D\xE9couvrez les trottinettes \xE9lectriques Interpanco au Maroc. Comparez les photos, mod\xE8les et prix en DH, et envoyez une demande avec paiement \xE0 la livraison.",
+    contact: "Contact Interpanco | Prix et mod\xE8les de trottinettes",
+    contactDescription: "Contactez Interpanco au Maroc pour conna\xEEtre les prix, les caract\xE9ristiques et la disponibilit\xE9 des trottinettes \xE9lectriques et les modalit\xE9s de livraison.",
+    heading: "Trottinettes \xE9lectriques et mobilit\xE9 \xE9lectrique au Maroc",
+    intro: "D\xE9couvrez nos trottinettes \xE9lectriques pour vos trajets quotidiens. Comparez les mod\xE8les, leurs photos et leurs prix en dirhams marocains (DH) dans le catalogue Interpanco.",
+    orderHeading: "Comment commander une trottinette ?",
+    orderBody: "Ouvrez la fiche du produit pour consulter ses photos et ses d\xE9tails. Pour un mod\xE8le avec un prix affich\xE9, envoyez une demande avec paiement \xE0 la livraison. Interpanco confirme la disponibilit\xE9, la livraison dans votre ville et ses frais avant l\u2019exp\xE9dition. Si le prix n\u2019est pas confirm\xE9, contactez notre \xE9quipe.",
+    bikeHeading: "Vous cherchez un v\xE9lo \xE9lectrique ?",
+    bikeBody: "Les v\xE9los \xE9lectriques (e-bikes) et les trottinettes \xE9lectriques sont deux types de mobilit\xE9 diff\xE9rents. Notre catalogue actuel est consacr\xE9 aux trottinettes. Contactez Interpanco pour vous renseigner sur les v\xE9los \xE9lectriques et v\xE9rifier si un mod\xE8le adapt\xE9 est disponible.",
+    safetyHeading: "Que v\xE9rifier avant de choisir ?",
+    safetyBody: "Demandez les caract\xE9ristiques confirm\xE9es de la batterie, du moteur et des \xE9quipements. Suivez le manuel du fabricant, portez un casque et v\xE9rifiez les r\xE8gles locales de circulation.",
+    notFound: "Page introuvable | Interpanco"
+  },
+  ar: {
+    title: "\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628 | Interpanco",
+    description: "\u0627\u0643\u062A\u0634\u0641 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0644\u062F\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628. \u0642\u0627\u0631\u0646 \u0635\u0648\u0631 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u0623\u0633\u0639\u0627\u0631\u0647\u0627 \u0628\u0627\u0644\u062F\u0631\u0647\u0645 \u0648\u0623\u0631\u0633\u0644 \u0637\u0644\u0628\u0627\u064B \u0644\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645.",
+    contact: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 | \u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0648\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A",
+    contactDescription: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628 \u0644\u0644\u0627\u0633\u062A\u0641\u0633\u0627\u0631 \u0639\u0646 \u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0648\u0645\u0648\u0627\u0635\u0641\u0627\u062A\u0647\u0627 \u0648\u062A\u0648\u0641\u0631\u0647\u0627 \u0648\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645.",
+    heading: "\u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0648\u0627\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628",
+    intro: "\u0627\u0643\u062A\u0634\u0641 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0644\u0645\u0634\u0627\u0648\u064A\u0631\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u0642\u0627\u0631\u0646 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u0635\u0648\u0631\u0647\u0627 \u0648\u0623\u0633\u0639\u0627\u0631\u0647\u0627 \u0628\u0627\u0644\u062F\u0631\u0647\u0645 \u0627\u0644\u0645\u063A\u0631\u0628\u064A \u0641\u064A \u0643\u062A\u0627\u0644\u0648\u062C \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.",
+    orderHeading: "\u0643\u064A\u0641 \u0623\u0637\u0644\u0628 \u0633\u0643\u0648\u062A\u0631\u061F",
+    orderBody: "\u0627\u0641\u062A\u062D \u0635\u0641\u062D\u0629 \u0627\u0644\u0645\u0646\u062A\u062C \u0644\u0644\u0627\u0637\u0644\u0627\u0639 \u0639\u0644\u0649 \u0627\u0644\u0635\u0648\u0631 \u0648\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644. \u0644\u0644\u0637\u0631\u0627\u0632 \u0630\u064A \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0645\u062D\u062F\u062F\u060C \u0623\u0631\u0633\u0644 \u0637\u0644\u0628\u0627\u064B \u0644\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645. \u064A\u0624\u0643\u062F \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0627\u0644\u062A\u0648\u0641\u0631 \u0648\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0625\u0644\u0649 \u0645\u062F\u064A\u0646\u062A\u0643 \u0648\u062A\u0643\u0644\u0641\u062A\u0647 \u0642\u0628\u0644 \u0627\u0644\u0634\u062D\u0646. \u0644\u0644\u0637\u0631\u0627\u0632 \u0645\u0646 \u062F\u0648\u0646 \u0633\u0639\u0631 \u0645\u0624\u0643\u062F\u060C \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0641\u0631\u064A\u0642\u0646\u0627 \u0623\u0648\u0644\u0627\u064B.",
+    bikeHeading: "\u0647\u0644 \u062A\u0628\u062D\u062B \u0639\u0646 \u062F\u0631\u0627\u062C\u0629 \u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629\u061F",
+    bikeBody: "\u0627\u0644\u062F\u0631\u0627\u062C\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0648\u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0646\u0648\u0639\u0627\u0646 \u0645\u062E\u062A\u0644\u0641\u0627\u0646 \u0645\u0646 \u0627\u0644\u062A\u0646\u0642\u0644. \u0643\u062A\u0627\u0644\u0648\u062C\u0646\u0627 \u0627\u0644\u062D\u0627\u0644\u064A \u064A\u0631\u0643\u0632 \u0639\u0644\u0649 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A. \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0644\u0644\u0627\u0633\u062A\u0641\u0633\u0627\u0631 \u0639\u0646 \u0627\u0644\u062F\u0631\u0627\u062C\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0648\u0627\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u062A\u0648\u0641\u0631 \u0637\u0631\u0627\u0632 \u0645\u0646\u0627\u0633\u0628.",
+    safetyHeading: "\u0645\u0627\u0630\u0627 \u0623\u062A\u062D\u0642\u0642 \u0645\u0646\u0647 \u0642\u0628\u0644 \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631\u061F",
+    safetyBody: "\u0627\u0637\u0644\u0628 \u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0645\u062D\u0631\u0643 \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0627\u0644\u0645\u0624\u0643\u062F\u0629. \u0627\u062A\u0628\u0639 \u062F\u0644\u064A\u0644 \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u0635\u0646\u0651\u0639\u0629 \u0648\u0627\u0631\u062A\u062F\u0650 \u062E\u0648\u0630\u0629 \u0648\u062A\u062D\u0642\u0642 \u0645\u0646 \u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0642\u064A\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0644\u064A\u0629.",
+    notFound: "\u0627\u0644\u0635\u0641\u062D\u0629 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F\u0629 | Interpanco"
+  }
+};
+function textSummary(value, max = 180) {
+  const clean = value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return Array.from(clean).length > max ? Array.from(clean).slice(0, max - 1).join("") + "\u2026" : clean;
+}
+function localeFromUrl(url) {
+  const value = new URL(url, SITE_ORIGIN).searchParams.get("lang");
+  return value === "fr" || value === "ar" ? value : "en";
+}
+function localizedPath(path2, locale) {
+  return path2 + (locale === "en" ? "" : `?lang=${locale}`);
+}
+function absoluteSeoImage(image) {
+  if (!image) return void 0;
+  try {
+    const url = new URL(image, SITE_ORIGIN);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function decodedPath(url) {
+  let path2 = url.split("?")[0];
+  try {
+    path2 = decodeURI(path2);
+  } catch {
+  }
+  return path2.replace(/\/+$/, "") || "/";
+}
+function isIllustrativeProduct(product) {
+  return /preview\s+model|illustrative|mod[eè]le\s+(?:de\s+)?d[eé]monstration/i.test(product.tag || "");
+}
+function buildPageSeo(url, locale, products = [], managed = false) {
+  const path2 = decodedPath(url);
+  const copy2 = seoCopy[locale];
+  const base = { title: copy2.title, description: copy2.description, locale };
+  if (path2 === "/") {
+    return { ...base, canonicalPath: localizedPath("/", locale), structuredData: [
+      { "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_ORIGIN}/#organization`, name: SITE_NAME, url: SITE_ORIGIN },
+      { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_ORIGIN}/#website`, name: SITE_NAME, url: SITE_ORIGIN, inLanguage: locale }
+    ] };
+  }
+  if (path2.toLowerCase() === "/contact") return { ...base, title: copy2.contact, description: copy2.contactDescription, canonicalPath: localizedPath("/contact", locale) };
+  if (path2.toLowerCase() === "/admin") return { ...base, title: "Private product management | Interpanco", noindex: true };
+  const match = path2.match(/^\/products\/([^/]+)$/i);
+  if (match) {
+    const product = products.find((item) => item.slug === match[1]);
+    if (!product) return { ...base, title: copy2.notFound, notFound: true, noindex: true };
+    const canonicalPath = localizedPath(`/products/${encodeURIComponent(product.slug)}`, locale);
+    const url2 = SITE_ORIGIN + canonicalPath;
+    const images = Array.from(new Set([product.image, ...product.gallery].map(absoluteSeoImage).filter((value) => Boolean(value))));
+    const titleCategory = locale === "fr" ? "Trottinette \xE9lectrique" : locale === "ar" ? "\u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A" : "Electric scooter";
+    const description = textSummary(`${product.name} \u2014 ${product.price}. ${product.description}`);
+    const structuredData = [];
+    const isRealProduct = managed && !isIllustrativeProduct(product);
+    if (isRealProduct) {
+      const data = { "@context": "https://schema.org", "@type": "Product", "@id": `${url2}#product`, name: product.name, description: textSummary(product.description, 1e3), image: images, category: product.category, url: url2 };
+      const amount = numericCatalogPrice(product.price);
+      if (isOrderablePrice(product.price) && /(?:MAD|DH|د\.م\.)/i.test(product.price) && !product.price.includes("$") && amount !== null && amount > 0) {
+        data.offers = { "@type": "Offer", url: url2, priceCurrency: "MAD", price: amount.toFixed(2), seller: { "@id": `${SITE_ORIGIN}/#organization`, "@type": "Organization", name: SITE_NAME } };
+      }
+      structuredData.push(data, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: seoCopy[locale].heading, item: SITE_ORIGIN + localizedPath("/", locale) },
+        { "@type": "ListItem", position: 2, name: product.name, item: url2 }
+      ] });
+    }
+    return { ...base, title: `${product.name} \u2013 ${titleCategory} | Interpanco`, description, canonicalPath, ogImage: images[0], ogImageAlt: product.name, noindex: !isRealProduct, structuredData };
+  }
+  return { ...base, title: copy2.notFound, notFound: true, noindex: true };
+}
+function Sheet({ ...props }) {
+  return /* @__PURE__ */ jsx(SheetPrimitive.Root, { "data-slot": "sheet", ...props });
+}
+function SheetPortal({
+  ...props
+}) {
+  return /* @__PURE__ */ jsx(SheetPrimitive.Portal, { "data-slot": "sheet-portal", ...props });
+}
+function SheetOverlay({
+  className,
+  ...props
+}) {
+  return /* @__PURE__ */ jsx(
+    SheetPrimitive.Overlay,
+    {
+      "data-slot": "sheet-overlay",
+      className: cn(
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50",
+        className
+      ),
+      ...props
+    }
+  );
+}
+function SheetContent({
+  className,
+  children,
+  side = "right",
+  ...props
+}) {
+  return /* @__PURE__ */ jsxs(SheetPortal, { children: [
+    /* @__PURE__ */ jsx(SheetOverlay, {}),
+    /* @__PURE__ */ jsxs(
+      SheetPrimitive.Content,
+      {
+        "data-slot": "sheet-content",
+        className: cn(
+          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500",
+          side === "right" && "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
+          side === "left" && "data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
+          side === "top" && "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
+          side === "bottom" && "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t",
+          className
+        ),
+        ...props,
+        children: [
+          children,
+          /* @__PURE__ */ jsxs(SheetPrimitive.Close, { className: "ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none", children: [
+            /* @__PURE__ */ jsx(XIcon, { className: "size-4" }),
+            /* @__PURE__ */ jsx("span", { className: "sr-only", children: "Close" })
+          ] })
+        ]
+      }
+    )
+  ] });
+}
+function SheetHeader({ className, ...props }) {
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      "data-slot": "sheet-header",
+      className: cn("flex flex-col gap-1.5 p-4", className),
+      ...props
+    }
+  );
+}
+function SheetTitle({
+  className,
+  ...props
+}) {
+  return /* @__PURE__ */ jsx(
+    SheetPrimitive.Title,
+    {
+      "data-slot": "sheet-title",
+      className: cn("text-foreground font-semibold", className),
+      ...props
+    }
+  );
+}
+function SheetDescription({
+  className,
+  ...props
+}) {
+  return /* @__PURE__ */ jsx(
+    SheetPrimitive.Description,
+    {
+      "data-slot": "sheet-description",
+      className: cn("text-muted-foreground text-sm", className),
+      ...props
+    }
+  );
+}
+var DialogCompositionContext = React.createContext({
+  isComposing: () => false,
+  setComposing: () => {
+  },
+  justEndedComposing: () => false,
+  markCompositionEnd: () => {
+  }
+});
+var useDialogComposition = () => React.useContext(DialogCompositionContext);
+function Dialog({
+  ...props
+}) {
+  const composingRef = React.useRef(false);
+  const justEndedRef = React.useRef(false);
+  const endTimerRef = React.useRef(null);
+  const contextValue = React.useMemo(
+    () => ({
+      isComposing: () => composingRef.current,
+      setComposing: (composing) => {
+        composingRef.current = composing;
+      },
+      justEndedComposing: () => justEndedRef.current,
+      markCompositionEnd: () => {
+        justEndedRef.current = true;
+        if (endTimerRef.current) {
+          clearTimeout(endTimerRef.current);
+        }
+        endTimerRef.current = setTimeout(() => {
+          justEndedRef.current = false;
+        }, 150);
+      }
+    }),
+    []
+  );
+  return /* @__PURE__ */ jsx(DialogCompositionContext.Provider, { value: contextValue, children: /* @__PURE__ */ jsx(SheetPrimitive.Root, { "data-slot": "dialog", ...props }) });
+}
+function DialogPortal({
+  ...props
+}) {
+  return /* @__PURE__ */ jsx(SheetPrimitive.Portal, { "data-slot": "dialog-portal", ...props });
+}
+function DialogOverlay({
+  className,
+  ...props
+}) {
+  return /* @__PURE__ */ jsx(
+    SheetPrimitive.Overlay,
+    {
+      "data-slot": "dialog-overlay",
+      className: cn(
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50",
+        className
+      ),
+      ...props
+    }
+  );
+}
+DialogOverlay.displayName = "DialogOverlay";
+function DialogContent({
+  className,
+  children,
+  showCloseButton = true,
+  onEscapeKeyDown,
+  ...props
+}) {
+  const { isComposing } = useDialogComposition();
+  const handleEscapeKeyDown = React.useCallback(
+    (e) => {
+      const isCurrentlyComposing = e.isComposing || isComposing();
+      if (isCurrentlyComposing) {
+        e.preventDefault();
+        return;
+      }
+      onEscapeKeyDown?.(e);
+    },
+    [isComposing, onEscapeKeyDown]
+  );
+  return /* @__PURE__ */ jsxs(DialogPortal, { "data-slot": "dialog-portal", children: [
+    /* @__PURE__ */ jsx(DialogOverlay, {}),
+    /* @__PURE__ */ jsxs(
+      SheetPrimitive.Content,
+      {
+        "data-slot": "dialog-content",
+        className: cn(
+          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 sm:max-w-lg",
+          className
+        ),
+        onEscapeKeyDown: handleEscapeKeyDown,
+        ...props,
+        children: [
+          children,
+          showCloseButton && /* @__PURE__ */ jsxs(
+            SheetPrimitive.Close,
+            {
+              "data-slot": "dialog-close",
+              className: "ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+              children: [
+                /* @__PURE__ */ jsx(XIcon, {}),
+                /* @__PURE__ */ jsx("span", { className: "sr-only", children: "Close" })
+              ]
+            }
+          )
+        ]
+      }
+    )
+  ] });
+}
+function DialogHeader({ className, ...props }) {
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      "data-slot": "dialog-header",
+      className: cn("flex flex-col gap-2 text-center sm:text-left", className),
+      ...props
+    }
+  );
+}
+function DialogTitle({
+  className,
+  ...props
+}) {
+  return /* @__PURE__ */ jsx(
+    SheetPrimitive.Title,
+    {
+      "data-slot": "dialog-title",
+      className: cn("text-lg leading-none font-semibold", className),
+      ...props
+    }
+  );
+}
+function DialogDescription({
+  className,
+  ...props
+}) {
+  return /* @__PURE__ */ jsx(
+    SheetPrimitive.Description,
+    {
+      "data-slot": "dialog-description",
+      className: cn("text-muted-foreground text-sm", className),
+      ...props
+    }
+  );
+}
+var catalogCopy = {
+  en: {
+    title: "Electric scooters",
+    home: "Home",
+    shop: "Shop scooters",
+    contact: "Contact",
+    language: "Language",
+    filters: "Filters",
+    search: "Search scooters",
+    searchPlaceholder: "Search by model or keyword\u2026",
+    category: "Category",
+    all: "All categories",
+    price: "Price \xB7 DH",
+    min: "Minimum",
+    max: "Maximum",
+    sale: "On sale only",
+    saved: "Saved scooters only",
+    reset: "Clear filters",
+    sort: "Sort scooters",
+    newest: "Newest first",
+    low: "Price: low to high",
+    high: "Price: high to low",
+    name: "Name: A\u2013Z",
+    results: "scooters",
+    add: "Add to cart",
+    askPrice: "Ask for price",
+    save: "Save scooter",
+    unsave: "Remove saved scooter",
+    noResults: "No scooters match your filters.",
+    tryAgain: "Try a different model, category or price range.",
+    cart: "Your cart",
+    empty: "Your cart is empty.",
+    browse: "Keep shopping",
+    order: "Order this scooter",
+    total: "Product total",
+    quantity: "Quantity",
+    remove: "Remove",
+    cartNote: "Order each scooter model separately. Delivery costs and availability are confirmed by the Interpanco team.",
+    cod: "Cash on Delivery",
+    codNote: "Pay when your order arrives. We\u2019ll call to confirm the model and delivery before dispatch.",
+    delivery: "Delivery confirmation",
+    deliveryNote: "Ask our team about delivery to your city and its cost.",
+    help: "Need help choosing?",
+    helpNote: "Contact Interpanco to confirm the specifications of a model.",
+    starter: "These model photos and prices are illustrative starter content. Confirm the real model, equipment, availability and price with Interpanco before ordering.",
+    news: "Stay connected",
+    newsTitle: "News from Interpanco",
+    about: "Electric mobility, your way.",
+    aboutBody: "Explore our scooter selection and talk to Interpanco about the right model for your everyday journeys.",
+    admin: "Product management",
+    safety: "Ride safely: follow the manufacturer\u2019s manual, wear a helmet and obey local traffic rules.",
+    thankYou: "Thank you. Request received.",
+    received: "Interpanco will contact you to confirm model availability and delivery details.",
+    reference: "Order reference",
+    close: "Back to scooters",
+    details: "View product & colors",
+    navigation: "Navigation",
+    sending: "Sending request\u2026",
+    saleBadge: "Sale",
+    cartOpen: "Open cart",
+    columns: "Product grid columns",
+    filterHelp: "Search and filter the available catalog.",
+    defaultColor: "Selected color",
+    unit: "Unit price"
+  },
+  fr: {
+    title: "Trottinettes \xE9lectriques",
+    home: "Accueil",
+    shop: "Voir les trottinettes",
+    contact: "Contact",
+    language: "Langue",
+    filters: "Filtres",
+    search: "Rechercher une trottinette",
+    searchPlaceholder: "Rechercher un mod\xE8le ou un mot-cl\xE9\u2026",
+    category: "Cat\xE9gorie",
+    all: "Toutes les cat\xE9gories",
+    price: "Prix \xB7 DH",
+    min: "Minimum",
+    max: "Maximum",
+    sale: "En promotion uniquement",
+    saved: "Mod\xE8les enregistr\xE9s uniquement",
+    reset: "Effacer les filtres",
+    sort: "Trier les trottinettes",
+    newest: "Plus r\xE9centes",
+    low: "Prix croissant",
+    high: "Prix d\xE9croissant",
+    name: "Nom : A\u2013Z",
+    results: "trottinettes",
+    add: "Ajouter au panier",
+    askPrice: "Demander le prix",
+    save: "Enregistrer ce mod\xE8le",
+    unsave: "Retirer des favoris",
+    noResults: "Aucun mod\xE8le ne correspond \xE0 vos filtres.",
+    tryAgain: "Essayez un autre mod\xE8le, une cat\xE9gorie ou un prix.",
+    cart: "Votre panier",
+    empty: "Votre panier est vide.",
+    browse: "Continuer les achats",
+    order: "Commander ce mod\xE8le",
+    total: "Total des produits",
+    quantity: "Quantit\xE9",
+    remove: "Retirer",
+    cartNote: "Commandez chaque mod\xE8le s\xE9par\xE9ment. L\u2019\xE9quipe Interpanco confirme la disponibilit\xE9 et les frais de livraison.",
+    cod: "Paiement \xE0 la livraison",
+    codNote: "Payez \xE0 la r\xE9ception. Nous vous appelons pour confirmer le mod\xE8le et la livraison avant l\u2019exp\xE9dition.",
+    delivery: "Confirmation de livraison",
+    deliveryNote: "Contactez-nous pour la livraison dans votre ville et son co\xFBt.",
+    help: "Besoin d\u2019un conseil ?",
+    helpNote: "Contactez Interpanco pour confirmer les caract\xE9ristiques du mod\xE8le.",
+    starter: "Ces photos et prix sont illustratifs. Confirmez le mod\xE8le r\xE9el, ses \xE9quipements, sa disponibilit\xE9 et son prix avec Interpanco avant de commander.",
+    news: "Restez inform\xE9",
+    newsTitle: "Les nouvelles d\u2019Interpanco",
+    about: "La mobilit\xE9, \xE0 votre fa\xE7on.",
+    aboutBody: "D\xE9couvrez nos trottinettes et \xE9changez avec Interpanco sur le mod\xE8le adapt\xE9 \xE0 vos trajets quotidiens.",
+    admin: "Gestion des produits",
+    safety: "Roulez prudemment : suivez le manuel du fabricant, portez un casque et respectez les r\xE8gles locales.",
+    thankYou: "Merci. Demande re\xE7ue.",
+    received: "Interpanco vous contactera pour confirmer la disponibilit\xE9 et la livraison.",
+    reference: "R\xE9f\xE9rence de commande",
+    close: "Retour aux trottinettes",
+    details: "Voir le produit et les couleurs",
+    navigation: "Navigation",
+    sending: "Envoi de la demande\u2026",
+    saleBadge: "Promo",
+    cartOpen: "Ouvrir le panier",
+    columns: "Colonnes de produits",
+    filterHelp: "Recherchez et filtrez les mod\xE8les du catalogue.",
+    defaultColor: "Couleur s\xE9lectionn\xE9e",
+    unit: "Prix unitaire"
+  },
+  ar: {
+    title: "\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629",
+    home: "\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629",
+    shop: "\u062A\u0633\u0648\u0651\u0642 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A",
+    contact: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627",
+    language: "\u0627\u0644\u0644\u063A\u0629",
+    filters: "\u0627\u0644\u0641\u0644\u0627\u062A\u0631",
+    search: "\u0627\u0628\u062D\u062B \u0639\u0646 \u0633\u0643\u0648\u062A\u0631",
+    searchPlaceholder: "\u0627\u0628\u062D\u062B \u0639\u0646 \u0637\u0631\u0627\u0632 \u0623\u0648 \u0643\u0644\u0645\u0629\u2026",
+    category: "\u0627\u0644\u0641\u0626\u0629",
+    all: "\u0643\u0644 \u0627\u0644\u0641\u0626\u0627\u062A",
+    price: "\u0627\u0644\u0633\u0639\u0631 \xB7 \u062F\u0631\u0647\u0645",
+    min: "\u0627\u0644\u062D\u062F \u0627\u0644\u0623\u062F\u0646\u0649",
+    max: "\u0627\u0644\u062D\u062F \u0627\u0644\u0623\u0642\u0635\u0649",
+    sale: "\u0627\u0644\u062A\u062E\u0641\u064A\u0636\u0627\u062A \u0641\u0642\u0637",
+    saved: "\u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629 \u0641\u0642\u0637",
+    reset: "\u0645\u0633\u062D \u0627\u0644\u0641\u0644\u0627\u062A\u0631",
+    sort: "\u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A",
+    newest: "\u0627\u0644\u0623\u062D\u062F\u062B \u0623\u0648\u0644\u0627\u064B",
+    low: "\u0627\u0644\u0633\u0639\u0631: \u0645\u0646 \u0627\u0644\u0623\u0642\u0644 \u0644\u0644\u0623\u0639\u0644\u0649",
+    high: "\u0627\u0644\u0633\u0639\u0631: \u0645\u0646 \u0627\u0644\u0623\u0639\u0644\u0649 \u0644\u0644\u0623\u0642\u0644",
+    name: "\u0627\u0644\u0627\u0633\u0645: \u0623\u2013\u064A",
+    results: "\u0633\u0643\u0648\u062A\u0631\u0627\u062A",
+    add: "\u0623\u0636\u0641 \u0625\u0644\u0649 \u0627\u0644\u0633\u0644\u0629",
+    askPrice: "\u0627\u0633\u0623\u0644 \u0639\u0646 \u0627\u0644\u0633\u0639\u0631",
+    save: "\u0627\u062D\u0641\u0638 \u0627\u0644\u0633\u0643\u0648\u062A\u0631",
+    unsave: "\u0625\u0632\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0627\u062A",
+    noResults: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0633\u0643\u0648\u062A\u0631\u0627\u062A \u062A\u0637\u0627\u0628\u0642 \u0627\u0644\u0641\u0644\u0627\u062A\u0631.",
+    tryAgain: "\u062C\u0631\u0651\u0628 \u0637\u0631\u0627\u0632\u0627\u064B \u0623\u0648 \u0641\u0626\u0629 \u0623\u0648 \u0646\u0637\u0627\u0642 \u0633\u0639\u0631 \u0622\u062E\u0631.",
+    cart: "\u0633\u0644\u0629 \u0627\u0644\u062A\u0633\u0648\u0642",
+    empty: "\u0633\u0644\u062A\u0643 \u0641\u0627\u0631\u063A\u0629.",
+    browse: "\u062A\u0627\u0628\u0639 \u0627\u0644\u062A\u0633\u0648\u0642",
+    order: "\u0627\u0637\u0644\u0628 \u0647\u0630\u0627 \u0627\u0644\u0633\u0643\u0648\u062A\u0631",
+    total: "\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A",
+    quantity: "\u0627\u0644\u0643\u0645\u064A\u0629",
+    remove: "\u0625\u0632\u0627\u0644\u0629",
+    cartNote: "\u0627\u0637\u0644\u0628 \u0643\u0644 \u0637\u0631\u0627\u0632 \u0639\u0644\u0649 \u062D\u062F\u0629. \u064A\u0624\u0643\u062F \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u062A\u0648\u0641\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u062A\u0648\u0635\u064A\u0644.",
+    cod: "\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645",
+    codNote: "\u0627\u062F\u0641\u0639 \u0639\u0646\u062F \u0648\u0635\u0648\u0644 \u0637\u0644\u0628\u0643. \u0646\u062A\u0635\u0644 \u0628\u0643 \u0644\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0642\u0628\u0644 \u0627\u0644\u0634\u062D\u0646.",
+    delivery: "\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u062A\u0648\u0635\u064A\u0644",
+    deliveryNote: "\u0627\u0633\u0623\u0644 \u0641\u0631\u064A\u0642\u0646\u0627 \u0639\u0646 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0625\u0644\u0649 \u0645\u062F\u064A\u0646\u062A\u0643 \u0648\u062A\u0643\u0644\u0641\u062A\u0647.",
+    help: "\u062A\u062D\u062A\u0627\u062C \u0645\u0633\u0627\u0639\u062F\u0629 \u0644\u0644\u0627\u062E\u062A\u064A\u0627\u0631\u061F",
+    helpNote: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0644\u062A\u0623\u0643\u064A\u062F \u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0637\u0631\u0627\u0632.",
+    starter: "\u0635\u0648\u0631 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u062A\u0648\u0636\u064A\u062D\u064A\u0629 \u0648\u0623\u0648\u0644\u064A\u0629. \u064A\u0631\u062C\u0649 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0637\u0631\u0627\u0632 \u0627\u0644\u0641\u0639\u0644\u064A \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0648\u0627\u0644\u062A\u0648\u0641\u0631 \u0648\u0627\u0644\u0633\u0639\u0631 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628.",
+    news: "\u0627\u0628\u0642\u064E \u0639\u0644\u0649 \u062A\u0648\u0627\u0635\u0644",
+    newsTitle: "\u0623\u062E\u0628\u0627\u0631 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
+    about: "\u062A\u0646\u0642\u0651\u0644 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0639\u0644\u0649 \u0637\u0631\u064A\u0642\u062A\u0643.",
+    aboutBody: "\u0627\u0633\u062A\u0643\u0634\u0641 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0648\u0627\u0633\u0623\u0644 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0639\u0646 \u0627\u0644\u0637\u0631\u0627\u0632 \u0627\u0644\u0645\u0646\u0627\u0633\u0628 \u0644\u0645\u0634\u0627\u0648\u064A\u0631\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629.",
+    admin: "\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A",
+    safety: "\u0642\u062F \u0628\u0623\u0645\u0627\u0646: \u0627\u062A\u0628\u0639 \u062F\u0644\u064A\u0644 \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u0635\u0646\u0651\u0639\u0629 \u0648\u0627\u0631\u062A\u062F\u0650 \u062E\u0648\u0630\u0629 \u0648\u0627\u0644\u062A\u0632\u0645 \u0628\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u0645\u062D\u0644\u064A\u0629.",
+    thankYou: "\u0634\u0643\u0631\u0627\u064B. \u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0627\u0644\u0637\u0644\u0628.",
+    received: "\u0633\u064A\u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0643 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0644\u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0641\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062A\u0648\u0635\u064A\u0644.",
+    reference: "\u0645\u0631\u062C\u0639 \u0627\u0644\u0637\u0644\u0628",
+    close: "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A",
+    details: "\u0639\u0631\u0636 \u0627\u0644\u0645\u0646\u062A\u062C \u0648\u0627\u0644\u0623\u0644\u0648\u0627\u0646",
+    navigation: "\u0627\u0644\u062A\u0646\u0642\u0651\u0644",
+    sending: "\u064A\u062C\u0631\u064A \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u2026",
+    saleBadge: "\u062A\u062E\u0641\u064A\u0636",
+    cartOpen: "\u0627\u0641\u062A\u062D \u0627\u0644\u0633\u0644\u0629",
+    columns: "\u0623\u0639\u0645\u062F\u0629 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A",
+    filterHelp: "\u0627\u0628\u062D\u062B \u0639\u0646 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0627\u0644\u0645\u062A\u0627\u062D\u0629 \u0648\u0627\u062E\u062A\u0631 \u0627\u0644\u0641\u0644\u0627\u062A\u0631.",
+    defaultColor: "\u0627\u0644\u0644\u0648\u0646 \u0627\u0644\u0645\u062E\u062A\u0627\u0631",
+    unit: "\u0633\u0639\u0631 \u0627\u0644\u0648\u062D\u062F\u0629"
+  }
+};
+function storedValue(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "null");
+  } catch {
+    return null;
+  }
+}
+function Home() {
+  const { products } = useManagedCatalog();
+  const { locale, direction, setLocale } = useLocale();
+  const copy2 = catalogCopy[locale];
+  const orderCopy = productCopy[locale];
+  const localizedProducts = products.map(
+    (product) => localizeProduct(product, locale)
+  );
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [saleOnly, setSaleOnly] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [sort, setSort] = useState("price-asc");
+  const [columns, setColumns] = useState(3);
+  const [showSidebar, setShowSidebar] = useState(true);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [cartLines, setCartLines] = useState([]);
+  const [savedSlugs, setSavedSlugs] = useState([]);
+  const [storageReady, setStorageReady] = useState(false);
+  const [checkoutItem, setCheckoutItem] = useState(null);
+  const [completed, setCompleted] = useState(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [announcementIndex, setAnnouncementIndex] = useState(0);
+  const desktopSearch = useRef2(null);
+  const mobileSearch = useRef2(null);
+  const announcementQuery = trpc.announcements.publicConfig.useQuery(
+    void 0,
+    { retry: false }
+  );
+  const announcement = announcementQuery.data;
+  const submitCashOnDelivery = trpc.orders.submitCashOnDelivery.useMutation();
+  useEffect(() => {
+    setCartLines(readCartLines(storedValue("panco-scooter-cart")));
+    const saved = storedValue("panco-saved-scooters");
+    setSavedSlugs(Array.isArray(saved) ? Array.from(new Set(saved.filter((slug) => typeof slug === "string"))).slice(0, 500) : []);
+    setStorageReady(true);
+  }, []);
+  useEffect(() => {
+    if (!storageReady) return;
+    try {
+      localStorage.setItem("panco-scooter-cart", JSON.stringify(cartLines));
+    } catch {
+    }
+  }, [cartLines, storageReady]);
+  useEffect(() => {
+    if (!storageReady) return;
+    try {
+      localStorage.setItem("panco-saved-scooters", JSON.stringify(savedSlugs));
+    } catch {
+    }
+  }, [savedSlugs, storageReady]);
+  useEffect(() => {
+    setAnnouncementIndex(0);
+    if (!announcement || announcement.messages.length <= 1) return;
+    const timer = window.setInterval(
+      () => setAnnouncementIndex(
+        (current) => nextAnnouncementIndex(current, announcement.messages.length)
+      ),
+      announcement.rotationSeconds * 1e3
+    );
+    return () => window.clearInterval(timer);
+  }, [announcement]);
+  const searchedProducts = products.map((product, index2) => ({
+    ...product,
+    name: localizedProducts[index2].name,
+    description: `${product.name} ${product.description} ${localizedProducts[index2].description} ${localizedProducts[index2].category}`,
+    category: product.category
+  }));
+  const filtered = filterAndSortCatalog(
+    searchedProducts,
+    { query, category, minPrice, maxPrice, saleOnly, savedOnly, savedSlugs },
+    sort
+  );
+  const visibleProducts = filtered.map((product) => localizedProducts.find((item) => item.slug === product.slug)).filter(Boolean);
+  const categories = Array.from(
+    new Set(products.map((product) => product.category))
+  );
+  const cart = cartLines.flatMap((line) => {
+    const product = localizedProducts.find((item) => item.slug === line.slug);
+    return product ? [{ product, quantity: line.quantity }] : [];
+  });
+  const cartCount = cart.reduce((count, line) => count + line.quantity, 0);
+  const cartHasMadPrices = cart.length > 0 && cart.every(
+    (line) => /MAD/i.test(line.product.price) && numericCatalogPrice(line.product.price) !== null
+  );
+  const cartTotal = cartHasMadPrices ? `${cart.reduce((total, line) => total + numericCatalogPrice(line.product.price) * line.quantity, 0).toLocaleString("en-US", { maximumFractionDigits: 2 })} MAD` : null;
+  const filterCount = [
+    query,
+    category !== "all",
+    minPrice,
+    maxPrice,
+    saleOnly,
+    savedOnly
+  ].filter(Boolean).length;
+  const resetFilters = () => {
+    setQuery("");
+    setCategory("all");
+    setMinPrice("");
+    setMaxPrice("");
+    setSaleOnly(false);
+    setSavedOnly(false);
+  };
+  const toggleSaved = (slug) => setSavedSlugs(
+    (current) => current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug]
+  );
+  const openSearch = () => {
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      setFilterOpen(true);
+      window.setTimeout(() => mobileSearch.current?.focus(), 80);
+    } else {
+      setShowSidebar(true);
+      window.setTimeout(() => desktopSearch.current?.focus(), 0);
+    }
+  };
+  const openCheckout = (product, quantity) => {
+    if (!isOrderablePrice(product.price)) return;
+    const canonical = products.find((item) => item.slug === product.slug);
+    if (!canonical) return;
+    setCheckoutItem({ product: canonical, quantity });
+    setCompleted(null);
+    submitCashOnDelivery.reset();
+    setCartOpen(false);
+    setCheckoutOpen(true);
+  };
+  const submitCheckout = (event) => {
+    event.preventDefault();
+    if (!checkoutItem || submitCashOnDelivery.isPending) return;
+    const form = new FormData(event.currentTarget);
+    const fields = {
+      customerName: String(form.get("customerName") ?? ""),
+      phone: String(form.get("phone") ?? ""),
+      address: String(form.get("address") ?? ""),
+      city: String(form.get("city") ?? "")
+    };
+    if (!hasCompleteCodOrderFields(fields)) return;
+    const { product, quantity } = checkoutItem;
+    const color = product.colors[0];
+    const payload = {
+      productSlug: product.slug,
+      productName: product.name,
+      productPrice: product.price,
+      productImageUrl: new URL(
+        color?.image || product.image,
+        window.location.origin
+      ).toString(),
+      color: color?.name || "Standard",
+      quantity,
+      ...fields
+    };
+    submitCashOnDelivery.mutate(payload, {
+      onSuccess: (result) => {
+        setCompleted({ ...payload, reference: result.orderReference });
+        setCartLines(
+          (current) => current.filter((line) => line.slug !== product.slug)
+        );
+      }
+    });
+  };
+  const filterControls = (mobile = false) => /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsxs("div", { className: "catalog-filter-group", children: [
+      /* @__PURE__ */ jsx("h3", { children: copy2.search }),
+      /* @__PURE__ */ jsxs("div", { className: "catalog-search-field", children: [
+        /* @__PURE__ */ jsx(Search, { size: 17 }),
+        /* @__PURE__ */ jsx(
+          "input",
+          {
+            ref: mobile ? mobileSearch : desktopSearch,
+            "aria-label": copy2.search,
+            placeholder: copy2.searchPlaceholder,
+            value: query,
+            onChange: (event) => setQuery(event.target.value)
+          }
+        )
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("div", { className: "catalog-filter-group", children: [
+      /* @__PURE__ */ jsx("h3", { children: copy2.category }),
+      /* @__PURE__ */ jsxs(
+        "select",
+        {
+          "aria-label": copy2.category,
+          value: category,
+          onChange: (event) => setCategory(event.target.value),
+          children: [
+            /* @__PURE__ */ jsx("option", { value: "all", children: copy2.all }),
+            categories.map((value) => /* @__PURE__ */ jsx("option", { value, children: localizedProducts.find(
+              (_, index2) => products[index2].category === value
+            )?.category ?? value }, value))
+          ]
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsxs("div", { className: "catalog-filter-group", children: [
+      /* @__PURE__ */ jsx("h3", { children: copy2.price }),
+      /* @__PURE__ */ jsxs("div", { className: "catalog-price-fields", children: [
+        /* @__PURE__ */ jsxs("label", { children: [
+          copy2.min,
+          /* @__PURE__ */ jsx(
+            "input",
+            {
+              type: "number",
+              min: "0",
+              inputMode: "decimal",
+              "aria-label": copy2.min,
+              placeholder: "0",
+              value: minPrice,
+              onChange: (event) => setMinPrice(event.target.value)
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxs("label", { children: [
+          copy2.max,
+          /* @__PURE__ */ jsx(
+            "input",
+            {
+              type: "number",
+              min: "0",
+              inputMode: "decimal",
+              "aria-label": copy2.max,
+              placeholder: "\u2014",
+              value: maxPrice,
+              onChange: (event) => setMaxPrice(event.target.value)
+            }
+          )
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("div", { className: "catalog-filter-group", children: [
+      /* @__PURE__ */ jsxs("label", { className: "catalog-check", children: [
+        /* @__PURE__ */ jsx(
+          "input",
+          {
+            type: "checkbox",
+            checked: saleOnly,
+            onChange: (event) => setSaleOnly(event.target.checked)
+          }
+        ),
+        copy2.sale
+      ] }),
+      /* @__PURE__ */ jsxs("label", { className: "catalog-check", children: [
+        /* @__PURE__ */ jsx(
+          "input",
+          {
+            type: "checkbox",
+            checked: savedOnly,
+            onChange: (event) => setSavedOnly(event.target.checked)
+          }
+        ),
+        copy2.saved,
+        " (",
+        savedSlugs.length,
+        ")"
+      ] })
+    ] }),
+    /* @__PURE__ */ jsx("button", { className: "catalog-reset", type: "button", onClick: resetFilters, children: copy2.reset }),
+    mobile && /* @__PURE__ */ jsxs(
+      "button",
+      {
+        className: "catalog-green-button",
+        type: "button",
+        onClick: () => setFilterOpen(false),
+        children: [
+          visibleProducts.length,
+          " ",
+          copy2.results,
+          " ",
+          /* @__PURE__ */ jsx(ArrowRight, { size: 16 })
+        ]
+      }
+    )
+  ] });
+  return /* @__PURE__ */ jsxs("div", { className: "storefront storefront--catalog", dir: direction, children: [
+    /* @__PURE__ */ jsxs("header", { className: "catalog-header", children: [
+      announcement?.enabled !== false && /* @__PURE__ */ jsx(
+        "div",
+        {
+          className: "catalog-announcement",
+          "data-font": announcement?.fontStyle ?? "mono",
+          style: {
+            "--announcement-bg": announcement?.backgroundColor ?? "#18362a",
+            "--announcement-text": announcement?.textColor ?? "#ffffff"
+          },
+          children: /* @__PURE__ */ jsx("span", { children: announcement?.messages?.[announcementIndex] ?? orderCopy.available }, announcementIndex)
+        }
+      ),
+      /* @__PURE__ */ jsxs("div", { className: "catalog-nav", children: [
+        /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            className: "catalog-menu-trigger",
+            "aria-label": copy2.navigation,
+            onClick: () => setMenuOpen(true),
+            children: /* @__PURE__ */ jsx(Menu, { size: 23 })
+          }
+        ),
+        /* @__PURE__ */ jsx(Link, { className: "catalog-brand", href: "/", "aria-label": "Interpanco home", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
+        /* @__PURE__ */ jsxs("nav", { className: "catalog-nav-links", "aria-label": copy2.navigation, children: [
+          /* @__PURE__ */ jsx("a", { href: "#shop", children: copy2.shop }),
+          /* @__PURE__ */ jsx(Link, { href: "/contact", children: copy2.contact })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "catalog-nav-actions", children: [
+          /* @__PURE__ */ jsx("button", { type: "button", "aria-label": copy2.search, onClick: openSearch, children: /* @__PURE__ */ jsx(Search, { size: 20 }) }),
+          /* @__PURE__ */ jsxs("label", { className: "catalog-locale-select", children: [
+            /* @__PURE__ */ jsx(Globe2, { size: 15 }),
+            /* @__PURE__ */ jsx("span", { className: "sr-only", children: copy2.language }),
+            /* @__PURE__ */ jsxs(
+              "select",
+              {
+                "aria-label": copy2.language,
+                value: locale,
+                onChange: (event) => setLocale(event.target.value),
+                children: [
+                  /* @__PURE__ */ jsx("option", { value: "en", children: "EN" }),
+                  /* @__PURE__ */ jsx("option", { value: "fr", children: "FR" }),
+                  /* @__PURE__ */ jsx("option", { value: "ar", children: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629" })
+                ]
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              className: "catalog-cart-trigger",
+              "aria-label": copy2.cartOpen,
+              onClick: () => setCartOpen(true),
+              children: [
+                /* @__PURE__ */ jsx(ShoppingCart, { size: 21 }),
+                /* @__PURE__ */ jsx("span", { children: cartCount })
+              ]
+            }
+          )
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("main", { id: "top", children: [
+      /* @__PURE__ */ jsxs("section", { className: "catalog-heading", children: [
+        /* @__PURE__ */ jsxs("nav", { "aria-label": "Breadcrumb", children: [
+          /* @__PURE__ */ jsx(Link, { href: "/", children: copy2.home }),
+          /* @__PURE__ */ jsx("span", { children: "/" }),
+          /* @__PURE__ */ jsx("span", { children: copy2.title })
+        ] }),
+        /* @__PURE__ */ jsx("h1", { children: copy2.title })
+      ] }),
+      /* @__PURE__ */ jsxs(
+        "section",
+        {
+          className: "catalog-layout",
+          id: "shop",
+          "data-sidebar": showSidebar,
+          children: [
+            showSidebar && /* @__PURE__ */ jsxs("aside", { className: "catalog-filters", children: [
+              /* @__PURE__ */ jsxs("div", { className: "catalog-filter-head", children: [
+                /* @__PURE__ */ jsx("h2", { children: copy2.filters }),
+                /* @__PURE__ */ jsx(SlidersHorizontal, { size: 18 })
+              ] }),
+              filterControls()
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "catalog-listing", id: "collections", children: [
+              /* @__PURE__ */ jsxs("div", { className: "catalog-toolbar", children: [
+                /* @__PURE__ */ jsxs(
+                  "button",
+                  {
+                    className: "catalog-filter-toggle",
+                    type: "button",
+                    onClick: () => window.matchMedia("(max-width: 900px)").matches ? setFilterOpen(true) : setShowSidebar((value) => !value),
+                    children: [
+                      /* @__PURE__ */ jsx(SlidersHorizontal, { size: 18 }),
+                      copy2.filters,
+                      filterCount > 0 && /* @__PURE__ */ jsx("span", { children: filterCount })
+                    ]
+                  }
+                ),
+                /* @__PURE__ */ jsxs("p", { className: "catalog-result-count", "aria-live": "polite", children: [
+                  visibleProducts.length,
+                  " ",
+                  copy2.results
+                ] }),
+                /* @__PURE__ */ jsx("div", { className: "catalog-view-controls", "aria-label": copy2.columns, children: [2, 3, 4].map((value) => /* @__PURE__ */ jsxs(
+                  "button",
+                  {
+                    type: "button",
+                    "aria-label": `${value} ${copy2.columns}`,
+                    "aria-pressed": columns === value,
+                    onClick: () => setColumns(value),
+                    children: [
+                      /* @__PURE__ */ jsx(LayoutGrid, { size: 16 }),
+                      /* @__PURE__ */ jsx("small", { children: value })
+                    ]
+                  },
+                  value
+                )) }),
+                /* @__PURE__ */ jsxs(
+                  "select",
+                  {
+                    className: "catalog-sort",
+                    "aria-label": copy2.sort,
+                    value: sort,
+                    onChange: (event) => setSort(event.target.value),
+                    children: [
+                      /* @__PURE__ */ jsx("option", { value: "newest", children: copy2.newest }),
+                      /* @__PURE__ */ jsx("option", { value: "price-asc", children: copy2.low }),
+                      /* @__PURE__ */ jsx("option", { value: "price-desc", children: copy2.high }),
+                      /* @__PURE__ */ jsx("option", { value: "name", children: copy2.name })
+                    ]
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ jsx("div", { className: "catalog-grid", "data-columns": columns, children: visibleProducts.map((product, index2) => /* @__PURE__ */ jsxs("article", { className: "scooter-card", children: [
+                /* @__PURE__ */ jsxs("div", { className: "scooter-card__media", children: [
+                  /* @__PURE__ */ jsx(Link, { href: `/products/${product.slug}`, children: /* @__PURE__ */ jsx(
+                    "img",
+                    {
+                      src: product.image,
+                      alt: product.name,
+                      loading: index2 < 3 ? "eager" : "lazy",
+                      decoding: "async"
+                    }
+                  ) }),
+                  (isDiscountedProduct(product) || product.tag) && /* @__PURE__ */ jsx("span", { className: "scooter-card__badge", children: isDiscountedProduct(product) ? copy2.saleBadge : product.tag }),
+                  /* @__PURE__ */ jsx(
+                    "button",
+                    {
+                      className: "scooter-card__save",
+                      type: "button",
+                      "aria-label": `${savedSlugs.includes(product.slug) ? copy2.unsave : copy2.save}: ${product.name}`,
+                      "aria-pressed": savedSlugs.includes(product.slug),
+                      onClick: () => toggleSaved(product.slug),
+                      children: /* @__PURE__ */ jsx(
+                        Heart,
+                        {
+                          size: 19,
+                          fill: savedSlugs.includes(product.slug) ? "currentColor" : "none"
+                        }
+                      )
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsxs("div", { className: "scooter-card__body", children: [
+                  /* @__PURE__ */ jsx("p", { children: product.category }),
+                  /* @__PURE__ */ jsx("h2", { children: /* @__PURE__ */ jsx(Link, { href: `/products/${product.slug}`, children: product.name }) }),
+                  /* @__PURE__ */ jsx("div", { className: "scooter-card__swatches", "aria-hidden": "true", children: product.swatches.map((color, index22) => /* @__PURE__ */ jsx(
+                    "span",
+                    {
+                      style: { backgroundColor: color }
+                    },
+                    `${color}-${index22}`
+                  )) }),
+                  /* @__PURE__ */ jsxs("div", { className: "scooter-card__prices", children: [
+                    isDiscountedProduct(product) && /* @__PURE__ */ jsx("del", { children: product.was }),
+                    /* @__PURE__ */ jsx("strong", { children: product.price })
+                  ] }),
+                  isOrderablePrice(product.price) ? /* @__PURE__ */ jsx(
+                    "button",
+                    {
+                      className: "scooter-card__add",
+                      type: "button",
+                      onClick: () => {
+                        setCartLines(
+                          (current) => addCartLine(current, product.slug)
+                        );
+                        setCartOpen(true);
+                      },
+                      children: copy2.add
+                    }
+                  ) : /* @__PURE__ */ jsx(
+                    Link,
+                    {
+                      className: "scooter-card__add",
+                      href: `/contact?product=${encodeURIComponent(product.slug)}`,
+                      children: copy2.askPrice
+                    }
+                  )
+                ] })
+              ] }, product.slug)) }),
+              visibleProducts.length === 0 && /* @__PURE__ */ jsxs("div", { className: "catalog-empty", children: [
+                /* @__PURE__ */ jsx(Search, { size: 28 }),
+                /* @__PURE__ */ jsx("h2", { children: copy2.noResults }),
+                /* @__PURE__ */ jsx("p", { children: copy2.tryAgain }),
+                /* @__PURE__ */ jsx(
+                  "button",
+                  {
+                    className: "catalog-reset",
+                    type: "button",
+                    onClick: resetFilters,
+                    children: copy2.reset
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ jsx("p", { className: "catalog-note", children: copy2.starter })
+            ] })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxs("section", { className: "catalog-services", id: "journal", children: [
+        /* @__PURE__ */ jsxs("article", { children: [
+          /* @__PURE__ */ jsx(PackageCheck, { size: 27 }),
+          /* @__PURE__ */ jsxs("div", { children: [
+            /* @__PURE__ */ jsx("h2", { children: copy2.cod }),
+            /* @__PURE__ */ jsx("p", { children: copy2.codNote })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs("article", { children: [
+          /* @__PURE__ */ jsx(Truck, { size: 27 }),
+          /* @__PURE__ */ jsxs("div", { children: [
+            /* @__PURE__ */ jsx("h2", { children: copy2.delivery }),
+            /* @__PURE__ */ jsx("p", { children: copy2.deliveryNote })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs(Link, { href: "/contact", children: [
+          /* @__PURE__ */ jsx(SlidersHorizontal, { size: 27 }),
+          /* @__PURE__ */ jsxs("div", { children: [
+            /* @__PURE__ */ jsx("h2", { children: copy2.help }),
+            /* @__PURE__ */ jsx("p", { children: copy2.helpNote })
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs("section", { className: "mx-auto max-w-5xl px-6 py-12 text-left", dir: direction, "aria-labelledby": "electric-mobility-guide", children: [
+        /* @__PURE__ */ jsx("h2", { id: "electric-mobility-guide", className: "text-xl font-semibold mb-4", children: seoCopy[locale].heading }),
+        /* @__PURE__ */ jsx("p", { className: "text-sm leading-7 text-neutral-600 mb-6", children: seoCopy[locale].intro }),
+        /* @__PURE__ */ jsxs("div", { className: "grid gap-6 md:grid-cols-3", children: [
+          /* @__PURE__ */ jsxs("article", { children: [
+            /* @__PURE__ */ jsx("h3", { className: "font-semibold mb-2", children: seoCopy[locale].orderHeading }),
+            /* @__PURE__ */ jsx("p", { className: "text-sm leading-6 text-neutral-600", children: seoCopy[locale].orderBody })
+          ] }),
+          /* @__PURE__ */ jsxs("article", { children: [
+            /* @__PURE__ */ jsx("h3", { className: "font-semibold mb-2", children: seoCopy[locale].bikeHeading }),
+            /* @__PURE__ */ jsx("p", { className: "text-sm leading-6 text-neutral-600", children: seoCopy[locale].bikeBody }),
+            /* @__PURE__ */ jsx(Link, { href: "/contact", className: "catalog-reset inline-block mt-3", children: copy2.contact })
+          ] }),
+          /* @__PURE__ */ jsxs("article", { children: [
+            /* @__PURE__ */ jsx("h3", { className: "font-semibold mb-2", children: seoCopy[locale].safetyHeading }),
+            /* @__PURE__ */ jsx("p", { className: "text-sm leading-6 text-neutral-600", children: seoCopy[locale].safetyBody })
+          ] })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("footer", { className: "catalog-footer", id: "story", children: [
+      /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsx(Link, { href: "/", className: "catalog-brand", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
+        /* @__PURE__ */ jsx("h2", { children: copy2.about }),
+        /* @__PURE__ */ jsx("p", { children: copy2.aboutBody }),
+        /* @__PURE__ */ jsx("p", { children: copy2.safety })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "catalog-footer-links", children: [
+        /* @__PURE__ */ jsx("h2", { children: copy2.navigation }),
+        /* @__PURE__ */ jsx("a", { href: "#shop", children: copy2.shop }),
+        /* @__PURE__ */ jsx(Link, { href: "/contact", children: copy2.contact }),
+        /* @__PURE__ */ jsx(Link, { href: "/admin", children: copy2.admin }),
+        /* @__PURE__ */ jsx(
+          "button",
+          {
+            className: "catalog-reset",
+            type: "button",
+            onClick: () => setCartOpen(true),
+            children: copy2.cart
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "product-footer__newsletter", children: [
+        /* @__PURE__ */ jsx("p", { children: copy2.news }),
+        /* @__PURE__ */ jsx("h2", { children: copy2.newsTitle }),
+        /* @__PURE__ */ jsx(NewsletterSignup, { locale, compact: true })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "catalog-footer__base", children: [
+        /* @__PURE__ */ jsxs("span", { children: [
+          "\xA9 ",
+          (/* @__PURE__ */ new Date()).getFullYear(),
+          " Interpanco"
+        ] }),
+        /* @__PURE__ */ jsx("span", { children: copy2.cod }),
+        /* @__PURE__ */ jsxs("span", { children: [
+          "MAD \xB7 ",
+          locale === "ar" ? "\u0627\u0644\u0645\u063A\u0631\u0628" : "Morocco"
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsx(Sheet, { open: filterOpen, onOpenChange: setFilterOpen, children: /* @__PURE__ */ jsxs(
+      SheetContent,
+      {
+        className: "catalog-sheet",
+        side: direction === "rtl" ? "right" : "left",
+        dir: direction,
+        children: [
+          /* @__PURE__ */ jsxs(SheetHeader, { children: [
+            /* @__PURE__ */ jsx(SheetTitle, { children: copy2.filters }),
+            /* @__PURE__ */ jsx(SheetDescription, { children: copy2.filterHelp })
+          ] }),
+          /* @__PURE__ */ jsx("div", { className: "catalog-mobile-filters", children: filterControls(true) })
+        ]
+      }
+    ) }),
+    /* @__PURE__ */ jsx(Sheet, { open: menuOpen, onOpenChange: setMenuOpen, children: /* @__PURE__ */ jsxs(
+      SheetContent,
+      {
+        className: "catalog-sheet",
+        side: direction === "rtl" ? "right" : "left",
+        dir: direction,
+        children: [
+          /* @__PURE__ */ jsxs(SheetHeader, { children: [
+            /* @__PURE__ */ jsx(SheetTitle, { children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
+            /* @__PURE__ */ jsx(SheetDescription, { children: copy2.title })
+          ] }),
+          /* @__PURE__ */ jsxs("nav", { className: "catalog-mobile-links", children: [
+            /* @__PURE__ */ jsxs("a", { href: "#shop", onClick: () => setMenuOpen(false), children: [
+              copy2.shop,
+              /* @__PURE__ */ jsx(ArrowRight, { size: 18 })
+            ] }),
+            /* @__PURE__ */ jsxs(Link, { href: "/contact", children: [
+              copy2.contact,
+              /* @__PURE__ */ jsx(ArrowRight, { size: 18 })
+            ] }),
+            /* @__PURE__ */ jsxs(
+              "button",
+              {
+                type: "button",
+                onClick: () => {
+                  setMenuOpen(false);
+                  openSearch();
+                },
+                children: [
+                  copy2.search,
+                  /* @__PURE__ */ jsx(Search, { size: 18 })
+                ]
+              }
+            )
+          ] })
+        ]
+      }
+    ) }),
+    /* @__PURE__ */ jsx(Sheet, { open: cartOpen, onOpenChange: setCartOpen, children: /* @__PURE__ */ jsxs(
+      SheetContent,
+      {
+        className: "catalog-sheet",
+        side: direction === "rtl" ? "left" : "right",
+        dir: direction,
+        children: [
+          /* @__PURE__ */ jsxs(SheetHeader, { children: [
+            /* @__PURE__ */ jsxs(SheetTitle, { children: [
+              copy2.cart,
+              " (",
+              cartCount,
+              ")"
+            ] }),
+            /* @__PURE__ */ jsx(SheetDescription, { children: copy2.cartNote })
+          ] }),
+          cart.length ? /* @__PURE__ */ jsxs(Fragment, { children: [
+            /* @__PURE__ */ jsx("div", { className: "catalog-cart-items", children: cart.map(({ product, quantity }) => /* @__PURE__ */ jsxs("article", { className: "catalog-cart-item", children: [
+              /* @__PURE__ */ jsx(Link, { href: `/products/${product.slug}`, children: /* @__PURE__ */ jsx("img", { src: product.image, alt: product.name }) }),
+              /* @__PURE__ */ jsxs("div", { className: "catalog-cart-item__content", children: [
+                /* @__PURE__ */ jsx("h3", { children: /* @__PURE__ */ jsx(Link, { href: `/products/${product.slug}`, children: product.name }) }),
+                /* @__PURE__ */ jsx("p", { children: product.price }),
+                /* @__PURE__ */ jsxs("div", { className: "catalog-quantity", children: [
+                  /* @__PURE__ */ jsx(
+                    "button",
+                    {
+                      type: "button",
+                      "aria-label": `${copy2.remove}: ${product.name}`,
+                      onClick: () => setCartLines(
+                        (current) => setCartLineQuantity(
+                          current,
+                          product.slug,
+                          quantity - 1
+                        )
+                      ),
+                      children: /* @__PURE__ */ jsx(Minus, { size: 15 })
+                    }
+                  ),
+                  /* @__PURE__ */ jsx("span", { "aria-label": copy2.quantity, children: quantity }),
+                  /* @__PURE__ */ jsx(
+                    "button",
+                    {
+                      type: "button",
+                      disabled: quantity >= 9,
+                      "aria-label": `${copy2.quantity} +: ${product.name}`,
+                      onClick: () => setCartLines(
+                        (current) => setCartLineQuantity(
+                          current,
+                          product.slug,
+                          quantity + 1
+                        )
+                      ),
+                      children: /* @__PURE__ */ jsx(Plus, { size: 15 })
+                    }
+                  ),
+                  /* @__PURE__ */ jsx(
+                    "button",
+                    {
+                      type: "button",
+                      "aria-label": `${copy2.remove} ${product.name}`,
+                      onClick: () => setCartLines(
+                        (current) => setCartLineQuantity(current, product.slug, 0)
+                      ),
+                      children: /* @__PURE__ */ jsx(Trash2, { size: 15 })
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsx("strong", { children: isOrderablePrice(product.price) ? formatOrderTotal(product.price, quantity) : copy2.askPrice }),
+                isOrderablePrice(product.price) ? /* @__PURE__ */ jsxs(
+                  "button",
+                  {
+                    className: "catalog-green-button",
+                    type: "button",
+                    onClick: () => openCheckout(product, quantity),
+                    children: [
+                      copy2.order,
+                      /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+                    ]
+                  }
+                ) : /* @__PURE__ */ jsxs(
+                  Link,
+                  {
+                    className: "catalog-green-button",
+                    href: `/contact?product=${encodeURIComponent(product.slug)}`,
+                    children: [
+                      copy2.askPrice,
+                      /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+                    ]
+                  }
+                )
+              ] })
+            ] }, product.slug)) }),
+            /* @__PURE__ */ jsxs("div", { className: "catalog-cart-summary", children: [
+              cartTotal && /* @__PURE__ */ jsxs("p", { children: [
+                /* @__PURE__ */ jsx("span", { children: copy2.total }),
+                /* @__PURE__ */ jsx("strong", { children: cartTotal })
+              ] }),
+              /* @__PURE__ */ jsx("p", { className: "catalog-muted", children: copy2.deliveryNote }),
+              /* @__PURE__ */ jsx(
+                "button",
+                {
+                  className: "catalog-reset",
+                  type: "button",
+                  onClick: () => setCartOpen(false),
+                  children: copy2.browse
+                }
+              )
+            ] })
+          ] }) : /* @__PURE__ */ jsxs("div", { className: "catalog-empty", children: [
+            /* @__PURE__ */ jsx(ShoppingCart, { size: 34 }),
+            /* @__PURE__ */ jsx("h2", { children: copy2.empty }),
+            /* @__PURE__ */ jsx(
+              "button",
+              {
+                type: "button",
+                className: "catalog-green-button",
+                onClick: () => setCartOpen(false),
+                children: copy2.browse
+              }
+            )
+          ] })
+        ]
+      }
+    ) }),
+    /* @__PURE__ */ jsx(
+      Dialog,
+      {
+        open: checkoutOpen,
+        onOpenChange: (open) => {
+          if (!submitCashOnDelivery.isPending) setCheckoutOpen(open);
+        },
+        children: /* @__PURE__ */ jsxs(
+          DialogContent,
+          {
+            className: "catalog-dialog",
+            dir: direction,
+            onInteractOutside: (event) => {
+              if (submitCashOnDelivery.isPending) event.preventDefault();
+            },
+            children: [
+              /* @__PURE__ */ jsxs(DialogHeader, { children: [
+                /* @__PURE__ */ jsx(DialogTitle, { children: completed ? copy2.thankYou : copy2.cod }),
+                /* @__PURE__ */ jsx(DialogDescription, { children: completed ? copy2.received : copy2.codNote })
+              ] }),
+              completed ? /* @__PURE__ */ jsxs("div", { className: "catalog-order-success", children: [
+                /* @__PURE__ */ jsx(Check, { size: 30 }),
+                /* @__PURE__ */ jsxs("p", { children: [
+                  copy2.reference,
+                  ": ",
+                  /* @__PURE__ */ jsx("strong", { children: completed.reference })
+                ] }),
+                /* @__PURE__ */ jsxs("div", { className: "catalog-order-summary", children: [
+                  /* @__PURE__ */ jsx(
+                    "img",
+                    {
+                      src: completed.productImageUrl,
+                      alt: completed.productName
+                    }
+                  ),
+                  /* @__PURE__ */ jsxs("div", { children: [
+                    /* @__PURE__ */ jsx("strong", { children: completed.productName }),
+                    /* @__PURE__ */ jsxs("p", { children: [
+                      completed.color,
+                      " \xB7 \xD7",
+                      completed.quantity
+                    ] }),
+                    /* @__PURE__ */ jsx("b", { children: formatOrderTotal(
+                      completed.productPrice,
+                      completed.quantity
+                    ) })
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsx(
+                  "button",
+                  {
+                    type: "button",
+                    className: "catalog-green-button",
+                    onClick: () => setCheckoutOpen(false),
+                    children: copy2.close
+                  }
+                )
+              ] }) : checkoutItem && /* @__PURE__ */ jsxs(Fragment, { children: [
+                /* @__PURE__ */ jsxs("div", { className: "catalog-order-summary", children: [
+                  /* @__PURE__ */ jsx(
+                    "img",
+                    {
+                      src: checkoutItem.product.colors[0]?.image || checkoutItem.product.image,
+                      alt: checkoutItem.product.name
+                    }
+                  ),
+                  /* @__PURE__ */ jsxs("div", { children: [
+                    /* @__PURE__ */ jsx("strong", { children: checkoutItem.product.name }),
+                    /* @__PURE__ */ jsxs("p", { children: [
+                      copy2.defaultColor,
+                      ":",
+                      " ",
+                      localizeProduct(checkoutItem.product, locale).colors[0]?.name ?? "Standard",
+                      " ",
+                      "\xB7 \xD7",
+                      checkoutItem.quantity
+                    ] }),
+                    /* @__PURE__ */ jsx("b", { children: formatOrderTotal(
+                      checkoutItem.product.price,
+                      checkoutItem.quantity
+                    ) }),
+                    /* @__PURE__ */ jsx(Link, { href: `/products/${checkoutItem.product.slug}`, children: copy2.details })
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxs(
+                  "form",
+                  {
+                    className: "catalog-checkout-form",
+                    onSubmit: submitCheckout,
+                    children: [
+                      /* @__PURE__ */ jsxs("label", { children: [
+                        orderCopy.fullName,
+                        /* @__PURE__ */ jsx(
+                          "input",
+                          {
+                            required: true,
+                            minLength: 2,
+                            maxLength: 120,
+                            name: "customerName",
+                            autoComplete: "name"
+                          }
+                        )
+                      ] }),
+                      /* @__PURE__ */ jsxs("label", { children: [
+                        orderCopy.phone,
+                        /* @__PURE__ */ jsx(
+                          "input",
+                          {
+                            required: true,
+                            minLength: 6,
+                            maxLength: 40,
+                            name: "phone",
+                            type: "tel",
+                            autoComplete: "tel"
+                          }
+                        )
+                      ] }),
+                      /* @__PURE__ */ jsxs("label", { children: [
+                        orderCopy.address,
+                        /* @__PURE__ */ jsx(
+                          "input",
+                          {
+                            required: true,
+                            minLength: 6,
+                            maxLength: 240,
+                            name: "address",
+                            autoComplete: "street-address"
+                          }
+                        )
+                      ] }),
+                      /* @__PURE__ */ jsxs("label", { children: [
+                        orderCopy.city,
+                        /* @__PURE__ */ jsx(
+                          "input",
+                          {
+                            required: true,
+                            minLength: 2,
+                            maxLength: 100,
+                            name: "city",
+                            autoComplete: "address-level2"
+                          }
+                        )
+                      ] }),
+                      submitCashOnDelivery.error && /* @__PURE__ */ jsx("p", { className: "direct-order-error", role: "alert", children: submitCashOnDelivery.error.message }),
+                      /* @__PURE__ */ jsxs(
+                        "button",
+                        {
+                          className: "catalog-green-button",
+                          type: "submit",
+                          disabled: submitCashOnDelivery.isPending,
+                          children: [
+                            submitCashOnDelivery.isPending ? copy2.sending : orderCopy.confirm,
+                            /* @__PURE__ */ jsx(Check, { size: 17 })
+                          ]
+                        }
+                      )
+                    ]
+                  }
+                )
+              ] })
+            ]
+          }
+        )
+      }
+    )
+  ] });
+}
+var detailItems = [
+  { title: "Specification & equipment", text: "The photos and starter prices are illustrative. Ask Interpanco to confirm the exact model, included equipment, battery and motor details, range, load limits, and current availability before ordering." },
+  { title: "Battery, riding & storage care", text: "Follow the manufacturer\u2019s manual for charging, use, cleaning, and storage. Use only the charger specified as compatible by the manufacturer. Wear a helmet, follow local riding rules, keep the scooter away from immersion and standing water, and store it as instructed in the manual." },
+  { title: "Before your first ride", text: "Read the model\u2019s manual, check the scooter and its controls, and confirm the route is permitted under local rules. For questions about a model or its equipment, contact the Interpanco team before ordering." },
+  { title: "Delivery & Cash on Delivery", text: "Cash on Delivery is available at checkout. We will confirm your name, delivery address, phone number, model availability, and order details before dispatch. Payment is collected once your order arrives." }
+];
+var arabicDetailItems = [
+  { title: "\u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A", text: "\u0627\u0644\u0635\u0648\u0631 \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0623\u0648\u0644\u064A\u0629 \u062A\u0648\u0636\u064A\u062D\u064A\u0629. \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0644\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0627\u0644\u0645\u0631\u0641\u0642\u0629 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0645\u062D\u0631\u0643 \u0648\u0627\u0644\u0645\u062F\u0649 \u0648\u062D\u062F\u0648\u062F \u0627\u0644\u062D\u0645\u0648\u0644\u0629 \u0648\u0627\u0644\u062A\u0648\u0641\u0631 \u0627\u0644\u062D\u0627\u0644\u064A \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628." },
+  { title: "\u0627\u0644\u0639\u0646\u0627\u064A\u0629 \u0628\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0642\u064A\u0627\u062F\u0629 \u0648\u0627\u0644\u062A\u062E\u0632\u064A\u0646", text: "\u0627\u062A\u0628\u0639 \u062F\u0644\u064A\u0644 \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u0635\u0646\u0651\u0639\u0629 \u0644\u0644\u0634\u062D\u0646 \u0648\u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0648\u0627\u0644\u062A\u0646\u0638\u064A\u0641 \u0648\u0627\u0644\u062A\u062E\u0632\u064A\u0646. \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0634\u0627\u062D\u0646 \u0627\u0644\u0630\u064A \u062A\u0624\u0643\u062F \u0627\u0644\u0634\u0631\u0643\u0629 \u062A\u0648\u0627\u0641\u0642\u0647 \u0645\u0639 \u0627\u0644\u0637\u0631\u0627\u0632 \u0641\u0642\u0637. \u0627\u0631\u062A\u062F\u0650 \u062E\u0648\u0630\u0629\u060C \u0648\u0627\u062A\u0628\u0639 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0645\u062D\u0644\u064A\u0629 \u0644\u0644\u0642\u064A\u0627\u062F\u0629\u060C \u0648\u062A\u062C\u0646\u0628 \u063A\u0645\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0628\u0627\u0644\u0645\u0627\u0621 \u0623\u0648 \u062A\u0639\u0631\u064A\u0636\u0647 \u0644\u0644\u0645\u064A\u0627\u0647 \u0627\u0644\u0631\u0627\u0643\u062F\u0629\u060C \u0648\u062E\u0632\u0651\u0646\u0647 \u0648\u0641\u0642\u0627\u064B \u0644\u0644\u062F\u0644\u064A\u0644." },
+  { title: "\u0642\u0628\u0644 \u0623\u0648\u0644 \u0631\u062D\u0644\u0629", text: "\u0627\u0642\u0631\u0623 \u062F\u0644\u064A\u0644 \u0627\u0644\u0637\u0631\u0627\u0632\u060C \u0648\u0627\u0641\u062D\u0635 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0648\u0623\u062F\u0648\u0627\u062A \u0627\u0644\u062A\u062D\u0643\u0645\u060C \u0648\u062A\u0623\u0643\u062F \u0645\u0646 \u0623\u0646 \u0645\u0633\u0627\u0631\u0643 \u0645\u0633\u0645\u0648\u062D \u0628\u0647 \u0648\u0641\u0642 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0645\u062D\u0644\u064A\u0629. \u0644\u0623\u064A \u0633\u0624\u0627\u0644 \u0639\u0646 \u0627\u0644\u0637\u0631\u0627\u0632 \u0623\u0648 \u062A\u062C\u0647\u064A\u0632\u0627\u062A\u0647\u060C \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628." },
+  { title: "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645", text: "\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u062A\u0627\u062D \u0639\u0646\u062F \u0627\u0644\u0637\u0644\u0628. \u0646\u0624\u0643\u062F \u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641 \u0648\u062A\u0648\u0641\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0637\u0644\u0628 \u0642\u0628\u0644 \u0627\u0644\u0634\u062D\u0646\u060C \u0648\u064A\u064F\u062F\u0641\u0639 \u0627\u0644\u0645\u0628\u0644\u063A \u0639\u0646\u062F \u0648\u0635\u0648\u0644 \u0627\u0644\u0637\u0644\u0628." }
+];
+var frenchDetailItems = [
+  { title: "Sp\xE9cifications et \xE9quipements", text: "Les photos et prix de d\xE9part sont illustratifs. Avant de commander, demandez \xE0 Interpanco de confirmer le mod\xE8le exact, les \xE9quipements inclus, les d\xE9tails de batterie et de moteur, l\u2019autonomie, la charge maximale et la disponibilit\xE9." },
+  { title: "Batterie, conduite et rangement", text: "Suivez le manuel du fabricant pour la charge, l\u2019utilisation, le nettoyage et le rangement. Utilisez uniquement le chargeur d\xE9clar\xE9 compatible par le fabricant. Portez un casque, respectez les r\xE8gles locales, \xE9vitez toute immersion ou eau stagnante et rangez la trottinette conform\xE9ment au manuel." },
+  { title: "Avant le premier trajet", text: "Lisez le manuel du mod\xE8le, v\xE9rifiez la trottinette et ses commandes, et assurez-vous que votre itin\xE9raire est autoris\xE9 par les r\xE8gles locales. Pour toute question sur un mod\xE8le ou ses \xE9quipements, contactez l\u2019\xE9quipe Interpanco avant de commander." },
+  { title: "Livraison et paiement", text: "Le paiement \xE0 la livraison est disponible \xE0 la commande. Nous confirmons votre nom, votre adresse, votre t\xE9l\xE9phone, la disponibilit\xE9 du mod\xE8le et les d\xE9tails de commande avant l\u2019exp\xE9dition ; le paiement est collect\xE9 \xE0 l\u2019arriv\xE9e." }
+];
+function ProductDetail() {
+  const [, params] = useRoute("/products/:slug");
+  useSearch();
+  const { products } = useManagedCatalog();
+  const { locale, direction, setLocale } = useLocale();
+  const copy2 = productCopy[locale];
+  const isArabic = locale === "ar";
+  const isFrench = locale === "fr";
+  const requestedProduct = products.find((item) => item.slug === params?.slug);
+  const rawProduct = requestedProduct ?? products[0] ?? scooterProducts[0];
+  const product = localizeProduct(rawProduct, locale);
+  const priceIsConfirmed = isOrderablePrice(product.price);
+  const localizedProducts = products.map((item) => localizeProduct(item, locale));
+  const [selectedImage, setSelectedImage] = useState(product.gallery[0]);
+  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
+  const [quantity, setQuantity] = useState(1);
+  const [bagOpen, setBagOpen] = useState(false);
+  const [directOrderOpen, setDirectOrderOpen] = useState(true);
+  const [requestSent, setRequestSent] = useState(false);
+  const [completedOrder, setCompletedOrder] = useState(() => {
+    return null;
+  });
+  const [openDetail, setOpenDetail] = useState(0);
+  const submitCashOnDelivery = trpc.orders.submitCashOnDelivery.useMutation({
+    onSuccess: (result, variables) => {
+      setRequestSent(true);
+      setCompletedOrder({ ...variables, orderReference: result.orderReference });
+    }
+  });
+  useEffect(() => {
+    setSelectedImage(product.gallery[0]);
+    setSelectedColor(product.colors[0]);
+  }, [locale, rawProduct.slug, product.gallery[0], product.colors[0]?.image, product.colors[0]?.name]);
+  const selectColor = (color) => {
+    setSelectedColor(color);
+    setSelectedImage(color.image);
+  };
+  const closeCompletedOrder = () => {
+    setCompletedOrder(null);
+    setRequestSent(false);
+    setDirectOrderOpen(false);
+  };
+  const successCopy = isArabic ? { reference: "\u0645\u0631\u062C\u0639 \u0627\u0644\u0637\u0644\u0628", thanks: "\u0634\u0643\u0631\u064B\u0627\u060C", received: "\u0648\u0635\u0644 \u0637\u0644\u0628 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0625\u0644\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0633\u064A\u062A\u0648\u0627\u0635\u0644 \u0641\u0631\u064A\u0642\u0646\u0627 \u0645\u0639\u0643 \u0644\u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0641\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062A\u0648\u0635\u064A\u0644.", status: "\u062D\u0627\u0644\u0629 \u0627\u0644\u0637\u0644\u0628", new: "\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0627\u0644\u0637\u0644\u0628", confirm: "\u062A\u0623\u0643\u064A\u062F \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648", courier: "\u062A\u0633\u0644\u064A\u0645 \u0625\u0644\u0649 \u0627\u0644\u0645\u0646\u062F\u0648\u0628", summary: "\u0645\u0644\u062E\u0635 \u0627\u0644\u0637\u0644\u0628", quantity: "\u0627\u0644\u0643\u0645\u064A\u0629", unit: "\u0633\u0639\u0631 \u0627\u0644\u0645\u0646\u062A\u062C", total: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639", shipping: "\u0648\u062C\u0647\u0629 \u0627\u0644\u062A\u0648\u0635\u064A\u0644", contact: "\u0642\u0646\u0627\u0629 \u0627\u0644\u062A\u0648\u0627\u0635\u0644", return: "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u0646\u062A\u062C" } : isFrench ? { reference: "R\xE9f\xE9rence de commande", thanks: "Merci,", received: "Votre demande pour la trottinette est arriv\xE9e chez Interpanco. Notre \xE9quipe vous contactera pour confirmer le mod\xE8le et la livraison.", status: "Statut de la demande", new: "Demande re\xE7ue", confirm: "Confirmation Interpanco", courier: "Remise au transporteur", summary: "R\xE9capitulatif", quantity: "Quantit\xE9", unit: "Prix du produit", total: "Total", shipping: "Destination", contact: "Contact", return: "Retour au produit" } : { reference: "Order reference", thanks: "Thank you,", received: "Your scooter request has reached Interpanco. Our team will contact you to confirm model availability and delivery details.", status: "Order status", new: "Request received", confirm: "Interpanco confirmation", courier: "Courier hand-off", summary: "Order summary", quantity: "Quantity", unit: "Product price", total: "Total to pay", shipping: "Shipping destination", contact: "Contact channel", return: "Return to product" };
+  if (!requestedProduct) {
+    return /* @__PURE__ */ jsxs("div", { className: "product-page", dir: direction, children: [
+      /* @__PURE__ */ jsxs("div", { className: "product-page__bar", children: [
+        /* @__PURE__ */ jsxs(Link, { href: "/", className: "product-page__back", children: [
+          /* @__PURE__ */ jsx(ArrowLeft, { size: 14 }),
+          " ",
+          copy2.back
+        ] }),
+        /* @__PURE__ */ jsx("span", { children: copy2.ledger })
+      ] }),
+      /* @__PURE__ */ jsx("main", { className: "panco-order-success", children: /* @__PURE__ */ jsxs("section", { className: "panco-order-success__main", children: [
+        /* @__PURE__ */ jsx("h1", { children: isArabic ? "\u0627\u0644\u0637\u0631\u0627\u0632 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D" : isFrench ? "Mod\xE8le introuvable" : "Model not found" }),
+        /* @__PURE__ */ jsx("p", { className: "panco-order-success__intro", children: isArabic ? "\u0644\u0645 \u0646\u062A\u0645\u0643\u0646 \u0645\u0646 \u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u0637\u0631\u0627\u0632. \u0639\u064F\u062F \u0625\u0644\u0649 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0644\u0644\u0627\u0637\u0644\u0627\u0639 \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0645\u062A\u0627\u062D\u0629." : isFrench ? "Nous n\u2019avons pas trouv\xE9 ce mod\xE8le. Revenez \xE0 la gamme pour consulter les produits disponibles." : "We couldn\u2019t find this model. Return to the scooter range to view available products." }),
+        /* @__PURE__ */ jsxs(Link, { href: "/#shop", children: [
+          copy2.viewEdit,
+          " ",
+          /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+        ] })
+      ] }) })
+    ] });
+  }
+  if (completedOrder) {
+    return /* @__PURE__ */ jsxs("div", { className: "product-page product-page--complete", dir: direction, children: [
+      /* @__PURE__ */ jsxs("div", { className: "product-page__bar", children: [
+        /* @__PURE__ */ jsxs(Link, { href: "/", className: "product-page__back", children: [
+          /* @__PURE__ */ jsx(ArrowLeft, { size: 14 }),
+          " ",
+          copy2.back
+        ] }),
+        /* @__PURE__ */ jsx("span", { children: priceIsConfirmed ? copy2.available : copy2.priceConfirm }),
+        /* @__PURE__ */ jsx("span", { children: copy2.ledger })
+      ] }),
+      /* @__PURE__ */ jsxs("header", { className: "product-page__nav", children: [
+        /* @__PURE__ */ jsx(Link, { href: "/", className: "product-page__brand", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx(Link, { href: "/#shop", children: isArabic ? "\u0627\u0644\u0645\u062A\u062C\u0631" : isFrench ? "Boutique" : "Shop" }),
+          /* @__PURE__ */ jsx(Link, { href: "/#story", children: isArabic ? "\u0639\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648" : isFrench ? "\xC0 propos d\u2019Interpanco" : "About Interpanco" }),
+          /* @__PURE__ */ jsx(Link, { href: "/contact", children: isArabic ? "\u062A\u0648\u0627\u0635\u0644" : isFrench ? "Contact" : "Contact" }),
+          /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setBagOpen(true), children: /* @__PURE__ */ jsx(ShoppingBag, { size: 19 }) })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs("main", { className: "panco-order-success", children: [
+        /* @__PURE__ */ jsxs("section", { className: "panco-order-success__main", children: [
+          /* @__PURE__ */ jsxs("div", { className: "panco-order-success__reference", children: [
+            /* @__PURE__ */ jsx("span", { children: /* @__PURE__ */ jsx(Check, { size: 18 }) }),
+            /* @__PURE__ */ jsxs("p", { children: [
+              successCopy.reference,
+              " #",
+              completedOrder.orderReference
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs("h1", { children: [
+            successCopy.thanks,
+            " ",
+            /* @__PURE__ */ jsxs("em", { children: [
+              completedOrder.customerName,
+              "."
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx("p", { className: "panco-order-success__intro", children: successCopy.received }),
+          /* @__PURE__ */ jsxs("div", { className: "panco-order-status", children: [
+            /* @__PURE__ */ jsx("p", { children: successCopy.status }),
+            /* @__PURE__ */ jsxs("div", { children: [
+              /* @__PURE__ */ jsxs("span", { className: "is-current", children: [
+                /* @__PURE__ */ jsx("b", { children: "1" }),
+                successCopy.new
+              ] }),
+              /* @__PURE__ */ jsxs("span", { children: [
+                /* @__PURE__ */ jsx("b", { children: "2" }),
+                successCopy.confirm
+              ] }),
+              /* @__PURE__ */ jsxs("span", { children: [
+                /* @__PURE__ */ jsx("b", { children: "3" }),
+                successCopy.courier
+              ] })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "panco-order-success__details", children: [
+            /* @__PURE__ */ jsxs("article", { children: [
+              /* @__PURE__ */ jsx("p", { children: successCopy.shipping }),
+              /* @__PURE__ */ jsxs("b", { children: [
+                completedOrder.address,
+                /* @__PURE__ */ jsx("br", {}),
+                completedOrder.city
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxs("article", { children: [
+              /* @__PURE__ */ jsx("p", { children: successCopy.contact }),
+              /* @__PURE__ */ jsxs("b", { children: [
+                completedOrder.customerName,
+                /* @__PURE__ */ jsx("br", {}),
+                completedOrder.phone
+              ] })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs("button", { type: "button", onClick: closeCompletedOrder, children: [
+            successCopy.return,
+            " ",
+            /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs("aside", { className: "panco-order-summary", children: [
+          /* @__PURE__ */ jsx("h2", { children: successCopy.summary }),
+          /* @__PURE__ */ jsxs("div", { className: "panco-order-summary__item", children: [
+            /* @__PURE__ */ jsx("img", { src: completedOrder.productImageUrl, alt: completedOrder.productName }),
+            /* @__PURE__ */ jsxs("div", { children: [
+              /* @__PURE__ */ jsx("b", { children: completedOrder.productName }),
+              /* @__PURE__ */ jsxs("span", { children: [
+                completedOrder.color,
+                " \xB7 \xD7",
+                completedOrder.quantity
+              ] })
+            ] }),
+            /* @__PURE__ */ jsx("strong", { children: completedOrder.productPrice })
+          ] }),
+          /* @__PURE__ */ jsxs("dl", { children: [
+            /* @__PURE__ */ jsxs("div", { children: [
+              /* @__PURE__ */ jsx("dt", { children: successCopy.unit }),
+              /* @__PURE__ */ jsx("dd", { children: completedOrder.productPrice })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { children: [
+              /* @__PURE__ */ jsx("dt", { children: successCopy.quantity }),
+              /* @__PURE__ */ jsxs("dd", { children: [
+                "\xD7",
+                completedOrder.quantity
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "panco-order-summary__total", children: [
+              /* @__PURE__ */ jsx("dt", { children: successCopy.total }),
+              /* @__PURE__ */ jsx("dd", { children: formatOrderTotal(completedOrder.productPrice, completedOrder.quantity) })
+            ] })
+          ] })
+        ] })
+      ] })
+    ] });
+  }
+  return /* @__PURE__ */ jsxs("div", { className: "product-page", dir: direction, children: [
+    /* @__PURE__ */ jsxs("div", { className: "product-page__bar", children: [
+      /* @__PURE__ */ jsxs(Link, { href: "/", className: "product-page__back", children: [
+        /* @__PURE__ */ jsx(ArrowLeft, { size: 14 }),
+        " ",
+        copy2.back
+      ] }),
+      /* @__PURE__ */ jsx("span", { children: priceIsConfirmed ? copy2.available : copy2.priceConfirm }),
+      /* @__PURE__ */ jsx("span", { children: copy2.ledger })
+    ] }),
+    /* @__PURE__ */ jsxs("header", { className: "product-page__nav", children: [
+      /* @__PURE__ */ jsx(Link, { href: "/", className: "product-page__brand", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
+      /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsx(Link, { href: "/#shop", children: isArabic ? "\u0627\u0644\u0645\u062A\u062C\u0631" : isFrench ? "Boutique" : "Shop" }),
+        /* @__PURE__ */ jsx(Link, { href: "/#story", children: isArabic ? "\u0639\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648" : isFrench ? "\xC0 propos d\u2019Interpanco" : "About Interpanco" }),
+        /* @__PURE__ */ jsx(Link, { href: "/contact", children: isArabic ? "\u062A\u0648\u0627\u0635\u0644" : isFrench ? "Contact" : "Contact" }),
+        priceIsConfirmed ? /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setBagOpen(true), children: [
+          /* @__PURE__ */ jsx(ShoppingBag, { size: 19 }),
+          " ",
+          bagOpen ? "" : quantity
+        ] }) : /* @__PURE__ */ jsx(Link, { href: `/contact?product=${encodeURIComponent(product.slug)}`, children: copy2.priceConfirm })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("section", { className: "mobile-product-ledger", children: [
+      /* @__PURE__ */ jsxs("div", { className: "mobile-product-ledger__row", children: [
+        /* @__PURE__ */ jsxs("p", { children: [
+          product.category,
+          " / ",
+          isArabic ? "\u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648" : "Interpanco"
+        ] }),
+        /* @__PURE__ */ jsxs("span", { children: [
+          isArabic ? "\u0627\u0644\u0645\u0646\u062A\u062C \u0631\u0642\u0645" : isFrench ? "Produit n\xB0" : "Product no.",
+          " ",
+          String(Math.max(0, products.findIndex((item) => item.slug === product.slug)) + 1).padStart(2, "0")
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsx("h1", { children: product.name }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("b", { children: product.price }),
+          product.was && /* @__PURE__ */ jsx("del", { children: product.was }),
+          /* @__PURE__ */ jsx("small", { children: priceIsConfirmed ? copy2.available : copy2.priceConfirm })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("main", { className: "product-detail", children: [
+      /* @__PURE__ */ jsxs("section", { className: "product-detail__gallery", children: [
+        /* @__PURE__ */ jsx("div", { className: "gallery-thumbs", "aria-label": "Product image selection", children: product.gallery.map((image, index2) => /* @__PURE__ */ jsx("button", { type: "button", className: selectedImage === image ? "is-active" : "", onClick: () => setSelectedImage(image), children: /* @__PURE__ */ jsx("img", { src: image, alt: `${product.name} view ${index2 + 1}` }) }, `${image}-${index2}`)) }),
+        /* @__PURE__ */ jsxs("div", { className: "gallery-stage", children: [
+          /* @__PURE__ */ jsx("img", { src: selectedImage, alt: product.name }),
+          /* @__PURE__ */ jsxs("span", { children: [
+            String(product.gallery.indexOf(selectedImage) + 1).padStart(2, "0"),
+            " / ",
+            String(product.gallery.length).padStart(2, "0")
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs("aside", { className: "product-detail__purchase", children: [
+        /* @__PURE__ */ jsxs("nav", { className: "breadcrumb", children: [
+          /* @__PURE__ */ jsx(Link, { href: "/", children: isArabic ? "\u0627\u0644\u0645\u062A\u062C\u0631" : isFrench ? "Boutique" : "Store" }),
+          /* @__PURE__ */ jsx("span", { children: "/" }),
+          /* @__PURE__ */ jsx(Link, { href: "/#collections", children: product.category }),
+          /* @__PURE__ */ jsx("span", { children: "/" }),
+          /* @__PURE__ */ jsx("b", { children: product.name })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "product-detail__title", children: [
+          /* @__PURE__ */ jsx("p", { className: "detail-kicker", children: copy2.object }),
+          /* @__PURE__ */ jsx("h1", { children: product.name }),
+          /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => document.getElementById("product-details")?.scrollIntoView({ behavior: "smooth" }), children: [
+            copy2.details,
+            " ",
+            /* @__PURE__ */ jsx(ChevronDown, { size: 15 })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "product-detail__price", children: [
+          /* @__PURE__ */ jsx("strong", { children: product.price }),
+          product.was && /* @__PURE__ */ jsx("del", { children: product.was }),
+          /* @__PURE__ */ jsx("span", { children: priceIsConfirmed ? copy2.taxes : copy2.priceConfirmNote })
+        ] }),
+        priceIsConfirmed && /* @__PURE__ */ jsxs("div", { className: "product-detail__availability", children: [
+          /* @__PURE__ */ jsx("span", {}),
+          /* @__PURE__ */ jsx("p", { children: copy2.dispatch }),
+          /* @__PURE__ */ jsx("small", { children: copy2.run })
+        ] }),
+        priceIsConfirmed && /* @__PURE__ */ jsxs("fieldset", { className: "variant-field", children: [
+          /* @__PURE__ */ jsxs("legend", { children: [
+            copy2.color,
+            " / ",
+            /* @__PURE__ */ jsx("b", { children: selectedColor.name })
+          ] }),
+          /* @__PURE__ */ jsx("div", { children: product.colors.map((color) => /* @__PURE__ */ jsxs("button", { type: "button", "aria-label": `${copy2.color} ${color.name}`, className: selectedColor.name === color.name ? "is-selected" : "", onClick: () => selectColor(color), children: [
+            /* @__PURE__ */ jsx("img", { src: color.image, alt: "" }),
+            /* @__PURE__ */ jsx("em", { children: color.name }),
+            /* @__PURE__ */ jsx(Check, { size: 12 })
+          ] }, color.name)) })
+        ] }),
+        priceIsConfirmed && /* @__PURE__ */ jsxs("div", { className: "purchase-controls", children: [
+          /* @__PURE__ */ jsxs("div", { className: "detail-quantity", children: [
+            /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setQuantity((value) => Math.max(1, value - 1)), children: /* @__PURE__ */ jsx(Minus, { size: 14 }) }),
+            /* @__PURE__ */ jsx("span", { children: quantity }),
+            /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setQuantity((value) => value + 1), children: /* @__PURE__ */ jsx(Plus, { size: 14 }) })
+          ] }),
+          /* @__PURE__ */ jsxs("button", { type: "button", className: "detail-add", onClick: () => setBagOpen(true), children: [
+            copy2.add,
+            " ",
+            /* @__PURE__ */ jsx(Plus, { size: 15 })
+          ] })
+        ] }),
+        priceIsConfirmed && !directOrderOpen && /* @__PURE__ */ jsxs("button", { type: "button", className: "detail-fast-order", onClick: () => {
+          setDirectOrderOpen(true);
+          setRequestSent(false);
+        }, children: [
+          /* @__PURE__ */ jsx(Truck, { size: 17 }),
+          " ",
+          copy2.order,
+          " ",
+          /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+        ] }),
+        priceIsConfirmed && directOrderOpen && /* @__PURE__ */ jsx("section", { className: "inline-order-card", children: /* @__PURE__ */ jsxs("form", { onSubmit: (event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          const fields = { customerName: String(form.get("customerName") ?? ""), phone: String(form.get("phone") ?? ""), address: String(form.get("address") ?? ""), city: String(form.get("city") ?? "") };
+          if (!hasCompleteCodOrderFields(fields)) return;
+          submitCashOnDelivery.mutate({ productSlug: product.slug, productName: product.name, productPrice: product.price, productImageUrl: new URL(selectedColor.image, window.location.origin).toString(), color: selectedColor.name, quantity, ...fields });
+        }, children: [
+          /* @__PURE__ */ jsxs("p", { className: "inline-order-card__heading", children: [
+            /* @__PURE__ */ jsx(ClipboardCheck, { size: 15 }),
+            /* @__PURE__ */ jsx("span", { children: copy2.easyOrder })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "direct-order-fields", children: [
+            /* @__PURE__ */ jsxs("label", { children: [
+              copy2.fullName,
+              /* @__PURE__ */ jsx("input", { required: true, name: "customerName", placeholder: isArabic ? "\u0627\u0644\u0627\u0633\u0645 \u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0627\u0644\u0637\u0644\u0628" : isFrench ? "Nom du destinataire" : "Enter your full name" })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { children: [
+              copy2.phone,
+              /* @__PURE__ */ jsx("input", { required: true, name: "phone", type: "tel", placeholder: isArabic ? "\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641" : isFrench ? "Num\xE9ro de t\xE9l\xE9phone" : "Phone number" })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { className: "full-row", children: [
+              copy2.address,
+              /* @__PURE__ */ jsx("input", { required: true, name: "address", placeholder: isArabic ? "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062A\u0633\u0644\u064A\u0645" : isFrench ? "Adresse de livraison" : "Shipping address" })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { className: "full-row", children: [
+              copy2.city,
+              /* @__PURE__ */ jsx("input", { required: true, name: "city", placeholder: isArabic ? "\u0627\u0644\u0645\u062F\u064A\u0646\u0629" : isFrench ? "Ville" : "City" })
+            ] })
+          ] }),
+          submitCashOnDelivery.error && /* @__PURE__ */ jsx("p", { className: "direct-order-error", role: "alert", children: submitCashOnDelivery.error.message }),
+          /* @__PURE__ */ jsxs("button", { className: "direct-order-submit", type: "submit", disabled: submitCashOnDelivery.isPending, children: [
+            submitCashOnDelivery.isPending ? isArabic ? "\u064A\u062C\u0631\u064A \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u2026" : isFrench ? "Envoi de la demande\u2026" : "Sending request\u2026" : copy2.confirm,
+            " ",
+            /* @__PURE__ */ jsx(Check, { size: 15 })
+          ] })
+        ] }) }),
+        priceIsConfirmed ? /* @__PURE__ */ jsxs("div", { className: "cod-card", children: [
+          /* @__PURE__ */ jsxs("div", { children: [
+            /* @__PURE__ */ jsx(PackageCheck, { size: 20 }),
+            /* @__PURE__ */ jsxs("span", { children: [
+              /* @__PURE__ */ jsx("b", { children: copy2.cashTitle }),
+              /* @__PURE__ */ jsx("small", { children: copy2.deliveryNote })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx("p", { children: copy2.cashBody })
+        ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+          /* @__PURE__ */ jsxs(Link, { className: "detail-fast-order", href: `/contact?product=${encodeURIComponent(product.slug)}`, children: [
+            copy2.priceContact,
+            " ",
+            /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "cod-card", children: [
+            /* @__PURE__ */ jsxs("div", { children: [
+              /* @__PURE__ */ jsx(PackageCheck, { size: 20 }),
+              /* @__PURE__ */ jsxs("span", { children: [
+                /* @__PURE__ */ jsx("b", { children: copy2.priceConfirm }),
+                /* @__PURE__ */ jsx("small", { children: copy2.priceConfirmNote })
+              ] })
+            ] }),
+            /* @__PURE__ */ jsx("p", { children: copy2.priceConfirmNote })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx("p", { className: "product-description", children: product.description }),
+        /* @__PURE__ */ jsx("ul", { className: "product-highlights", children: product.highlights.map((item) => /* @__PURE__ */ jsxs("li", { children: [
+          /* @__PURE__ */ jsx(Check, { size: 14 }),
+          " ",
+          item
+        ] }, item)) }),
+        /* @__PURE__ */ jsx("div", { id: "product-details", className: "detail-accordions", children: (isArabic ? arabicDetailItems : isFrench ? frenchDetailItems : detailItems).map((item, index2) => /* @__PURE__ */ jsxs("div", { className: openDetail === index2 ? "detail-accordion detail-accordion--open" : "detail-accordion", children: [
+          /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setOpenDetail(openDetail === index2 ? null : index2), children: [
+            /* @__PURE__ */ jsx("span", { children: String(index2 + 1).padStart(2, "0") }),
+            item.title,
+            /* @__PURE__ */ jsx(ChevronDown, { size: 16 })
+          ] }),
+          openDetail === index2 && /* @__PURE__ */ jsx("p", { children: item.text })
+        ] }, item.title)) })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("section", { className: "product-reviews", children: [
+      /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsx("p", { className: "detail-kicker", children: copy2.customerNotes }),
+        /* @__PURE__ */ jsx("h2", { children: copy2.noNotes.split("\n").map((line, index2) => index2 === 1 ? /* @__PURE__ */ jsx("em", { children: line }, line) : /* @__PURE__ */ jsxs("span", { children: [
+          line,
+          /* @__PURE__ */ jsx("br", {})
+        ] }, line)) }),
+        /* @__PURE__ */ jsx("p", { children: copy2.noNotesBody })
+      ] }),
+      /* @__PURE__ */ jsxs(Link, { href: "/contact", className: "review-contact", children: [
+        copy2.ask,
+        " ",
+        /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("section", { className: "related-section", children: [
+      /* @__PURE__ */ jsxs("div", { className: "related-section__head", children: [
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("p", { className: "detail-kicker", children: isArabic ? "\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0623\u062E\u0631\u0649" : isFrench ? "Autres trottinettes" : "More scooters" }),
+          /* @__PURE__ */ jsx("h2", { children: copy2.related.split("\n").map((line, index2) => index2 === 1 ? /* @__PURE__ */ jsx("em", { children: line }, line) : /* @__PURE__ */ jsxs("span", { children: [
+            line,
+            /* @__PURE__ */ jsx("br", {})
+          ] }, line)) })
+        ] }),
+        /* @__PURE__ */ jsxs(Link, { href: "/#shop", children: [
+          copy2.viewEdit,
+          " ",
+          /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsx("div", { className: "related-grid", children: localizedProducts.filter((item) => item.slug !== product.slug).slice(0, 3).map((item) => /* @__PURE__ */ jsxs(Link, { href: `/products/${item.slug}`, className: "related-card", children: [
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("img", { src: item.image, alt: item.name }),
+          /* @__PURE__ */ jsxs("span", { children: [
+            isArabic ? "\u0639\u0631\u0636 \u0627\u0644\u0633\u0643\u0648\u062A\u0631" : isFrench ? "Voir la trottinette" : "View scooter",
+            " ",
+            /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx("p", { children: item.category }),
+        /* @__PURE__ */ jsx("h3", { children: item.name }),
+        /* @__PURE__ */ jsx("b", { children: item.price })
+      ] }, item.slug)) })
+    ] }),
+    /* @__PURE__ */ jsxs("footer", { className: "product-footer product-footer--full", children: [
+      /* @__PURE__ */ jsxs("div", { className: "product-footer__statement", children: [
+        /* @__PURE__ */ jsxs(Link, { href: "/", children: [
+          /* @__PURE__ */ jsx("span", { className: "brand-monogram brand-monogram--footer", "aria-hidden": "true", children: "I" }),
+          " Interpanco"
+        ] }),
+        /* @__PURE__ */ jsx("p", { children: isArabic ? "\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0644\u0645\u0634\u0627\u0648\u064A\u0631\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u0627\u062E\u062A\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0627\u0644\u0645\u0646\u0627\u0633\u0628 \u0644\u0627\u062D\u062A\u064A\u0627\u062C\u0627\u062A\u0643 \u0628\u0639\u062F \u0645\u0631\u0627\u062C\u0639\u0629 \u062A\u0641\u0627\u0635\u064A\u0644\u0647." : isFrench ? "Des trottinettes \xE9lectriques pour vos trajets quotidiens. Choisissez votre mod\xE8le apr\xE8s avoir v\xE9rifi\xE9 ses d\xE9tails." : "Electric scooters for everyday journeys. Choose a model after reviewing its details." }),
+        /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setLocale(locale === "ar" ? "en" : locale === "fr" ? "en" : "ar"), children: [
+          /* @__PURE__ */ jsx(Globe2, { size: 14 }),
+          " ",
+          isArabic ? "English" : isFrench ? "English" : "\u0627\u0644\u0639\u0631\u0628\u064A\u0629"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "product-footer__links", children: [
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("p", { children: isArabic ? "\u0627\u0633\u062A\u0643\u0634\u0627\u0641" : isFrench ? "Explorer" : "Explore" }),
+          /* @__PURE__ */ jsx(Link, { href: "/#shop", children: isArabic ? "\u062A\u0633\u0648\u0651\u0642 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A" : isFrench ? "Voir les trottinettes" : "Shop scooters" }),
+          /* @__PURE__ */ jsx(Link, { href: "/#story", children: isArabic ? "\u0639\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648" : isFrench ? "\xC0 propos d\u2019Interpanco" : "About Interpanco" }),
+          /* @__PURE__ */ jsx(Link, { href: "/#journal", children: isArabic ? "\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0627\u0644\u0642\u064A\u0627\u062F\u0629" : isFrench ? "Notes de conduite" : "Ride notes" }),
+          /* @__PURE__ */ jsx(Link, { href: "/contact", children: isArabic ? "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627" : isFrench ? "Contacter Interpanco" : "Contact Interpanco" })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("p", { children: isArabic ? "\u0645\u0639\u0644\u0648\u0645\u0627\u062A" : isFrench ? "Informations" : "Information" }),
+          /* @__PURE__ */ jsx("a", { href: "#product-details", children: isArabic ? "\u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A" : isFrench ? "Sp\xE9cifications et \xE9quipements" : "Specifications & equipment" }),
+          /* @__PURE__ */ jsx("a", { href: "#product-details", children: isArabic ? "\u0627\u0644\u0639\u0646\u0627\u064A\u0629 \u0628\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0642\u064A\u0627\u062F\u0629" : isFrench ? "Batterie et conduite" : "Battery & riding care" }),
+          /* @__PURE__ */ jsx("a", { href: "#product-details", children: copy2.cashTitle }),
+          /* @__PURE__ */ jsx(Link, { href: "/admin", children: isArabic ? "\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A" : isFrench ? "Gestion des produits" : "Product management" })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "product-footer__newsletter", children: [
+        /* @__PURE__ */ jsx("p", { children: isArabic ? "\u0627\u0628\u0642\u064E \u0639\u0644\u0649 \u062A\u0648\u0627\u0635\u0644" : isFrench ? "Rester en contact" : "Stay connected" }),
+        /* @__PURE__ */ jsx("h2", { children: isArabic ? "\u0623\u062E\u0628\u0627\u0631 \u0645\u062A\u0641\u0631\u0642\u0629\n\u0645\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648." : isFrench ? "Quelques nouvelles\nd\u2019Interpanco." : "Occasional notes\nfrom Interpanco." }),
+        /* @__PURE__ */ jsx(NewsletterSignup, { locale, compact: true })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "product-footer__base", children: [
+        /* @__PURE__ */ jsx("span", { children: "\xA9 2026 Interpanco" }),
+        /* @__PURE__ */ jsx("span", { children: isArabic ? "\u062A\u0646\u0642\u0644 \u064A\u0648\u0645\u064A. \u0627\u062E\u062A\u0631 \u0628\u0639\u0646\u0627\u064A\u0629." : isFrench ? "La mobilit\xE9 au quotidien. Choisissez avec soin." : "Everyday mobility. Choose with care." })
+      ] })
+    ] }),
+    bagOpen && /* @__PURE__ */ jsx("div", { className: "detail-bag-modal", role: "dialog", "aria-modal": "true", children: /* @__PURE__ */ jsxs("div", { children: [
+      /* @__PURE__ */ jsx("button", { type: "button", className: "detail-bag-modal__close", onClick: () => setBagOpen(false), children: locale === "ar" ? "\u0625\u063A\u0644\u0627\u0642" : "Close" }),
+      /* @__PURE__ */ jsx("span", { children: /* @__PURE__ */ jsx(Check, { size: 21 }) }),
+      /* @__PURE__ */ jsx("p", { className: "detail-kicker", children: copy2.added }),
+      /* @__PURE__ */ jsx("h2", { children: product.name }),
+      /* @__PURE__ */ jsxs("small", { children: [
+        selectedColor.name,
+        " / ",
+        copy2.quantity,
+        " ",
+        quantity
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "detail-bag-modal__summary", children: [
+        /* @__PURE__ */ jsx("img", { src: selectedColor.image, alt: "" }),
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("b", { children: product.name }),
+          /* @__PURE__ */ jsx("p", { children: selectedColor.name }),
+          /* @__PURE__ */ jsx("strong", { children: product.price })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs("button", { type: "button", className: "detail-bag-modal__checkout", onClick: () => {
+        setBagOpen(false);
+        setDirectOrderOpen(true);
+        setRequestSent(false);
+      }, children: [
+        copy2.continueCod,
+        " ",
+        /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+      ] }),
+      /* @__PURE__ */ jsx("button", { type: "button", className: "detail-bag-modal__continue", onClick: () => setBagOpen(false), children: copy2.keepBrowsing })
+    ] }) })
+  ] });
+}
+var MAX_PRODUCT_IMAGE_BYTES = 24e5;
+var MAX_DIMENSION = 2400;
+var JPEG_QUALITIES = [0.9, 0.84, 0.78, 0.72, 0.66, 0.6, 0.54];
+function readAsDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("The image could not be read."));
+    reader.onerror = () => reject(new Error("The image could not be read."));
+    reader.readAsDataURL(blob);
+  });
+}
+function loadImage(file) {
+  if (typeof createImageBitmap === "function") {
+    return createImageBitmap(file).then((bitmap) => ({ source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() }));
+  }
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    image.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve({ source: image, width: image.naturalWidth, height: image.naturalHeight });
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("The image could not be decoded. Please choose a JPEG, PNG, or WebP photo."));
+    };
+    image.src = objectUrl;
+  });
+}
+function canvasBlob(canvas, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("The image could not be compressed.")), "image/jpeg", quality);
+  });
+}
+function jpegFileName(name) {
+  const withoutExtension = name.replace(/\.[^.]+$/, "") || "product-image";
+  return `${withoutExtension}.jpg`;
+}
+async function prepareProductImage(file) {
+  if (file.size <= MAX_PRODUCT_IMAGE_BYTES) {
+    return {
+      fileName: file.name,
+      contentType: file.type,
+      data: await readAsDataUrl(file),
+      originalBytes: file.size,
+      finalBytes: file.size,
+      compressed: false
+    };
+  }
+  const image = await loadImage(file);
+  let scale = Math.min(1, MAX_DIMENSION / Math.max(image.width, image.height));
+  try {
+    for (let pass = 0; pass < 5; pass += 1) {
+      const width = Math.max(1, Math.round(image.width * scale));
+      const height = Math.max(1, Math.round(image.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Your browser cannot prepare this image.");
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(image.source, 0, 0, width, height);
+      for (const quality of JPEG_QUALITIES) {
+        const blob = await canvasBlob(canvas, quality);
+        if (blob.size <= MAX_PRODUCT_IMAGE_BYTES) {
+          return {
+            fileName: jpegFileName(file.name),
+            contentType: "image/jpeg",
+            data: await readAsDataUrl(blob),
+            originalBytes: file.size,
+            finalBytes: blob.size,
+            compressed: true
+          };
+        }
+      }
+      scale *= 0.82;
+    }
+  } finally {
+    image.close?.();
+  }
+  throw new Error("This photo is still too large after automatic compression. Please choose a smaller image.");
+}
+var imageTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+var defaultAnnouncementForm = { enabled: true, messages: ["Cash on Delivery available", "Electric scooters for everyday rides", "Interpanco / electric mobility"], backgroundColor: "#3d513d", textColor: "#f6f5f2", fontStyle: "mono", rotationSeconds: 4 };
+var blankForm = (displayOrder = 1) => ({ slug: "", name: "", category: "", price: "", was: "", tag: "", image: "", gallery: "", colors: "", description: "", highlights: "", published: true, displayOrder: String(displayOrder) });
+var slugify = (value) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+var lines = (value) => value.split("\n").map((item) => item.trim()).filter(Boolean);
+var formFromItem = (item) => ({ id: item.id, slug: item.slug, name: item.name, category: item.category, price: item.price, was: item.was ?? "", tag: item.tag ?? "", image: item.image, gallery: item.gallery.join("\n"), colors: item.colors.map((color) => `${color.name} | ${color.color} | ${color.image}`).join("\n"), description: item.description, highlights: item.highlights.join("\n"), published: item.published, displayOrder: String(item.displayOrder) });
+function OwnerLogin() {
+  const utils = trpc.useUtils();
+  const login = trpc.adminAuth.login.useMutation({ onSuccess: async () => {
+    await utils.adminAuth.status.invalidate();
+  } });
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
+    /* @__PURE__ */ jsxs(Link, { href: "/", className: "admin-back", children: [
+      /* @__PURE__ */ jsx(ArrowLeft, { size: 15 }),
+      " Back to storefront"
+    ] }),
+    /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Private catalog desk" }),
+    /* @__PURE__ */ jsxs("h1", { children: [
+      "Sign in to",
+      /* @__PURE__ */ jsx("br", {}),
+      /* @__PURE__ */ jsx("em", { children: "manage Interpanco." })
+    ] }),
+    /* @__PURE__ */ jsx("p", { children: "Use the owner email and password stored securely in Vercel. This access is separate from Manus and is not saved in GitHub." }),
+    /* @__PURE__ */ jsxs("form", { className: "admin-login", onSubmit: (event) => {
+      event.preventDefault();
+      login.mutate({ email, password });
+    }, children: [
+      /* @__PURE__ */ jsxs("label", { children: [
+        "Owner email",
+        /* @__PURE__ */ jsx("input", { required: true, type: "email", autoComplete: "username", value: email, onChange: (event) => setEmail(event.target.value) })
+      ] }),
+      /* @__PURE__ */ jsxs("label", { children: [
+        "Password",
+        /* @__PURE__ */ jsx("input", { required: true, type: "password", autoComplete: "current-password", value: password, onChange: (event) => setPassword(event.target.value) })
+      ] }),
+      login.error && /* @__PURE__ */ jsx("p", { className: "admin-error", children: login.error.message }),
+      /* @__PURE__ */ jsxs("button", { className: "admin-primary", disabled: login.isPending, type: "submit", children: [
+        /* @__PURE__ */ jsx(LockKeyhole, { size: 15 }),
+        " ",
+        login.isPending ? "Signing in\u2026" : "Open catalog desk"
+      ] })
+    ] })
+  ] });
+}
+function Admin() {
+  const authStatus = trpc.adminAuth.status.useQuery(void 0, { retry: false });
+  const isAdmin = Boolean(authStatus.data?.signedIn);
+  const configuration = authStatus.data?.configuration;
+  const incompleteConfiguration = configuration ? [
+    !configuration.email && "ADMIN_EMAIL",
+    !configuration.password && "ADMIN_PASSWORD",
+    !configuration.sessionSecret && "ADMIN_SESSION_SECRET"
+  ].filter((item) => Boolean(item)) : [];
+  const catalogQuery = trpc.catalog.adminList.useQuery(void 0, { enabled: isAdmin, retry: false });
+  const announcementQuery = trpc.announcements.publicConfig.useQuery();
+  const subscribersQuery = trpc.newsletter.adminList.useQuery(void 0, { enabled: isAdmin, retry: false });
+  const [form, setForm] = useState(blankForm());
+  const [creatingFirst, setCreatingFirst] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [preparingImage, setPreparingImage] = useState(false);
+  const [announcementForm, setAnnouncementForm] = useState(defaultAnnouncementForm);
+  const utils = trpc.useUtils();
+  const refresh = async () => utils.catalog.adminList.invalidate();
+  const createItem = trpc.catalog.create.useMutation({ onSuccess: async (item) => {
+    await refresh();
+    setForm(formFromItem(item));
+    setCreatingFirst(false);
+    setNotice("Product added to the catalog.");
+  } });
+  const updateItem = trpc.catalog.update.useMutation({ onSuccess: async (item) => {
+    await refresh();
+    setForm(formFromItem(item));
+    setNotice("Catalog changes saved.");
+  } });
+  const removeItem = trpc.catalog.remove.useMutation({ onSuccess: async () => {
+    await refresh();
+    setForm(blankForm());
+    setNotice("Product removed from the catalog.");
+  } });
+  const uploadImage = trpc.catalog.uploadImage.useMutation({ onSuccess: ({ url }) => {
+    setForm((current) => ({ ...current, image: url, gallery: current.gallery.trim() ? current.gallery : url }));
+    setNotice("Image uploaded to Interpanco storage. Save the product to publish it.");
+  }, onError: (error) => setNotice(`Upload failed: ${error.message} You can try the image again; no external image website is required.`) });
+  const importCatalog = trpc.catalog.importCurrentCatalog.useMutation({ onSuccess: async (items2) => {
+    await refresh();
+    if (items2[0]) setForm(formFromItem(items2[0]));
+    setCreatingFirst(false);
+    setNotice("Current product catalog imported. You can now edit each product.");
+  } });
+  const saveAnnouncement = trpc.announcements.update.useMutation({ onSuccess: (config) => {
+    setAnnouncementForm(config);
+    setNotice("Announcement bar saved.");
+  } });
+  const unsubscribe = trpc.newsletter.adminUnsubscribe.useMutation({ onSuccess: async (result) => {
+    await utils.newsletter.adminList.invalidate();
+    setNotice(`${result.email} marked unsubscribed.`);
+  } });
+  const logout = trpc.adminAuth.logout.useMutation({ onSuccess: async () => {
+    await utils.adminAuth.status.invalidate();
+  } });
+  useEffect(() => {
+    if (announcementQuery.data) setAnnouncementForm(announcementQuery.data);
+  }, [announcementQuery.data]);
+  const setField = (field, value) => setForm((current) => ({ ...current, [field]: value }));
+  const handleImageUpload = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!imageTypes.includes(file.type)) {
+      setNotice("Choose a JPEG, PNG, WebP, or AVIF image.");
+      return;
+    }
+    setPreparingImage(true);
+    setNotice(file.size > MAX_PRODUCT_IMAGE_BYTES ? "Preparing a smaller high-quality copy of your photo\u2026" : "Preparing image\u2026");
+    try {
+      const prepared = await prepareProductImage(file);
+      uploadImage.mutate({ fileName: prepared.fileName, contentType: prepared.contentType, data: prepared.data }, {
+        onSuccess: () => setNotice(prepared.compressed ? `Image compressed to ${(prepared.finalBytes / 1e6).toFixed(2)} MB and uploaded to Interpanco storage. Save the product to publish it.` : "Image uploaded to Interpanco storage. Save the product to publish it.")
+      });
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "The image could not be prepared. Please try again.");
+    } finally {
+      setPreparingImage(false);
+    }
+  };
+  const submit = (event) => {
+    event.preventDefault();
+    const colors = lines(form.colors).map((line) => {
+      const [name, color, image] = line.split("|").map((value) => value.trim());
+      return { name: name || "Graphite", color: color || "#343b3e", image: image || form.image };
+    });
+    const item = { slug: form.slug || slugify(form.name), name: form.name, category: form.category, price: form.price, was: form.was || void 0, tag: form.tag || void 0, image: form.image, gallery: lines(form.gallery).length ? lines(form.gallery) : [form.image], colors, swatches: colors.map((color) => color.color), description: form.description, highlights: lines(form.highlights), published: form.published, displayOrder: Number(form.displayOrder) || 0 };
+    if (form.id) updateItem.mutate({ id: form.id, item });
+    else createItem.mutate(item);
+  };
+  if (authStatus.isLoading) return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
+    /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Interpanco / Admin" }),
+    /* @__PURE__ */ jsxs("h1", { children: [
+      "Opening the",
+      /* @__PURE__ */ jsx("br", {}),
+      /* @__PURE__ */ jsx("em", { children: "catalog ledger." })
+    ] })
+  ] });
+  if (!authStatus.data?.configured) return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
+    /* @__PURE__ */ jsxs(Link, { href: "/", className: "admin-back", children: [
+      /* @__PURE__ */ jsx(ArrowLeft, { size: 15 }),
+      " Back to storefront"
+    ] }),
+    /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Private catalog desk" }),
+    /* @__PURE__ */ jsxs("h1", { children: [
+      "One secure",
+      /* @__PURE__ */ jsx("br", {}),
+      /* @__PURE__ */ jsx("em", { children: "step remains." })
+    ] }),
+    /* @__PURE__ */ jsx("p", { children: incompleteConfiguration.length ? /* @__PURE__ */ jsxs(Fragment, { children: [
+      "Interpanco cannot read a valid Production value for ",
+      /* @__PURE__ */ jsx("code", { children: incompleteConfiguration.join(", ") }),
+      ". In the ",
+      /* @__PURE__ */ jsx("strong", { children: "panco-storefront" }),
+      " Vercel project, save it as a Production environment value and redeploy. The password must be at least 12 characters and the session secret at least 32 characters."
+    ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+      "Before first sign-in, add ",
+      /* @__PURE__ */ jsx("code", { children: "ADMIN_EMAIL" }),
+      ", ",
+      /* @__PURE__ */ jsx("code", { children: "ADMIN_PASSWORD" }),
+      ", and ",
+      /* @__PURE__ */ jsx("code", { children: "ADMIN_SESSION_SECRET" }),
+      " as encrypted environment values in the Interpanco Vercel project. Use a password of at least 12 characters and a random session value of at least 32 characters. Do not place either value in GitHub."
+    ] }) })
+  ] });
+  if (!isAdmin) return /* @__PURE__ */ jsx(OwnerLogin, {});
+  if (catalogQuery.isLoading) return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
+    /* @__PURE__ */ jsxs(Link, { href: "/", className: "admin-back", children: [
+      /* @__PURE__ */ jsx(ArrowLeft, { size: 15 }),
+      " Back to storefront"
+    ] }),
+    /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Private catalog desk" }),
+    /* @__PURE__ */ jsxs("h1", { children: [
+      "Opening the",
+      /* @__PURE__ */ jsx("br", {}),
+      /* @__PURE__ */ jsx("em", { children: "product catalog." })
+    ] })
+  ] });
+  if (catalogQuery.error) {
+    const needsSchema = /catalog_items|does not exist|doesn't exist|table.*not found/i.test(catalogQuery.error.message);
+    return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
+      /* @__PURE__ */ jsxs(Link, { href: "/", className: "admin-back", children: [
+        /* @__PURE__ */ jsx(ArrowLeft, { size: 15 }),
+        " Back to storefront"
+      ] }),
+      /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Private catalog desk" }),
+      /* @__PURE__ */ jsx("h1", { children: needsSchema ? /* @__PURE__ */ jsxs(Fragment, { children: [
+        "One database",
+        /* @__PURE__ */ jsx("br", {}),
+        /* @__PURE__ */ jsx("em", { children: "setup remains." })
+      ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+        "The ledger",
+        /* @__PURE__ */ jsx("br", {}),
+        /* @__PURE__ */ jsx("em", { children: "is unavailable." })
+      ] }) }),
+      needsSchema ? /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("p", { children: "Interpanco can reach your Production database, but its product tables have not been installed yet. On a computer, open your TiDB Cloud SQL Editor, select the database used by Interpanco, then run the downloaded setup file once. Return here and tap Try again." }),
+        /* @__PURE__ */ jsxs("a", { className: "admin-primary", href: "/panco-tidb-schema.sql", download: true, children: [
+          "Download database setup ",
+          /* @__PURE__ */ jsx(ChevronRight, { size: 16 })
+        ] })
+      ] }) : /* @__PURE__ */ jsx("p", { children: catalogQuery.error.message }),
+      /* @__PURE__ */ jsxs("button", { type: "button", className: "admin-secondary", onClick: () => catalogQuery.refetch(), children: [
+        "Try again ",
+        /* @__PURE__ */ jsx(ChevronRight, { size: 16 })
+      ] })
+    ] });
+  }
+  const items = catalogQuery.data ?? [];
+  const saving = createItem.isPending || updateItem.isPending || removeItem.isPending || importCatalog.isPending || uploadImage.isPending || saveAnnouncement.isPending || preparingImage;
+  const mutationError = createItem.error ?? updateItem.error ?? removeItem.error ?? importCatalog.error ?? uploadImage.error ?? saveAnnouncement.error ?? unsubscribe.error;
+  const subscribers = subscribersQuery.data ?? [];
+  return /* @__PURE__ */ jsxs("main", { className: "admin-shell", children: [
+    /* @__PURE__ */ jsxs("header", { className: "admin-header", children: [
+      /* @__PURE__ */ jsxs(Link, { href: "/", className: "admin-brand", children: [
+        /* @__PURE__ */ jsx("span", { children: "I" }),
+        " Interpanco"
+      ] }),
+      /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsx("p", { children: "Catalog desk / owner access" }),
+        /* @__PURE__ */ jsx("button", { type: "button", onClick: () => logout.mutate(), "aria-label": "Sign out", children: /* @__PURE__ */ jsx(LogOut, { size: 16 }) })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("section", { className: "admin-intro", children: [
+      /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Private catalog desk" }),
+        /* @__PURE__ */ jsxs("h1", { children: [
+          "Products,",
+          /* @__PURE__ */ jsx("br", {}),
+          /* @__PURE__ */ jsx("em", { children: "ready for the road." })
+        ] }),
+        /* @__PURE__ */ jsx("p", { children: "Add new scooter products, update supplier-confirmed details, control publication, and review consented newsletter subscribers." })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "admin-intro__meta", children: [
+        /* @__PURE__ */ jsxs("span", { children: [
+          /* @__PURE__ */ jsx(ClipboardList, { size: 17 }),
+          " ",
+          items.length,
+          " managed products"
+        ] }),
+        /* @__PURE__ */ jsxs("span", { children: [
+          /* @__PURE__ */ jsx(Check, { size: 17 }),
+          " Owner-only access"
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("section", { className: "admin-announcement", children: [
+      /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Announcement bar" }),
+        /* @__PURE__ */ jsxs("h2", { children: [
+          "Messages in",
+          /* @__PURE__ */ jsx("br", {}),
+          /* @__PURE__ */ jsx("em", { children: "motion." })
+        ] }),
+        /* @__PURE__ */ jsx("p", { children: "These messages rotate above the storefront navigation. Add one message or as many as you need." })
+      ] }),
+      /* @__PURE__ */ jsxs("form", { onSubmit: (event) => {
+        event.preventDefault();
+        saveAnnouncement.mutate({ ...announcementForm, messages: announcementForm.messages.map((message) => message.trim()).filter(Boolean) });
+      }, children: [
+        /* @__PURE__ */ jsxs("label", { className: "admin-toggle", children: [
+          "Show announcement bar",
+          /* @__PURE__ */ jsxs("span", { children: [
+            /* @__PURE__ */ jsx("input", { type: "checkbox", checked: announcementForm.enabled, onChange: (event) => setAnnouncementForm((current) => ({ ...current, enabled: event.target.checked })) }),
+            " Visible to customers"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "admin-announcement__appearance", children: [
+          /* @__PURE__ */ jsxs("label", { children: [
+            "Bar color",
+            /* @__PURE__ */ jsx("input", { type: "color", value: announcementForm.backgroundColor, onChange: (event) => setAnnouncementForm((current) => ({ ...current, backgroundColor: event.target.value })) })
+          ] }),
+          /* @__PURE__ */ jsxs("label", { children: [
+            "Text color",
+            /* @__PURE__ */ jsx("input", { type: "color", value: announcementForm.textColor, onChange: (event) => setAnnouncementForm((current) => ({ ...current, textColor: event.target.value })) })
+          ] }),
+          /* @__PURE__ */ jsxs("label", { children: [
+            "Font",
+            /* @__PURE__ */ jsxs("select", { value: announcementForm.fontStyle, onChange: (event) => setAnnouncementForm((current) => ({ ...current, fontStyle: event.target.value })), children: [
+              /* @__PURE__ */ jsx("option", { value: "mono", children: "Studio mono" }),
+              /* @__PURE__ */ jsx("option", { value: "serif", children: "Editorial serif" }),
+              /* @__PURE__ */ jsx("option", { value: "sans", children: "Clean sans" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs("label", { children: [
+            "Change every (seconds)",
+            /* @__PURE__ */ jsx("input", { type: "number", min: "2", max: "20", value: announcementForm.rotationSeconds, onChange: (event) => setAnnouncementForm((current) => ({ ...current, rotationSeconds: Number(event.target.value) || 4 })) })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx("div", { className: "admin-announcement__messages", children: announcementForm.messages.map((message, index2) => /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("input", { "aria-label": `Announcement message ${index2 + 1}`, value: message, onChange: (event) => setAnnouncementForm((current) => ({ ...current, messages: current.messages.map((item, itemIndex) => itemIndex === index2 ? event.target.value : item) })), placeholder: "Announcement message" }),
+          /* @__PURE__ */ jsx("button", { type: "button", disabled: announcementForm.messages.length === 1, onClick: () => setAnnouncementForm((current) => ({ ...current, messages: current.messages.filter((_, itemIndex) => itemIndex !== index2) })), children: "Remove" })
+        ] }, index2)) }),
+        /* @__PURE__ */ jsxs("div", { className: "admin-announcement__actions", children: [
+          /* @__PURE__ */ jsxs("button", { type: "button", className: "admin-secondary", disabled: announcementForm.messages.length >= 12, onClick: () => setAnnouncementForm((current) => ({ ...current, messages: [...current.messages, ""] })), children: [
+            /* @__PURE__ */ jsx(Plus, { size: 15 }),
+            " Add message"
+          ] }),
+          /* @__PURE__ */ jsxs("button", { className: "admin-primary", type: "submit", disabled: saving, children: [
+            saveAnnouncement.isPending ? "Saving\u2026" : "Save announcement bar",
+            " ",
+            /* @__PURE__ */ jsx(Save, { size: 15 })
+          ] })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("section", { className: "admin-announcement admin-subscribers", children: [
+      /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Newsletter list" }),
+        /* @__PURE__ */ jsxs("h2", { children: [
+          "Consented",
+          /* @__PURE__ */ jsx("br", {}),
+          /* @__PURE__ */ jsx("em", { children: "correspondence." })
+        ] }),
+        /* @__PURE__ */ jsx("p", { children: "Subscribers opt in from the public site. This desk records consent and can stop future email; it does not send campaigns automatically." })
+      ] }),
+      /* @__PURE__ */ jsx("div", { children: subscribersQuery.isLoading ? /* @__PURE__ */ jsx("p", { children: "Opening the subscriber list\u2026" }) : subscribersQuery.error ? /* @__PURE__ */ jsx("p", { className: "admin-error", children: subscribersQuery.error.message }) : /* @__PURE__ */ jsx("div", { className: "admin-subscriber-list", children: subscribers.length ? subscribers.map((subscriber) => /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsxs("span", { children: [
+          /* @__PURE__ */ jsx(Mail, { size: 14 }),
+          " ",
+          subscriber.email
+        ] }),
+        /* @__PURE__ */ jsx("small", { children: subscriber.status }),
+        subscriber.status === "subscribed" && /* @__PURE__ */ jsx("button", { type: "button", className: "admin-secondary", disabled: unsubscribe.isPending, onClick: () => unsubscribe.mutate({ email: subscriber.email }), children: "Unsubscribe" })
+      ] }, subscriber.id)) : /* @__PURE__ */ jsx("p", { children: "No newsletter subscribers yet." }) }) })
+    ] }),
+    items.length === 0 && !creatingFirst ? /* @__PURE__ */ jsxs("section", { className: "admin-import", children: [
+      /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsx(PackagePlus, { size: 27 }),
+        /* @__PURE__ */ jsxs("h2", { children: [
+          "Start your scooter catalog",
+          /* @__PURE__ */ jsx("br", {}),
+          "your way."
+        ] }),
+        /* @__PURE__ */ jsx("p", { children: "Create your first product from scratch, or import the current catalog to edit its products." })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "admin-import__actions", children: [
+        /* @__PURE__ */ jsxs("button", { className: "admin-secondary", type: "button", disabled: saving, onClick: () => {
+          setCreatingFirst(true);
+          setForm(blankForm(1));
+          setNotice("");
+        }, children: [
+          "Create first product ",
+          /* @__PURE__ */ jsx(Plus, { size: 16 })
+        ] }),
+        /* @__PURE__ */ jsxs("button", { className: "admin-primary", type: "button", disabled: saving, onClick: () => importCatalog.mutate(), children: [
+          saving ? "Importing\u2026" : "Import current catalog",
+          " ",
+          /* @__PURE__ */ jsx(ChevronRight, { size: 16 })
+        ] })
+      ] })
+    ] }) : /* @__PURE__ */ jsxs("section", { className: "admin-workspace", children: [
+      items.length > 0 && /* @__PURE__ */ jsxs("aside", { className: "admin-list", children: [
+        /* @__PURE__ */ jsxs("div", { className: "admin-list__head", children: [
+          /* @__PURE__ */ jsx("p", { children: "Catalog products" }),
+          /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => {
+            setCreatingFirst(false);
+            setForm(blankForm(Math.max(0, ...items.map((item) => item.displayOrder)) + 1));
+            setNotice("");
+          }, children: [
+            /* @__PURE__ */ jsx(Plus, { size: 15 }),
+            " New product"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx("div", { className: "admin-list__items", children: items.map((item) => /* @__PURE__ */ jsxs("button", { type: "button", className: form.id === item.id ? "is-selected" : "", onClick: () => {
+          setCreatingFirst(false);
+          setForm(formFromItem(item));
+          setNotice("");
+        }, children: [
+          /* @__PURE__ */ jsx("img", { src: item.image, alt: "" }),
+          /* @__PURE__ */ jsxs("span", { children: [
+            /* @__PURE__ */ jsx("b", { children: item.name }),
+            /* @__PURE__ */ jsxs("small", { children: [
+              item.published ? "Published" : "Draft",
+              " / ",
+              item.category
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx(Pencil, { size: 14 })
+        ] }, item.id)) })
+      ] }),
+      /* @__PURE__ */ jsxs("section", { className: "admin-editor", children: [
+        /* @__PURE__ */ jsxs("div", { className: "admin-editor__head", children: [
+          /* @__PURE__ */ jsxs("div", { children: [
+            /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: form.id ? "Edit product" : "New product" }),
+            /* @__PURE__ */ jsx("h2", { children: form.name || "Untitled product" })
+          ] }),
+          form.id && /* @__PURE__ */ jsxs("button", { className: "admin-delete", type: "button", disabled: saving, onClick: () => {
+            if (window.confirm(`Remove ${form.name} from the catalog?`)) removeItem.mutate({ id: form.id });
+          }, children: [
+            /* @__PURE__ */ jsx(Trash2, { size: 15 }),
+            " Remove"
+          ] })
+        ] }),
+        notice && /* @__PURE__ */ jsx("p", { className: "admin-notice", children: notice }),
+        mutationError && /* @__PURE__ */ jsx("p", { className: "admin-error", children: mutationError.message }),
+        !form.id && /* @__PURE__ */ jsx("p", { className: "admin-notice", children: "Starter prices and images are illustrative only. Replace them with confirmed supplier details before publishing; no specifications or sale claims are implied." }),
+        /* @__PURE__ */ jsxs("form", { onSubmit: submit, className: "admin-form", children: [
+          /* @__PURE__ */ jsxs("div", { className: "admin-form__grid", children: [
+            /* @__PURE__ */ jsxs("label", { children: [
+              "Product name",
+              /* @__PURE__ */ jsx("input", { required: true, value: form.name, onChange: (event) => {
+                setField("name", event.target.value);
+                if (!form.slug) setField("slug", slugify(event.target.value));
+              }, placeholder: "Example: Interpanco Urban" })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { children: [
+              "Slug",
+              /* @__PURE__ */ jsx("input", { required: true, value: form.slug, onChange: (event) => setField("slug", slugify(event.target.value)), placeholder: "panco-urban" })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { children: [
+              "Category",
+              /* @__PURE__ */ jsx("input", { required: true, value: form.category, onChange: (event) => setField("category", event.target.value), placeholder: "Urban electric scooter" })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { children: [
+              "Price",
+              /* @__PURE__ */ jsx("input", { required: true, value: form.price, onChange: (event) => setField("price", event.target.value), placeholder: "2,490 MAD" })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { children: [
+              "Previous price ",
+              /* @__PURE__ */ jsx("small", { children: "Optional" }),
+              /* @__PURE__ */ jsx("input", { value: form.was, onChange: (event) => setField("was", event.target.value), placeholder: "Leave blank unless verified" })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { children: [
+              "Tag ",
+              /* @__PURE__ */ jsx("small", { children: "Optional" }),
+              /* @__PURE__ */ jsx("input", { value: form.tag, onChange: (event) => setField("tag", event.target.value), placeholder: "Preview model" })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "admin-span-two admin-image-field", children: [
+              /* @__PURE__ */ jsx("label", { htmlFor: "primary-image-url", children: "Primary image URL" }),
+              /* @__PURE__ */ jsxs("div", { className: "admin-image-field__controls", children: [
+                /* @__PURE__ */ jsx("input", { id: "primary-image-url", required: true, value: form.image, onChange: (event) => setField("image", event.target.value), placeholder: "https://\u2026 or upload below" }),
+                /* @__PURE__ */ jsxs("label", { className: "admin-secondary admin-upload-button", htmlFor: "primary-image-upload", children: [
+                  /* @__PURE__ */ jsx(Upload, { size: 15 }),
+                  " ",
+                  preparingImage ? "Preparing image\u2026" : uploadImage.isPending ? "Uploading to Interpanco\u2026" : "Upload to Interpanco storage"
+                ] }),
+                /* @__PURE__ */ jsx("input", { className: "admin-upload-input", id: "primary-image-upload", type: "file", accept: imageTypes.join(","), onChange: handleImageUpload, disabled: saving })
+              ] }),
+              form.image && /* @__PURE__ */ jsx("img", { className: "admin-image-preview", src: form.image, alt: "Primary product preview" })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { children: [
+              "Display order",
+              /* @__PURE__ */ jsx("input", { required: true, type: "number", min: "0", value: form.displayOrder, onChange: (event) => setField("displayOrder", event.target.value) })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { className: "admin-toggle", children: [
+              "Visibility",
+              /* @__PURE__ */ jsxs("span", { children: [
+                /* @__PURE__ */ jsx("input", { type: "checkbox", checked: form.published, onChange: (event) => setField("published", event.target.checked) }),
+                " Publish to storefront"
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { className: "admin-span-two", children: [
+              "Gallery image URLs ",
+              /* @__PURE__ */ jsx("small", { children: "One URL per line" }),
+              /* @__PURE__ */ jsx("textarea", { required: true, value: form.gallery, onChange: (event) => setField("gallery", event.target.value), placeholder: "https://\u2026" })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { className: "admin-span-two", children: [
+              "Color variants ",
+              /* @__PURE__ */ jsx("small", { children: "One per line: Name | #hex | image URL" }),
+              /* @__PURE__ */ jsx("textarea", { value: form.colors, onChange: (event) => setField("colors", event.target.value), placeholder: "Graphite | #343b3e | https://\u2026" })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { className: "admin-span-two", children: [
+              "Description and product details",
+              /* @__PURE__ */ jsx("textarea", { required: true, value: form.description, onChange: (event) => setField("description", event.target.value), placeholder: "Describe the model using confirmed supplier information\u2026" })
+            ] }),
+            /* @__PURE__ */ jsxs("label", { className: "admin-span-two", children: [
+              "Specifications & highlights ",
+              /* @__PURE__ */ jsx("small", { children: "One detail per line; use confirmed model information only" }),
+              /* @__PURE__ */ jsx("textarea", { required: true, value: form.highlights, onChange: (event) => setField("highlights", event.target.value), placeholder: "Confirm model-specific equipment with supplier" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "admin-form__foot", children: [
+            /* @__PURE__ */ jsx("p", { children: "Product photos are resized proportionally and compressed before upload. No external image-hosting website is needed." }),
+            /* @__PURE__ */ jsxs("button", { className: "admin-primary", type: "submit", disabled: saving, children: [
+              saving ? "Saving\u2026" : form.id ? "Save product changes" : "Add product",
+              " ",
+              /* @__PURE__ */ jsx(Save, { size: 15 })
+            ] })
+          ] })
+        ] })
+      ] })
+    ] })
+  ] });
+}
+var contactCopy = {
+  en: { eyebrow: "Interpanco customer care", title: "Let\u2019s make the\nright ride simple.", intro: "For a scooter question, model details, or an order inquiry, write to the Interpanco team directly.", formTitle: "Send a note", name: "Full name", email: "Email address", topic: "Topic", message: "Your message", submit: "Send to Interpanco", sent: "Message received.", sentNote: "Your note has reached the Interpanco team. We\u2019ll help confirm the model and details you asked about.", back: "Back to scooters", priceInquiry: "Price and availability", priceMessage: (name) => `Please confirm the current price and availability of ${name}.`, topics: ["Order question", "Price and availability", "Model specifications", "Battery and riding care", "General inquiry"] },
+  fr: { eyebrow: "Service client Interpanco", title: "Choisissons\nle bon trajet.", intro: "Pour une question sur une trottinette, les d\xE9tails d\u2019un mod\xE8le ou une commande, \xE9crivez directement \xE0 l\u2019\xE9quipe Interpanco.", formTitle: "Envoyer un message", name: "Nom complet", email: "Adresse e-mail", topic: "Sujet", message: "Votre message", submit: "Envoyer \xE0 Interpanco", sent: "Message re\xE7u.", sentNote: "Votre message est arriv\xE9 chez Interpanco. Nous vous aiderons \xE0 confirmer le mod\xE8le et les d\xE9tails demand\xE9s.", back: "Retour aux trottinettes", priceInquiry: "Prix et disponibilit\xE9", priceMessage: (name) => `Veuillez confirmer le prix actuel et la disponibilit\xE9 de ${name}.`, topics: ["Question de commande", "Prix et disponibilit\xE9", "Sp\xE9cifications du mod\xE8le", "Batterie et conduite", "Demande g\xE9n\xE9rale"] },
+  ar: { eyebrow: "\u062E\u062F\u0645\u0629 \u0639\u0645\u0644\u0627\u0621 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648", title: "\u0644\u0646\u062C\u0639\u0644 \u0627\u062E\u062A\u064A\u0627\u0631\n\u0627\u0644\u0645\u0634\u0648\u0627\u0631 \u0623\u0633\u0647\u0644.", intro: "\u0644\u0633\u0624\u0627\u0644 \u0639\u0646 \u0633\u0643\u0648\u062A\u0631 \u0623\u0648 \u062A\u0641\u0627\u0635\u064A\u0644 \u0637\u0631\u0627\u0632 \u0623\u0648 \u0637\u0644\u0628\u060C \u0627\u0643\u062A\u0628 \u0645\u0628\u0627\u0634\u0631\u0629 \u0625\u0644\u0649 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.", formTitle: "\u0623\u0631\u0633\u0644 \u0631\u0633\u0627\u0644\u0629", name: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644", email: "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A", topic: "\u0627\u0644\u0645\u0648\u0636\u0648\u0639", message: "\u0631\u0633\u0627\u0644\u062A\u0643", submit: "\u0625\u0631\u0633\u0627\u0644 \u0625\u0644\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648", sent: "\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0631\u0633\u0627\u0644\u062A\u0643.", sentNote: "\u0648\u0635\u0644\u062A \u0631\u0633\u0627\u0644\u062A\u0643 \u0625\u0644\u0649 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0633\u0646\u0633\u0627\u0639\u062F\u0643 \u0641\u064A \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062A\u064A \u062A\u0633\u0623\u0644 \u0639\u0646\u0647\u0627.", back: "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A", priceInquiry: "\u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062A\u0648\u0641\u0631", priceMessage: (name) => `\u064A\u0631\u062C\u0649 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u062D\u0627\u0644\u064A \u0648\u0645\u062F\u0649 \u062A\u0648\u0641\u0631 ${name}.`, topics: ["\u0633\u0624\u0627\u0644 \u0639\u0646 \u0637\u0644\u0628", "\u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062A\u0648\u0641\u0631", "\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0637\u0631\u0627\u0632", "\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0642\u064A\u0627\u062F\u0629", "\u0627\u0633\u062A\u0641\u0633\u0627\u0631 \u0639\u0627\u0645"] }
+};
+function Contact() {
+  const { locale, direction } = useLocale();
+  const copy2 = contactCopy[locale];
+  const { products } = useManagedCatalog();
+  const productSlug = new URLSearchParams(useSearch()).get("product");
+  const inquiryProduct = productSlug ? products.find((product) => product.slug === productSlug) : void 0;
+  const [sent, setSent] = useState(false);
+  const [topic, setTopic] = useState(copy2.topics[0]);
+  const [message, setMessage] = useState("");
+  const submit = trpc.contact.submit.useMutation({ onSuccess: () => setSent(true) });
+  useEffect(() => {
+    if (inquiryProduct) {
+      setTopic(copy2.priceInquiry);
+      setMessage(copy2.priceMessage(inquiryProduct.name));
+    } else {
+      setTopic((current) => copy2.topics.includes(current) ? current : copy2.topics[0]);
+      setMessage("");
+    }
+  }, [copy2, inquiryProduct?.slug, inquiryProduct?.name]);
+  return /* @__PURE__ */ jsxs("div", { className: "contact-page", dir: direction, children: [
+    /* @__PURE__ */ jsxs("div", { className: "contact-page__bar", children: [
+      /* @__PURE__ */ jsxs(Link, { href: "/", children: [
+        /* @__PURE__ */ jsx(ArrowLeft, { size: 14 }),
+        " ",
+        copy2.back
+      ] }),
+      /* @__PURE__ */ jsx("span", { children: locale === "ar" ? "\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u062A\u0627\u062D" : locale === "fr" ? "Paiement \xE0 la livraison disponible" : "Cash on Delivery available" }),
+      /* @__PURE__ */ jsx("span", { children: "Interpanco / Contact" })
+    ] }),
+    /* @__PURE__ */ jsxs("header", { className: "contact-page__nav", children: [
+      /* @__PURE__ */ jsx(Link, { href: "/", className: "contact-page__brand", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
+      /* @__PURE__ */ jsxs("nav", { children: [
+        /* @__PURE__ */ jsx(Link, { href: "/#shop", children: locale === "ar" ? "\u0627\u0644\u0645\u062A\u062C\u0631" : locale === "fr" ? "Boutique" : "Shop" }),
+        /* @__PURE__ */ jsx(Link, { href: "/#story", children: locale === "ar" ? "\u0639\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648" : locale === "fr" ? "\xC0 propos d\u2019Interpanco" : "About Interpanco" })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("main", { className: "contact-page__main", children: [
+      /* @__PURE__ */ jsxs("section", { className: "contact-page__intro", children: [
+        /* @__PURE__ */ jsx("p", { className: "detail-kicker", children: copy2.eyebrow }),
+        /* @__PURE__ */ jsx("h1", { children: copy2.title.split("\n").map((line) => /* @__PURE__ */ jsxs("span", { children: [
+          line,
+          /* @__PURE__ */ jsx("br", {})
+        ] }, line)) }),
+        /* @__PURE__ */ jsx("p", { children: copy2.intro }),
+        /* @__PURE__ */ jsxs("div", { className: "contact-page__notes", children: [
+          /* @__PURE__ */ jsxs("article", { children: [
+            /* @__PURE__ */ jsx(Mail, { size: 18 }),
+            /* @__PURE__ */ jsxs("div", { children: [
+              /* @__PURE__ */ jsx("b", { children: locale === "ar" ? "\u0631\u0633\u0627\u0644\u0629 \u0645\u0628\u0627\u0634\u0631\u0629" : locale === "fr" ? "Message direct" : "Direct message" }),
+              /* @__PURE__ */ jsx("span", { children: locale === "ar" ? "\u062A\u0635\u0644 \u0631\u0633\u0627\u0644\u062A\u0643 \u0625\u0644\u0649 \u0645\u0643\u062A\u0628 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648." : locale === "fr" ? "Votre message arrive directement au bureau Interpanco." : "Your note reaches the Interpanco desk directly." })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs("article", { children: [
+            /* @__PURE__ */ jsx(MessageSquareText, { size: 18 }),
+            /* @__PURE__ */ jsxs("div", { children: [
+              /* @__PURE__ */ jsx("b", { children: locale === "ar" ? "\u0631\u062F \u0645\u062F\u0631\u0648\u0633" : locale === "fr" ? "R\xE9ponse attentive" : "A considered reply" }),
+              /* @__PURE__ */ jsx("span", { children: locale === "ar" ? "\u0623\u0636\u0641 \u0631\u0642\u0645 \u0637\u0644\u0628\u0643 \u0625\u0630\u0627 \u0643\u0646\u062A \u062A\u0633\u0623\u0644 \u0639\u0646 \u0637\u0644\u0628 \u0642\u0627\u0626\u0645." : locale === "fr" ? "Ajoutez votre r\xE9f\xE9rence si votre message concerne une commande." : "Include an order reference if your note concerns an existing request." })
+            ] })
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsx("section", { className: "contact-page__form-card", children: sent ? /* @__PURE__ */ jsxs("div", { className: "contact-page__success", children: [
+        /* @__PURE__ */ jsx("span", { children: /* @__PURE__ */ jsx(Check, { size: 20 }) }),
+        /* @__PURE__ */ jsx("h2", { children: copy2.sent }),
+        /* @__PURE__ */ jsx("p", { children: copy2.sentNote }),
+        /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setSent(false), children: [
+          copy2.formTitle,
+          " ",
+          /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+        ] })
+      ] }) : /* @__PURE__ */ jsxs("form", { onSubmit: (event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        submit.mutate({ customerName: String(form.get("customerName") ?? ""), email: String(form.get("email") ?? ""), topic: String(form.get("topic") ?? ""), message: String(form.get("message") ?? "") });
+      }, children: [
+        /* @__PURE__ */ jsxs("p", { className: "contact-page__form-title", children: [
+          /* @__PURE__ */ jsx(Send, { size: 15 }),
+          " ",
+          copy2.formTitle
+        ] }),
+        /* @__PURE__ */ jsxs("label", { children: [
+          copy2.name,
+          /* @__PURE__ */ jsx("input", { required: true, name: "customerName", placeholder: copy2.name })
+        ] }),
+        /* @__PURE__ */ jsxs("label", { children: [
+          copy2.email,
+          /* @__PURE__ */ jsx("input", { required: true, type: "email", name: "email", placeholder: "name@example.com" })
+        ] }),
+        /* @__PURE__ */ jsxs("label", { children: [
+          copy2.topic,
+          /* @__PURE__ */ jsx("select", { name: "topic", value: topic, onChange: (event) => setTopic(event.target.value), children: copy2.topics.map((item) => /* @__PURE__ */ jsx("option", { children: item }, item)) })
+        ] }),
+        /* @__PURE__ */ jsxs("label", { children: [
+          copy2.message,
+          /* @__PURE__ */ jsx("textarea", { required: true, name: "message", rows: 6, value: message, onChange: (event) => setMessage(event.target.value), placeholder: locale === "ar" ? "\u0627\u0643\u062A\u0628 \u0631\u0633\u0627\u0644\u062A\u0643 \u0647\u0646\u0627" : locale === "fr" ? "\xC9crivez votre message ici" : "Write your message here" })
+        ] }),
+        submit.error && /* @__PURE__ */ jsx("p", { className: "contact-page__error", role: "alert", children: submit.error.message }),
+        /* @__PURE__ */ jsxs("button", { type: "submit", disabled: submit.isPending, children: [
+          submit.isPending ? "\u2026" : copy2.submit,
+          " ",
+          /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+        ] })
+      ] }) })
+    ] })
+  ] });
+}
+function Head() {
+  const [path2] = useLocation();
+  const search = useSearch();
+  const { locale } = useLocale();
+  const { products, isUsingManagedCatalog, isLoading } = useManagedCatalog();
+  useEffect(() => {
+    if (/^\/products\//i.test(path2) && isLoading) return;
+    const head = buildPageSeo(path2 + (search ? "?" + search : ""), locale, products, isUsingManagedCatalog);
+    document.title = head.title;
+    const setMeta = (key, value, property = false) => {
+      const attr = property ? "property" : "name";
+      let element = document.head.querySelector(`meta[${attr}="${key}"]`);
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(attr, key);
+        document.head.appendChild(element);
+      }
+      element.content = value;
+    };
+    setMeta("description", head.description);
+    setMeta("robots", head.notFound || head.noindex ? "noindex, follow" : "index, follow, max-image-preview:large");
+    setMeta("og:title", head.title, true);
+    setMeta("og:description", head.description, true);
+    setMeta("og:type", "website", true);
+    setMeta("og:site_name", SITE_NAME, true);
+    setMeta("og:locale", { en: "en_US", fr: "fr_MA", ar: "ar_MA" }[locale], true);
+    setMeta("twitter:title", head.title);
+    setMeta("twitter:description", head.description);
+    setMeta("twitter:card", head.ogImage ? "summary_large_image" : "summary");
+    document.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"][hreflang], meta[property="og:url"], meta[property="og:image"], meta[property="og:image:alt"], meta[name="twitter:image"], script[data-interpanco-seo]').forEach((element) => element.remove());
+    if (head.canonicalPath) {
+      const link = document.createElement("link");
+      link.rel = "canonical";
+      link.href = SITE_ORIGIN + head.canonicalPath;
+      document.head.appendChild(link);
+      setMeta("og:url", link.href, true);
+      if (!head.noindex && !head.notFound) {
+        const canonicalPath = head.canonicalPath.split("?")[0];
+        for (const language of [...SEO_LOCALES, "x-default"]) {
+          const alternate = document.createElement("link");
+          alternate.rel = "alternate";
+          alternate.hreflang = language;
+          alternate.href = SITE_ORIGIN + (language === "x-default" ? canonicalPath : localizedPath(canonicalPath, language));
+          document.head.appendChild(alternate);
+        }
+      }
+    }
+    if (head.ogImage) {
+      setMeta("og:image", head.ogImage, true);
+      setMeta("og:image:alt", head.ogImageAlt || SITE_NAME, true);
+      setMeta("twitter:image", head.ogImage);
+    }
+    for (const data of head.structuredData ?? []) {
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.dataset.interpancoSeo = "";
+      script.textContent = JSON.stringify(data);
+      document.head.appendChild(script);
+    }
+  }, [path2, search, locale, products, isUsingManagedCatalog, isLoading]);
+  return null;
+}
+function Router() {
+  const [location] = useLocation();
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash) {
+      const targetId = decodeURIComponent(hash.slice(1));
+      const frame = window.requestAnimationFrame(() => {
+        document.getElementById(targetId)?.scrollIntoView();
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+    window.scrollTo(0, 0);
+  }, [location]);
+  return /* @__PURE__ */ jsxs(Switch, { children: [
+    /* @__PURE__ */ jsx(Route, { path: "/", component: Home }),
+    /* @__PURE__ */ jsx(Route, { path: "/products/:slug", component: ProductDetail }),
+    /* @__PURE__ */ jsx(Route, { path: "/contact", component: Contact }),
+    /* @__PURE__ */ jsx(Route, { path: "/admin", component: Admin }),
+    /* @__PURE__ */ jsx(Route, { path: "/404", component: NotFound }),
+    /* @__PURE__ */ jsx(Route, { component: NotFound })
+  ] });
+}
+function App({ initialLocale = "en" }) {
+  return /* @__PURE__ */ jsx(ErrorBoundary, { children: /* @__PURE__ */ jsx(ThemeProvider, { defaultTheme: "light", children: /* @__PURE__ */ jsx(LocaleProvider, { initialLocale, children: /* @__PURE__ */ jsxs(TooltipProvider, { children: [
+    /* @__PURE__ */ jsx(Head, {}),
+    /* @__PURE__ */ jsx(Toaster, {}),
+    /* @__PURE__ */ jsx(Router, {})
+  ] }) }) }) });
+}
+async function prefetchForPath(url, qc, prefetch) {
+  const path2 = decodedPath(url);
+  const locale = localeFromUrl(url);
+  const isPublic = path2 === "/" || path2.toLowerCase() === "/contact" || /^\/products\/[^/]+$/i.test(path2);
+  if (!isPublic) return buildPageSeo(url, locale);
+  const records = await prefetch.catalog();
+  qc.setQueryData(getQueryKey(trpc.catalog.publicList, void 0, "query"), records);
+  if (path2 === "/") {
+    const announcement = await prefetch.announcement();
+    qc.setQueryData(getQueryKey(trpc.announcements.publicConfig, void 0, "query"), announcement);
+  }
+  const managed = records.length > 0;
+  const products = managed ? records.map(normalizeProductMedia) : catalogProducts;
+  return buildPageSeo(url, locale, products, managed);
+}
+async function render(url, prefetch) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false, staleTime: 3e4 } } });
+  try {
+    const qi = url.indexOf("?");
+    const ssrPath = qi === -1 ? url : url.slice(0, qi);
+    const ssrSearch = qi === -1 ? "" : url.slice(qi + 1);
+    const head = await prefetchForPath(url, queryClient, prefetch);
+    const state = dehydrate(queryClient);
+    const client = trpc.createClient({ links: [httpBatchLink({ url: "/api/trpc", transformer: superjson })] });
+    const html = renderToString(
+      /* @__PURE__ */ jsx(trpc.Provider, { client, queryClient, children: /* @__PURE__ */ jsx(QueryClientProvider, { client: queryClient, children: /* @__PURE__ */ jsx(HydrationBoundary, { state, children: /* @__PURE__ */ jsx(Router$1, { ssrPath, ssrSearch, children: /* @__PURE__ */ jsx(App, { initialLocale: localeFromUrl(url) }) }) }) }) })
+    );
+    return { html, head, dehydratedState: state };
+  } finally {
+    queryClient.clear();
+  }
+}
+
+// server/catalogStore.ts
+import { asc, desc, eq as eq2 } from "drizzle-orm";
+
+// drizzle/schema.ts
+import { boolean, index, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+var users = mysqlTable("users", {
+  id: int("id").autoincrement().primaryKey(),
+  openId: varchar("openId", { length: 64 }).notNull().unique(),
+  name: text("name"),
+  email: varchar("email", { length: 320 }),
+  loginMethod: varchar("loginMethod", { length: 64 }),
+  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull()
+});
+var catalogItems = mysqlTable("catalog_items", {
+  id: int("id").autoincrement().primaryKey(),
+  slug: varchar("slug", { length: 160 }).notNull(),
+  name: varchar("name", { length: 160 }).notNull(),
+  category: varchar("category", { length: 120 }).notNull(),
+  price: varchar("price", { length: 32 }).notNull(),
+  was: varchar("was", { length: 32 }),
+  image: text("image").notNull(),
+  galleryJson: text("galleryJson").notNull(),
+  swatchesJson: text("swatchesJson").notNull(),
+  colorsJson: text("colorsJson").notNull(),
+  tag: varchar("tag", { length: 80 }),
+  description: text("description").notNull(),
+  highlightsJson: text("highlightsJson").notNull(),
+  published: boolean("published").notNull().default(true),
+  displayOrder: int("displayOrder").notNull().default(0),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull()
+}, (table) => [uniqueIndex("catalog_items_slug_unique").on(table.slug), index("catalog_items_public_order").on(table.published, table.displayOrder)]);
+var announcementSettings = mysqlTable("announcement_settings", {
+  id: int("id").primaryKey(),
+  enabled: boolean("enabled").notNull().default(true),
+  messagesJson: text("messagesJson").notNull(),
+  backgroundColor: varchar("backgroundColor", { length: 24 }).notNull().default("#18362a"),
+  textColor: varchar("textColor", { length: 24 }).notNull().default("#f6f5f2"),
+  fontStyle: varchar("fontStyle", { length: 24 }).notNull().default("mono"),
+  rotationSeconds: int("rotationSeconds").notNull().default(4),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull()
+});
+var newsletterSubscribers = mysqlTable("newsletter_subscribers", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 320 }).notNull(),
+  status: mysqlEnum("status", ["subscribed", "unsubscribed"]).notNull().default("subscribed"),
+  consentedAt: timestamp("consentedAt").defaultNow().notNull(),
+  unsubscribedAt: timestamp("unsubscribedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull()
+}, (table) => [uniqueIndex("newsletter_subscribers_email_unique").on(table.email), index("newsletter_subscribers_status").on(table.status, table.consentedAt)]);
+
+// server/db.ts
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/mysql2";
+
+// server/_core/env.ts
+var ENV = {
+  appId: process.env.VITE_APP_ID ?? "",
+  cookieSecret: process.env.JWT_SECRET ?? "",
+  databaseUrl: process.env.DATABASE_URL ?? "",
+  oAuthServerUrl: process.env.OAUTH_SERVER_URL ?? "",
+  ownerOpenId: process.env.OWNER_OPEN_ID ?? "",
+  isProduction: process.env.NODE_ENV === "production",
+  forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
+  forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? ""
+};
+
+// server/databaseUrl.ts
+function normalizeDatabaseUrl(connectionString) {
+  const url = new URL(connectionString);
+  if (url.hostname.endsWith(".tidbcloud.com") && url.pathname === "/sys") {
+    url.pathname = "/panco";
+  }
+  return url.toString();
+}
+
+// server/db.ts
+var _db = null;
+function createDatabase(connectionString) {
+  const connectionUrl = new URL(normalizeDatabaseUrl(connectionString));
+  const hostname = connectionUrl.hostname;
+  if (hostname.endsWith(".tidbcloud.com")) {
+    return drizzle({
+      connection: {
+        uri: connectionUrl.toString(),
+        ssl: {
+          minVersion: "TLSv1.2",
+          rejectUnauthorized: true
+        }
+      }
+    });
+  }
+  return drizzle(connectionString);
+}
+async function getDb() {
+  if (!_db && process.env.DATABASE_URL) {
+    try {
+      _db = createDatabase(process.env.DATABASE_URL);
+    } catch (error) {
+      console.warn("[Database] Failed to connect:", error);
+      _db = null;
+    }
+  }
+  return _db;
+}
+
+// shared/scooterCatalog.ts
+var scooterImages2 = {
+  hero: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/EXZTxNTZvndqGJRa.webp",
+  urban: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/GoREmTnXwQjJXJEp.webp",
+  cityPro: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/IFVLAACfzcbkqyVq.webp",
+  foldX: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/TiuyDgFgmHZhfcPv.webp",
+  cargo: "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/aNNIDHGzrQwMdXff.webp"
+};
+var scooterProducts2 = [
+  {
+    slug: "panco-urban",
+    name: "Interpanco Urban",
+    category: "Urban electric scooter",
+    price: "2,490 MAD",
+    image: scooterImages2.urban,
+    gallery: [scooterImages2.urban],
+    swatches: ["#343b3e"],
+    colors: [{ name: "Graphite", color: "#343b3e", image: scooterImages2.urban }],
+    tag: "Preview model",
+    description: "An urban electric-scooter concept for everyday journeys. Tell us about your route so we can help you choose the right model. Illustrative image and starter price; the exact equipment and availability must be confirmed before ordering.",
+    highlights: ["Urban mobility selection", "Confirm range, motor and battery with our team", "Check rider weight limit and route suitability", "Illustrative model \u2014 final equipment to be confirmed"]
+  },
+  {
+    slug: "panco-city-pro",
+    name: "Interpanco City Pro",
+    category: "Commuter electric scooter",
+    price: "3,990 MAD",
+    image: scooterImages2.cityPro,
+    gallery: [scooterImages2.cityPro],
+    swatches: ["#222826"],
+    colors: [{ name: "Black", color: "#222826", image: scooterImages2.cityPro }],
+    tag: "Preview model",
+    description: "A commuter-focused electric-scooter concept. Compare comfort, battery capacity and braking equipment against your daily journey. Illustrative image and starter price; specifications and availability are confirmed by the Interpanco team.",
+    highlights: ["Commuter mobility selection", "Ask about braking and lighting equipment", "Confirm battery capacity and charging requirements", "Illustrative model \u2014 final equipment to be confirmed"]
+  },
+  {
+    slug: "panco-fold-x",
+    name: "Interpanco Fold X",
+    category: "Folding electric scooter",
+    price: "2,990 MAD",
+    image: scooterImages2.foldX,
+    gallery: [scooterImages2.foldX],
+    swatches: ["#b3b6b3"],
+    colors: [{ name: "Silver", color: "#b3b6b3", image: scooterImages2.foldX }],
+    tag: "Preview model",
+    description: "A folding electric-scooter concept for journeys with limited storage space. Check the folded dimensions, weight and locking mechanism of the actual model before choosing. Illustrative image and starter price; final details are confirmed before dispatch.",
+    highlights: ["Folding mobility selection", "Confirm actual folded size and carrying weight", "Check the manufacturer\u2019s folding and locking instructions", "Illustrative model \u2014 final equipment to be confirmed"]
+  },
+  {
+    slug: "panco-cargo",
+    name: "Interpanco Cargo",
+    category: "Utility electric scooter",
+    price: "4,990 MAD",
+    image: scooterImages2.cargo,
+    gallery: [scooterImages2.cargo],
+    swatches: ["#566257"],
+    colors: [{ name: "Olive", color: "#566257", image: scooterImages2.cargo }],
+    tag: "Preview model",
+    description: "A utility electric-scooter concept with a practical riding setup. Confirm approved accessories, load limits and local riding requirements with our team. Illustrative image and starter price; no load capacity or technical specification is implied.",
+    highlights: ["Utility mobility selection", "Confirm approved accessories and load limits", "Discuss your route and storage needs with Interpanco", "Illustrative model \u2014 final equipment to be confirmed"]
+  }
+];
+
+// server/catalogStore.ts
+var parseArray = (value, fallback) => {
+  try {
+    const result = JSON.parse(value);
+    return Array.isArray(result) ? result : fallback;
+  } catch {
+    return fallback;
+  }
+};
+var isUsableImageReference = (value) => {
+  if (typeof value !== "string" || !value.trim()) return false;
+  if (value.startsWith("/") && !value.startsWith("//")) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+var mapCatalogItem = (item) => {
+  const image = isUsableImageReference(item.image) ? item.image : scooterImages2.urban;
+  const gallery = parseArray(item.galleryJson, [image]).filter(isUsableImageReference);
+  const safeGallery = gallery.length ? gallery : [image];
+  const swatches = parseArray(item.swatchesJson, []);
+  const rawColors = parseArray(item.colorsJson, []).map((color) => ({
+    ...color,
+    image: isUsableImageReference(color?.image) ? color.image : image
+  }));
+  const colors = rawColors.length ? rawColors : [{ name: "Standard", color: swatches[0] || "#343b3e", image }];
+  return {
+    id: item.id,
+    slug: item.slug,
+    name: item.name,
+    category: item.category,
+    price: item.price,
+    was: item.was ?? void 0,
+    image,
+    gallery: safeGallery,
+    swatches,
+    colors,
+    tag: item.tag ?? void 0,
+    description: item.description,
+    highlights: parseArray(item.highlightsJson, []),
+    published: item.published,
+    displayOrder: item.displayOrder
+  };
+};
+async function listCatalogItems(publicOnly = false, strict = false) {
+  const db = await getDb();
+  if (!db) {
+    if (strict) throw new Error("Catalog database is unavailable.");
+    return [];
+  }
+  try {
+    const rows = publicOnly ? await db.select().from(catalogItems).where(eq2(catalogItems.published, true)).orderBy(desc(catalogItems.createdAt), asc(catalogItems.displayOrder)) : await db.select().from(catalogItems).orderBy(asc(catalogItems.displayOrder), desc(catalogItems.createdAt));
+    return rows.map(mapCatalogItem);
+  } catch (error) {
+    if (publicOnly && !strict) {
+      console.warn("[Catalog] Public catalog unavailable; returning an empty result:", error);
+      return [];
+    }
+    throw error;
+  }
+}
+
+// client/src/lib/catalog.ts
+var isUsableProductImage2 = (path2) => {
+  if (typeof path2 !== "string" || !path2.trim()) return false;
+  if (path2.startsWith("/panco-media/") || path2.startsWith("/manus-storage/")) return true;
+  try {
+    const parsed = new URL(path2);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+var pancoAssetUrl2 = (path2) => {
+  if (path2.startsWith("/panco-media/")) return path2;
+  if (path2.startsWith("/manus-storage/panco/catalog/")) return path2;
+  const legacyStoragePath = "/" + ["manus", "storage"].join("-") + "/";
+  if (path2.startsWith(legacyStoragePath)) return path2.replace(legacyStoragePath, "/panco-media/");
+  try {
+    const parsed = new URL(path2);
+    if (parsed.pathname.startsWith("/manus-storage/panco/catalog/")) return path2;
+    if (parsed.pathname.startsWith(legacyStoragePath)) return parsed.pathname.replace(legacyStoragePath, "/panco-media/");
+  } catch {
+  }
+  return path2;
+};
+var normalizeProductMedia2 = (product) => {
+  const image = isUsableProductImage2(product.image) ? pancoAssetUrl2(product.image) : "";
+  const gallery = product.gallery.map(pancoAssetUrl2).filter(isUsableProductImage2);
+  const fallback = image || gallery[0] || scooterImages2.urban;
+  const safeGallery = gallery.length ? gallery : [fallback];
+  const colors = product.colors.length ? product.colors.map((color) => ({ ...color, image: isUsableProductImage2(color.image) ? pancoAssetUrl2(color.image) : fallback })) : [{ name: "Standard", color: product.swatches[0] || "#343b3e", image: fallback }];
+  return { ...product, image: fallback, gallery: safeGallery, colors };
+};
+var catalogProducts2 = scooterProducts2.map(normalizeProductMedia2);
+
+// client/src/lib/storefrontCatalog.ts
+function numericCatalogPrice2(price) {
+  if (typeof price !== "string" || !price.trim()) return null;
+  const match = price.trim().match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
+  if (!match) return null;
+  const [, prefix, raw, suffix] = match;
+  if (prefix.includes("-") || suffix.includes("-")) return null;
+  let numeric = raw.replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric.lastIndexOf(",");
+  const dot = numeric.lastIndexOf(".");
+  if (comma !== -1 && dot !== -1) {
+    const decimal = comma > dot ? "," : ".";
+    const grouping = decimal === "," ? "." : ",";
+    numeric = numeric.split(grouping).join("").replace(decimal, ".");
+  } else if (comma !== -1 || dot !== -1) {
+    const separator = comma !== -1 ? "," : ".";
+    const parts = numeric.split(separator);
+    const grouped = parts[0].length >= 1 && parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
+    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+  }
+  if (!/^\d+(\.\d+)?$/.test(numeric)) return null;
+  const amount = Number(numeric);
+  return Number.isFinite(amount) ? amount : null;
+}
+
+// shared/orderMoney.ts
+function isOrderablePrice2(price) {
+  if (typeof price !== "string") return false;
+  const value = price.trim();
+  const match = value.match(/^(?:(?:MAD|\$)\s*)?(\d(?:[\d\s\u00a0\u202f.,]*\d)?)(?:\s*(?:MAD|DH|د\.م\.|\$))?$/i);
+  if (!match) return false;
+  let numeric = match[1].replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric.lastIndexOf(",");
+  const dot = numeric.lastIndexOf(".");
+  if (comma !== -1 && dot !== -1) {
+    const decimal = comma > dot ? "," : ".";
+    const grouping = decimal === "," ? "." : ",";
+    numeric = numeric.split(grouping).join("").replace(decimal, ".");
+  } else if (comma !== -1 || dot !== -1) {
+    const separator = comma !== -1 ? "," : ".";
+    const parts = numeric.split(separator);
+    const grouped = parts[0].length >= 1 && parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
+    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+  }
+  if (!/^\d+(\.\d+)?$/.test(numeric)) return false;
+  const amount = Number(numeric);
+  return Number.isFinite(amount) && amount > 0;
+}
+
+// shared/seo.ts
+var SITE_NAME2 = "Interpanco";
+var SITE_ORIGIN2 = "https://www.interpanco.com";
+var SEO_LOCALES2 = ["en", "fr", "ar"];
+var seoCopy2 = {
+  en: {
+    title: "Electric scooters in Morocco | Interpanco",
+    description: "Explore electric scooters (trottinettes \xE9lectriques) at Interpanco in Morocco. Compare model photos and prices in DH, with Cash on Delivery requests.",
+    contact: "Contact Interpanco | Scooter prices & model information",
+    contactDescription: "Contact Interpanco in Morocco about electric scooter prices, specifications, availability and Cash on Delivery requests.",
+    heading: "Electric scooters and electric mobility in Morocco",
+    intro: "Explore electric scooters \u2014 trottinettes \xE9lectriques \u2014 for your everyday journeys. Compare the models, product photos and prices in Moroccan dirhams (DH) in the Interpanco catalog.",
+    orderHeading: "How can I order a scooter?",
+    orderBody: "Open a product page to review its photos and details. For a model with a listed price, send a Cash on Delivery request. Interpanco will confirm availability, delivery to your city and delivery costs before dispatch. For a model without a confirmed price, contact our team first.",
+    bikeHeading: "Looking for an electric bike?",
+    bikeBody: "Electric bikes (v\xE9los \xE9lectriques or e-bikes) and electric scooters are different types of mobility. Our current catalog focuses on scooters. Contact Interpanco to ask about electric bikes and confirm whether a suitable model is available.",
+    safetyHeading: "What should I check before choosing?",
+    safetyBody: "Ask for the model\u2019s confirmed battery, motor and equipment details. Follow the manufacturer\u2019s manual, wear a helmet and check local riding rules.",
+    notFound: "Page not found | Interpanco"
+  },
+  fr: {
+    title: "Trottinettes \xE9lectriques au Maroc | Interpanco",
+    description: "D\xE9couvrez les trottinettes \xE9lectriques Interpanco au Maroc. Comparez les photos, mod\xE8les et prix en DH, et envoyez une demande avec paiement \xE0 la livraison.",
+    contact: "Contact Interpanco | Prix et mod\xE8les de trottinettes",
+    contactDescription: "Contactez Interpanco au Maroc pour conna\xEEtre les prix, les caract\xE9ristiques et la disponibilit\xE9 des trottinettes \xE9lectriques et les modalit\xE9s de livraison.",
+    heading: "Trottinettes \xE9lectriques et mobilit\xE9 \xE9lectrique au Maroc",
+    intro: "D\xE9couvrez nos trottinettes \xE9lectriques pour vos trajets quotidiens. Comparez les mod\xE8les, leurs photos et leurs prix en dirhams marocains (DH) dans le catalogue Interpanco.",
+    orderHeading: "Comment commander une trottinette ?",
+    orderBody: "Ouvrez la fiche du produit pour consulter ses photos et ses d\xE9tails. Pour un mod\xE8le avec un prix affich\xE9, envoyez une demande avec paiement \xE0 la livraison. Interpanco confirme la disponibilit\xE9, la livraison dans votre ville et ses frais avant l\u2019exp\xE9dition. Si le prix n\u2019est pas confirm\xE9, contactez notre \xE9quipe.",
+    bikeHeading: "Vous cherchez un v\xE9lo \xE9lectrique ?",
+    bikeBody: "Les v\xE9los \xE9lectriques (e-bikes) et les trottinettes \xE9lectriques sont deux types de mobilit\xE9 diff\xE9rents. Notre catalogue actuel est consacr\xE9 aux trottinettes. Contactez Interpanco pour vous renseigner sur les v\xE9los \xE9lectriques et v\xE9rifier si un mod\xE8le adapt\xE9 est disponible.",
+    safetyHeading: "Que v\xE9rifier avant de choisir ?",
+    safetyBody: "Demandez les caract\xE9ristiques confirm\xE9es de la batterie, du moteur et des \xE9quipements. Suivez le manuel du fabricant, portez un casque et v\xE9rifiez les r\xE8gles locales de circulation.",
+    notFound: "Page introuvable | Interpanco"
+  },
+  ar: {
+    title: "\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628 | Interpanco",
+    description: "\u0627\u0643\u062A\u0634\u0641 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0644\u062F\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628. \u0642\u0627\u0631\u0646 \u0635\u0648\u0631 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u0623\u0633\u0639\u0627\u0631\u0647\u0627 \u0628\u0627\u0644\u062F\u0631\u0647\u0645 \u0648\u0623\u0631\u0633\u0644 \u0637\u0644\u0628\u0627\u064B \u0644\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645.",
+    contact: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 | \u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0648\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A",
+    contactDescription: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628 \u0644\u0644\u0627\u0633\u062A\u0641\u0633\u0627\u0631 \u0639\u0646 \u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0648\u0645\u0648\u0627\u0635\u0641\u0627\u062A\u0647\u0627 \u0648\u062A\u0648\u0641\u0631\u0647\u0627 \u0648\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645.",
+    heading: "\u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0648\u0627\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628",
+    intro: "\u0627\u0643\u062A\u0634\u0641 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0644\u0645\u0634\u0627\u0648\u064A\u0631\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u0642\u0627\u0631\u0646 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u0635\u0648\u0631\u0647\u0627 \u0648\u0623\u0633\u0639\u0627\u0631\u0647\u0627 \u0628\u0627\u0644\u062F\u0631\u0647\u0645 \u0627\u0644\u0645\u063A\u0631\u0628\u064A \u0641\u064A \u0643\u062A\u0627\u0644\u0648\u062C \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.",
+    orderHeading: "\u0643\u064A\u0641 \u0623\u0637\u0644\u0628 \u0633\u0643\u0648\u062A\u0631\u061F",
+    orderBody: "\u0627\u0641\u062A\u062D \u0635\u0641\u062D\u0629 \u0627\u0644\u0645\u0646\u062A\u062C \u0644\u0644\u0627\u0637\u0644\u0627\u0639 \u0639\u0644\u0649 \u0627\u0644\u0635\u0648\u0631 \u0648\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644. \u0644\u0644\u0637\u0631\u0627\u0632 \u0630\u064A \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0645\u062D\u062F\u062F\u060C \u0623\u0631\u0633\u0644 \u0637\u0644\u0628\u0627\u064B \u0644\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645. \u064A\u0624\u0643\u062F \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0627\u0644\u062A\u0648\u0641\u0631 \u0648\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0625\u0644\u0649 \u0645\u062F\u064A\u0646\u062A\u0643 \u0648\u062A\u0643\u0644\u0641\u062A\u0647 \u0642\u0628\u0644 \u0627\u0644\u0634\u062D\u0646. \u0644\u0644\u0637\u0631\u0627\u0632 \u0645\u0646 \u062F\u0648\u0646 \u0633\u0639\u0631 \u0645\u0624\u0643\u062F\u060C \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0641\u0631\u064A\u0642\u0646\u0627 \u0623\u0648\u0644\u0627\u064B.",
+    bikeHeading: "\u0647\u0644 \u062A\u0628\u062D\u062B \u0639\u0646 \u062F\u0631\u0627\u062C\u0629 \u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629\u061F",
+    bikeBody: "\u0627\u0644\u062F\u0631\u0627\u062C\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0648\u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0646\u0648\u0639\u0627\u0646 \u0645\u062E\u062A\u0644\u0641\u0627\u0646 \u0645\u0646 \u0627\u0644\u062A\u0646\u0642\u0644. \u0643\u062A\u0627\u0644\u0648\u062C\u0646\u0627 \u0627\u0644\u062D\u0627\u0644\u064A \u064A\u0631\u0643\u0632 \u0639\u0644\u0649 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A. \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0644\u0644\u0627\u0633\u062A\u0641\u0633\u0627\u0631 \u0639\u0646 \u0627\u0644\u062F\u0631\u0627\u062C\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0648\u0627\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u062A\u0648\u0641\u0631 \u0637\u0631\u0627\u0632 \u0645\u0646\u0627\u0633\u0628.",
+    safetyHeading: "\u0645\u0627\u0630\u0627 \u0623\u062A\u062D\u0642\u0642 \u0645\u0646\u0647 \u0642\u0628\u0644 \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631\u061F",
+    safetyBody: "\u0627\u0637\u0644\u0628 \u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0645\u062D\u0631\u0643 \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0627\u0644\u0645\u0624\u0643\u062F\u0629. \u0627\u062A\u0628\u0639 \u062F\u0644\u064A\u0644 \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u0635\u0646\u0651\u0639\u0629 \u0648\u0627\u0631\u062A\u062F\u0650 \u062E\u0648\u0630\u0629 \u0648\u062A\u062D\u0642\u0642 \u0645\u0646 \u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0642\u064A\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0644\u064A\u0629.",
+    notFound: "\u0627\u0644\u0635\u0641\u062D\u0629 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F\u0629 | Interpanco"
+  }
+};
+function textSummary2(value, max = 180) {
+  const clean = value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return Array.from(clean).length > max ? Array.from(clean).slice(0, max - 1).join("") + "\u2026" : clean;
+}
+function localizedPath2(path2, locale) {
+  return path2 + (locale === "en" ? "" : `?lang=${locale}`);
+}
+function absoluteSeoImage2(image) {
+  if (!image) return void 0;
+  try {
+    const url = new URL(image, SITE_ORIGIN2);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function decodedPath2(url) {
+  let path2 = url.split("?")[0];
+  try {
+    path2 = decodeURI(path2);
+  } catch {
+  }
+  return path2.replace(/\/+$/, "") || "/";
+}
+function isIllustrativeProduct2(product) {
+  return /preview\s+model|illustrative|mod[eè]le\s+(?:de\s+)?d[eé]monstration/i.test(product.tag || "");
+}
+function buildPageSeo2(url, locale, products = [], managed = false) {
+  const path2 = decodedPath2(url);
+  const copy2 = seoCopy2[locale];
+  const base = { title: copy2.title, description: copy2.description, locale };
+  if (path2 === "/") {
+    return { ...base, canonicalPath: localizedPath2("/", locale), structuredData: [
+      { "@context": "https://schema.org", "@type": "Organization", "@id": `${SITE_ORIGIN2}/#organization`, name: SITE_NAME2, url: SITE_ORIGIN2 },
+      { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_ORIGIN2}/#website`, name: SITE_NAME2, url: SITE_ORIGIN2, inLanguage: locale }
+    ] };
+  }
+  if (path2.toLowerCase() === "/contact") return { ...base, title: copy2.contact, description: copy2.contactDescription, canonicalPath: localizedPath2("/contact", locale) };
+  if (path2.toLowerCase() === "/admin") return { ...base, title: "Private product management | Interpanco", noindex: true };
+  const match = path2.match(/^\/products\/([^/]+)$/i);
+  if (match) {
+    const product = products.find((item) => item.slug === match[1]);
+    if (!product) return { ...base, title: copy2.notFound, notFound: true, noindex: true };
+    const canonicalPath = localizedPath2(`/products/${encodeURIComponent(product.slug)}`, locale);
+    const url2 = SITE_ORIGIN2 + canonicalPath;
+    const images = Array.from(new Set([product.image, ...product.gallery].map(absoluteSeoImage2).filter((value) => Boolean(value))));
+    const titleCategory = locale === "fr" ? "Trottinette \xE9lectrique" : locale === "ar" ? "\u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A" : "Electric scooter";
+    const description = textSummary2(`${product.name} \u2014 ${product.price}. ${product.description}`);
+    const structuredData = [];
+    const isRealProduct = managed && !isIllustrativeProduct2(product);
+    if (isRealProduct) {
+      const data = { "@context": "https://schema.org", "@type": "Product", "@id": `${url2}#product`, name: product.name, description: textSummary2(product.description, 1e3), image: images, category: product.category, url: url2 };
+      const amount = numericCatalogPrice2(product.price);
+      if (isOrderablePrice2(product.price) && /(?:MAD|DH|د\.م\.)/i.test(product.price) && !product.price.includes("$") && amount !== null && amount > 0) {
+        data.offers = { "@type": "Offer", url: url2, priceCurrency: "MAD", price: amount.toFixed(2), seller: { "@id": `${SITE_ORIGIN2}/#organization`, "@type": "Organization", name: SITE_NAME2 } };
+      }
+      structuredData.push(data, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: seoCopy2[locale].heading, item: SITE_ORIGIN2 + localizedPath2("/", locale) },
+        { "@type": "ListItem", position: 2, name: product.name, item: url2 }
+      ] });
+    }
+    return { ...base, title: `${product.name} \u2013 ${titleCategory} | Interpanco`, description, canonicalPath, ogImage: images[0], ogImageAlt: product.name, noindex: !isRealProduct, structuredData };
+  }
+  return { ...base, title: copy2.notFound, notFound: true, noindex: true };
+}
+
+// server/seoHtml.ts
+import superjson2 from "superjson";
+var escapeHtml = (value) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+var safeJson = (value) => JSON.stringify(value).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+function buildHeadTags(head) {
+  const title = escapeHtml(head.title);
+  const description = escapeHtml(head.description);
+  const url = head.canonicalPath ? SITE_ORIGIN2 + head.canonicalPath : void 0;
+  const image = absoluteSeoImage2(head.ogImage);
+  const tags = [
+    `<title>${title}</title>`,
+    `<meta name="description" content="${description}" />`,
+    `<meta name="robots" content="${head.noindex || head.notFound ? "noindex, follow" : "index, follow, max-image-preview:large"}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:title" content="${title}" />`,
+    `<meta property="og:description" content="${description}" />`,
+    `<meta property="og:site_name" content="${SITE_NAME2}" />`,
+    `<meta property="og:locale" content="${{ en: "en_US", fr: "fr_MA", ar: "ar_MA" }[head.locale]}" />`,
+    `<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}" />`,
+    `<meta name="twitter:title" content="${title}" />`,
+    `<meta name="twitter:description" content="${description}" />`
+  ];
+  if (url) {
+    tags.push(`<link rel="canonical" href="${escapeHtml(url)}" />`, `<meta property="og:url" content="${escapeHtml(url)}" />`);
+    if (!head.noindex && !head.notFound) {
+      const path2 = head.canonicalPath.split("?")[0];
+      for (const locale of SEO_LOCALES2) tags.push(`<link rel="alternate" hreflang="${locale}" href="${escapeHtml(SITE_ORIGIN2 + localizedPath2(path2, locale))}" />`);
+      tags.push(`<link rel="alternate" hreflang="x-default" href="${escapeHtml(SITE_ORIGIN2 + path2)}" />`);
+    }
+  }
+  if (image) tags.push(`<meta property="og:image" content="${escapeHtml(image)}" />`, `<meta property="og:image:alt" content="${escapeHtml(head.ogImageAlt || SITE_NAME2)}" />`, `<meta name="twitter:image" content="${escapeHtml(image)}" />`);
+  for (const data of head.structuredData ?? []) tags.push(`<script type="application/ld+json" data-interpanco-seo>${safeJson(data)}</script>`);
+  return tags.join("\n");
+}
+function composeHtml(template, appHtml, head, state) {
+  const stateScript = state === void 0 ? "" : `<script>window.__RQ_STATE__ = ${safeJson(superjson2.serialize(state))}; window.__SSR_LOCALE__ = ${safeJson(head.locale)};</script>`;
+  return template.replace("</body>", () => `${stateScript}</body>`).replace("<!--app-lang-->", () => head.locale).replace("<!--app-dir-->", () => head.locale === "ar" ? "rtl" : "ltr").replace("<!--app-head-->", () => buildHeadTags(head)).replace("<!--app-html-->", () => appHtml);
+}
+function fallbackHtml(template, url) {
+  const head = buildPageSeo2("/", new URL(url, SITE_ORIGIN2).searchParams.get("lang") === "fr" ? "fr" : new URL(url, SITE_ORIGIN2).searchParams.get("lang") === "ar" ? "ar" : "en");
+  const path2 = decodedPath2(url).toLowerCase();
+  const internal = path2 === "/admin" || path2.startsWith("/admin/") || path2.startsWith("/__manus__/") || path2 === "/panco-tidb-schema.sql";
+  return composeHtml(template, "", { ...head, canonicalPath: void 0, structuredData: void 0, noindex: internal });
+}
+
+// server/seoRoutes.ts
+var ROBOTS_TXT = `User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /__manus__/
+Disallow: /panco-tidb-schema.sql
+
+Sitemap: ${SITE_ORIGIN2}/sitemap.xml
+`;
+function normalizeSeoPath(req, res, next) {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  const query = req.originalUrl.slice(req.path.length);
+  if (req.path === "/index.html") return res.redirect(301, "/" + query);
+  if (req.path !== "/" && /\/+$/g.test(req.path)) {
+    const target = (req.path.replace(/\/+$/, "") || "/").replace(/^\/\/+/, "/");
+    return res.redirect(301, target + query);
+  }
+  const normalized = req.path.replace(/^\/(products|contact|admin)(?=\/|$)/i, (_, segment) => "/" + segment.toLowerCase());
+  if (normalized !== req.path) return res.redirect(301, normalized + query);
+  next();
+}
+function buildSitemap(records) {
+  const products = records.filter((product) => product.published && !isIllustrativeProduct2(product)).map(normalizeProductMedia2);
+  const pages = [{ path: "/", images: [] }, { path: "/contact", images: [] }, ...products.map((product) => ({
+    path: `/products/${encodeURIComponent(product.slug)}`,
+    images: Array.from(new Set([product.image, ...product.gallery].map(absoluteSeoImage2).filter((image) => Boolean(image))))
+  }))];
+  const entries = pages.flatMap((page) => SEO_LOCALES2.map((locale) => {
+    const alternatives = SEO_LOCALES2.map((language) => `<xhtml:link rel="alternate" hreflang="${language}" href="${escapeHtml(SITE_ORIGIN2 + localizedPath2(page.path, language))}"/>`).join("");
+    const images = page.images.map((image) => `<image:image><image:loc>${escapeHtml(image)}</image:loc></image:image>`).join("");
+    return `<url><loc>${escapeHtml(SITE_ORIGIN2 + localizedPath2(page.path, locale))}</loc>${alternatives}<xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(SITE_ORIGIN2 + page.path)}"/>${images}</url>`;
+  }));
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${entries.join("\n")}
+</urlset>
+`;
+}
+function registerSeoRoutes(app2) {
+  app2.use(normalizeSeoPath);
+  app2.get("/robots.txt", (_req, res) => res.type("text/plain").send(ROBOTS_TXT));
+  app2.get("/sitemap.xml", async (_req, res) => {
+    try {
+      const records = await listCatalogItems(true, true);
+      res.set("Cache-Control", "no-cache").type("application/xml").send(buildSitemap(records));
+    } catch (error) {
+      console.error("[SEO] Sitemap catalog unavailable", error);
+      res.status(503).set("Retry-After", "300").type("text/plain").send("Sitemap temporarily unavailable. Please retry.");
+    }
+  });
+}
+
+// server/announcementStore.ts
+import { eq as eq3 } from "drizzle-orm";
+var defaultAnnouncementConfig = {
+  enabled: true,
+  messages: ["Cash on Delivery available", "Electric scooters for your everyday", "Interpanco / electric mobility"],
+  backgroundColor: "#18362a",
+  textColor: "#f6f5f2",
+  fontStyle: "mono",
+  rotationSeconds: 4
+};
+var announcementStorageUnavailable = false;
+var parseMessages = (value) => {
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string" && item.trim().length > 0) : [];
+  } catch {
+    return [];
+  }
+};
+async function getAnnouncementConfig() {
+  if (announcementStorageUnavailable) return defaultAnnouncementConfig;
+  const db = await getDb();
+  if (!db) return defaultAnnouncementConfig;
+  try {
+    const [row] = await db.select().from(announcementSettings).where(eq3(announcementSettings.id, 1)).limit(1);
+    if (!row) return defaultAnnouncementConfig;
+    return { enabled: row.enabled, messages: parseMessages(row.messagesJson).slice(0, 12), backgroundColor: row.backgroundColor, textColor: row.textColor, fontStyle: row.fontStyle, rotationSeconds: row.rotationSeconds };
+  } catch (error) {
+    announcementStorageUnavailable = true;
+    console.warn("[Announcements] Falling back to the default bar:", error);
+    return defaultAnnouncementConfig;
+  }
+}
+
+// server/ssrCaller.ts
+function buildSsrPrefetch(_req, _res) {
+  return {
+    catalog: () => listCatalogItems(true, true),
+    announcement: () => getAnnouncementConfig()
+  };
+}
+
+// server/vercelStorefront.ts
+var app = express();
+registerSeoRoutes(app);
+app.use("*", async (req, res) => {
+  const template = await fs.promises.readFile(path.resolve(process.cwd(), "dist/public/index.html"), "utf-8");
+  try {
+    const result = await render(req.originalUrl, buildSsrPrefetch(req, res));
+    res.status(result.head.notFound ? 404 : 200).set("Cache-Control", "no-cache").type("html").end(composeHtml(template, result.html, result.head, result.dehydratedState));
+  } catch (error) {
+    console.error("[SSR] render failed, serving shell:", error);
+    res.status(200).set("Cache-Control", "no-cache").type("html").end(fallbackHtml(template, req.originalUrl));
+  }
+});
+var vercelStorefront_default = app;
+export {
+  vercelStorefront_default as default
+};

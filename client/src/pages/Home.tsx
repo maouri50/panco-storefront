@@ -37,6 +37,7 @@ import {
   type CatalogSort,
 } from "@/lib/storefrontCatalog";
 import { formatOrderTotal, isOrderablePrice } from "@shared/orderMoney";
+import { seoCopy } from "@shared/seo";
 import {
   Sheet,
   SheetContent,
@@ -303,19 +304,9 @@ export default function Home() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [cartLines, setCartLines] = useState<CartLine[]>(() =>
-    readCartLines(storedValue("panco-scooter-cart"))
-  );
-  const [savedSlugs, setSavedSlugs] = useState<string[]>(() => {
-    const saved = storedValue("panco-saved-scooters");
-    return Array.isArray(saved)
-      ? Array.from(
-          new Set(
-            saved.filter((slug): slug is string => typeof slug === "string")
-          )
-        ).slice(0, 500)
-      : [];
-  });
+  const [cartLines, setCartLines] = useState<CartLine[]>([]);
+  const [savedSlugs, setSavedSlugs] = useState<string[]>([]);
+  const [storageReady, setStorageReady] = useState(false);
   const [checkoutItem, setCheckoutItem] = useState<CheckoutItem | null>(null);
   const [completed, setCompleted] = useState<CompletedRequest | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -330,19 +321,27 @@ export default function Home() {
   const submitCashOnDelivery = trpc.orders.submitCashOnDelivery.useMutation();
 
   useEffect(() => {
+    setCartLines(readCartLines(storedValue("panco-scooter-cart")));
+    const saved = storedValue("panco-saved-scooters");
+    setSavedSlugs(Array.isArray(saved) ? Array.from(new Set(saved.filter((slug): slug is string => typeof slug === "string"))).slice(0, 500) : []);
+    setStorageReady(true);
+  }, []);
+  useEffect(() => {
+    if (!storageReady) return;
     try {
       localStorage.setItem("panco-scooter-cart", JSON.stringify(cartLines));
     } catch {
       /* Shopping still works without storage. */
     }
-  }, [cartLines]);
+  }, [cartLines, storageReady]);
   useEffect(() => {
+    if (!storageReady) return;
     try {
       localStorage.setItem("panco-saved-scooters", JSON.stringify(savedSlugs));
     } catch {
       /* Saved list remains usable in this session. */
     }
-  }, [savedSlugs]);
+  }, [savedSlugs, storageReady]);
   useEffect(() => {
     setAnnouncementIndex(0);
     if (!announcement || announcement.messages.length <= 1) return;
@@ -812,6 +811,15 @@ export default function Home() {
               <p>{copy.helpNote}</p>
             </div>
           </Link>
+        </section>
+        <section className="mx-auto max-w-5xl px-6 py-12 text-left" dir={direction} aria-labelledby="electric-mobility-guide">
+          <h2 id="electric-mobility-guide" className="text-xl font-semibold mb-4">{seoCopy[locale].heading}</h2>
+          <p className="text-sm leading-7 text-neutral-600 mb-6">{seoCopy[locale].intro}</p>
+          <div className="grid gap-6 md:grid-cols-3">
+            <article><h3 className="font-semibold mb-2">{seoCopy[locale].orderHeading}</h3><p className="text-sm leading-6 text-neutral-600">{seoCopy[locale].orderBody}</p></article>
+            <article><h3 className="font-semibold mb-2">{seoCopy[locale].bikeHeading}</h3><p className="text-sm leading-6 text-neutral-600">{seoCopy[locale].bikeBody}</p><Link href="/contact" className="catalog-reset inline-block mt-3">{copy.contact}</Link></article>
+            <article><h3 className="font-semibold mb-2">{seoCopy[locale].safetyHeading}</h3><p className="text-sm leading-6 text-neutral-600">{seoCopy[locale].safetyBody}</p></article>
+          </div>
         </section>
       </main>
       <footer className="catalog-footer" id="story">

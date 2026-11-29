@@ -87,16 +87,19 @@ const toValues = (item: CatalogInput): InsertCatalogItem => ({
   displayOrder: item.displayOrder,
 });
 
-export async function listCatalogItems(publicOnly = false) {
+export async function listCatalogItems(publicOnly = false, strict = false) {
   const db = await getDb();
-  if (!db) return [];
+  if (!db) {
+    if (strict) throw new Error("Catalog database is unavailable.");
+    return [];
+  }
   try {
     const rows = publicOnly
       ? await db.select().from(catalogItems).where(eq(catalogItems.published, true)).orderBy(desc(catalogItems.createdAt), asc(catalogItems.displayOrder))
       : await db.select().from(catalogItems).orderBy(asc(catalogItems.displayOrder), desc(catalogItems.createdAt));
     return rows.map(mapCatalogItem);
   } catch (error) {
-    if (publicOnly) {
+    if (publicOnly && !strict) {
       console.warn("[Catalog] Public catalog unavailable; returning an empty result:", error);
       return [];
     }

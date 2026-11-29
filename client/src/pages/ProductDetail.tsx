@@ -4,7 +4,7 @@
  * and an explicit Cash on Delivery path without copying third-party content.
  */
 import { useEffect, useState } from "react";
-import { Link, useRoute } from "wouter";
+import { Link, useRoute, useSearch } from "wouter";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ClipboardCheck, Globe2, Minus, PackageCheck, Plus, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useManagedCatalog } from "@/hooks/useManagedCatalog";
@@ -53,6 +53,7 @@ type CompletedOrder = {
 
 export default function ProductDetail() {
   const [, params] = useRoute("/products/:slug");
+  const search = useSearch();
   const { products } = useManagedCatalog();
   const { locale, direction, setLocale } = useLocale();
   const copy = productCopy[locale];
@@ -70,7 +71,7 @@ export default function ProductDetail() {
   const [directOrderOpen, setDirectOrderOpen] = useState(true);
   const [requestSent, setRequestSent] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<CompletedOrder | null>(() => {
-    const hasPreviewFlag = priceIsConfirmed && import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("orderPreview") === "1";
+    const hasPreviewFlag = priceIsConfirmed && import.meta.env.DEV && new URLSearchParams(search).get("orderPreview") === "1";
     if (!hasPreviewFlag) return null;
     return {
       orderReference: "PA-PREVIEW",
