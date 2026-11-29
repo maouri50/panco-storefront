@@ -16,6 +16,8 @@ Models explicitly marked “Preview model” remain usable in the preview but ar
 
 The Vercel build produces the static client assets, the existing API function and a separate storefront renderer. The renderer is bundled into `api/storefront.mjs`, and its built HTML template is included explicitly. It uses the existing Vercel database and does not call the Manus preview server. Keep the existing database, admin, Resend and Telegram environment values in the user's Vercel project.
 
+Vercel uses ordered routes for this SSR conversion: the explicit homepage rule runs before filesystem handling, then existing static files are served, API paths retain their adapter, and other pages reach the storefront renderer. The HTML template stays outside the published static directory. This avoids both a raw static homepage and Vercel's filesystem-level root 404 when the directory has no static index. Ordered-route processing is documented by Vercel.[7]
+
 The canonical production origin is explicitly `https://www.interpanco.com` in `shared/seo.ts`, not a Manus preview URL and not a user-supplied Host header. If the preferred public domain changes, change this constant and redeploy. Language variants use `?lang=fr` and `?lang=ar`; English has a clean canonical URL. The domain's Vercel settings should redirect the non-preferred hostname to the preferred hostname. No DNS settings are changed by this SEO update.
 
 ## Google indexing after deployment
@@ -41,6 +43,7 @@ The renderer tests run from source on a fresh checkout and cover metadata escapi
 [4]: https://developers.google.com/search/docs/appearance/structured-data/merchant-listing "Google Search Central: Merchant product structured data"
 [5]: https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview "Google Search Central: Sitemap overview"
 [6]: https://vercel.com/docs/routing/rewrites "Vercel: Same-application rewrites"
+[7]: https://vercel.com/docs/project-configuration/vercel-json#routes "Vercel: Ordered route configuration"
 
 ## Verification status (29 November 2026)
 

@@ -132,8 +132,10 @@ describe("catalog sitemap and crawl controls", () => {
   });
   it("preserves API rewrites and embeds the renderer and HTML shell for independent Vercel hosting", () => {
     const config = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../vercel.json"), "utf8"));
-    expect(config.rewrites[0]).toEqual({ source: "/api/:path*", destination: "/api/[...path]" });
-    expect(config.rewrites[1].destination).toBe("/api/storefront");
+    expect(config.routes).toContainEqual({ src: "/api/(.*)", dest: "/api/[...path]" });
+    expect(config.routes).toContainEqual({ src: "/(.*)", dest: "/api/storefront" });
+    expect(config.routes[3]).toEqual({ src: "/", dest: "/api/storefront" });
+    expect(config.routes[4]).toEqual({ handle: "filesystem" });
     expect(config.functions["api/storefront.mjs"].includeFiles).toBe("dist/public/index.html");
     expect(config.outputDirectory).toBe("dist/vercel-public");
     const packageJson = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../package.json"), "utf8"));

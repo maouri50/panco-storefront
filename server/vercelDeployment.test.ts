@@ -10,7 +10,7 @@ describe("Interpanco Vercel deployment configuration", () => {
       framework?: string;
       buildCommand?: string;
       outputDirectory?: string;
-      rewrites?: Array<{ source: string; destination: string }>;
+      routes?: Array<{ src?: string; dest?: string; handle?: string }>;
     };
 
     expect(vercelConfig).toMatchObject({
@@ -23,8 +23,12 @@ describe("Interpanco Vercel deployment configuration", () => {
     };
     expect(packageJson.scripts?.["build:vercel"]).toContain("NODE_ENV=production vite build");
     expect(packageJson.scripts?.["build:vercel"]).toContain("node scripts/prepare-vercel-static.mjs");
-    expect(vercelConfig.rewrites).toContainEqual({ source: "/api/:path*", destination: "/api/[...path]" });
-    expect(vercelConfig.rewrites).toContainEqual({ source: "/:path*", destination: "/api/storefront" });
+    expect(vercelConfig.routes).toContainEqual({ src: "/api/(.*)", dest: "/api/[...path]" });
+    expect(vercelConfig.routes).toContainEqual({ src: "/(.*)", dest: "/api/storefront" });
+    const rootRoute = vercelConfig.routes!.findIndex(route => route.src === "/" && route.dest === "/api/storefront");
+    const filesystemRoute = vercelConfig.routes!.findIndex(route => route.handle === "filesystem");
+    expect(rootRoute).toBeGreaterThanOrEqual(0);
+    expect(rootRoute).toBeLessThan(filesystemRoute);
     expect(packageJson.scripts?.["build:vercel"]).toContain("vite.config.ssr.ts");
     expect(fs.existsSync(path.join(projectRoot, "server", "vercelApiApp.ts"))).toBe(true);
     expect(fs.existsSync(path.join(projectRoot, "api", "[...path].mjs"))).toBe(true);
