@@ -134,6 +134,7 @@ describe("catalog sitemap and crawl controls", () => {
     const config = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../vercel.json"), "utf8"));
     expect(config.routes).toContainEqual({ src: "/api/(.*)", dest: "/api/[...path]" });
     expect(config.routes).toContainEqual({ src: "/(.*)", dest: "/api/storefront" });
+    expect(config.routes[0]).toMatchObject({ src: "/index\\.html", status: 301, headers: { Location: "/" } });
     expect(config.routes[3]).toEqual({ src: "/", dest: "/api/storefront" });
     expect(config.routes[4]).toEqual({ handle: "filesystem" });
     expect(config.functions["api/storefront.mjs"].includeFiles).toBe("dist/public/index.html");

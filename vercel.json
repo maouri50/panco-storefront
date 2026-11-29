@@ -7,7 +7,7 @@
     "api/storefront.mjs": { "includeFiles": "dist/public/index.html" }
   },
   "routes": [
-    { "src": "/index\\.html", "status": 308, "headers": { "Location": "/" } },
+    { "src": "/index\\.html", "status": 301, "headers": { "Location": "/" } },
     { "src": "/admin(?:/.*)?", "headers": { "X-Robots-Tag": "noindex, nofollow" }, "continue": true },
     { "src": "/panco-tidb-schema\\.sql", "headers": { "X-Robots-Tag": "noindex, nofollow" }, "continue": true },
     { "src": "/", "dest": "/api/storefront" },
