@@ -12,6 +12,7 @@ import ProductDetail from "./pages/ProductDetail";
 import Admin from "./pages/Admin";
 import Contact from "./pages/Contact";
 import { Head } from "./components/Head";
+import WhatsAppButton from "./components/WhatsAppButton";
 import type { SeoLocale } from "@shared/seo";
 function Router() {
   const [location] = useLocation();
@@ -51,6 +52,7 @@ function App({ initialLocale = "en" }: { initialLocale?: SeoLocale }) {
             <Head />
             <Toaster />
             <Router />
+            <WhatsAppButton />
           </TooltipProvider>
         </LocaleProvider>
       </ThemeProvider>
