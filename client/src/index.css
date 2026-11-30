@@ -744,7 +744,9 @@ html[dir="rtl"] .review-contact svg { transform: scaleX(-1); }
 .related-card:hover > div span { opacity: 1; transform: translateY(0); }
 .related-card p { margin: 14px 0 6px; color: var(--muted); text-transform: uppercase; font-size: 7px; letter-spacing: .12em; }
 .related-card h3 { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 25px; font-weight: 400; line-height: .9; letter-spacing: -.04em; }
-.related-card b { display: block; margin-top: 10px; font-size: 10px; font-weight: 400; }
+.related-card__price { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 10px; }
+.related-card__price b { font-size: 10px; font-weight: 400; }
+.related-card__price del { color: var(--ember); font-size: 9px; }
 .product-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 84px; padding: 20px 4.8vw; background: var(--night); color: var(--shell); text-transform: uppercase; font-size: 7px; letter-spacing: .12em; }
 .product-footer a { display: inline-flex; align-items: center; gap: 7px; font-family: "Playfair Display", Georgia, serif; font-size: 20px; letter-spacing: -.04em; text-transform: none; }
 .product-footer img { width: 22px; height: 22px; filter: brightness(0) invert(1); }

@@ -21,7 +21,7 @@ import { clsx } from "clsx";
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
 import { twMerge } from "tailwind-merge";
-import { AlertCircle, Home as Home$1, AlertTriangle, RotateCcw, ArrowRight, XIcon, Menu, Search, Globe2, ShoppingCart, SlidersHorizontal, LayoutGrid, Heart, PackageCheck, Truck, Minus, Plus, Trash2, Check, ArrowLeft, ShoppingBag, ChevronDown, ClipboardCheck, ChevronRight, LogOut, ClipboardList, Save, Mail, PackagePlus, Pencil, Upload, LockKeyhole, MessageSquareText, Send } from "lucide-react";
+import { AlertCircle, Home as Home$1, AlertTriangle, RotateCcw, ArrowRight, XIcon, Menu, Search, Globe2, ShoppingCart, SlidersHorizontal, LayoutGrid, Heart, PackageCheck, Truck, Minus, Plus, Trash2, Check, ArrowLeft, ShoppingBag, ChevronDown, ClipboardCheck, Percent, ChevronRight, LogOut, ClipboardList, Save, Mail, PackagePlus, Pencil, Upload, LockKeyhole, MessageSquareText, Send } from "lucide-react";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 var trpc = createTRPCReact();
 var Toaster = ({ ...props }) => {
@@ -596,50 +596,6 @@ function PancoLogo({ variant = "dark", markOnly = false }) {
     !markOnly && /* @__PURE__ */ jsx("span", { className: "panco-logo__type", children: "Interpanco" })
   ] });
 }
-function nextAnnouncementIndex(current, count) {
-  if (count <= 1) return 0;
-  return (current + 1) % count;
-}
-var copy = {
-  en: { intro: "Scooter model notes, product details, and Interpanco updates. No noise.", label: "Email address", placeholder: "you@example.com", consent: "I agree to receive Interpanco product updates. I can unsubscribe at any time.", submit: "Subscribe", success: "You are on the Interpanco list.", unavailable: "The newsletter list will open shortly." },
-  fr: { intro: "Informations sur les mod\xE8les, d\xE9tails produits et nouvelles de Interpanco. Sans bruit.", label: "Adresse e-mail", placeholder: "nom@example.com", consent: "J\u2019accepte de recevoir les actualit\xE9s produits de Interpanco. D\xE9sinscription \xE0 tout moment.", submit: "S\u2019inscrire", success: "Vous \xEAtes inscrit \xE0 la liste Interpanco.", unavailable: "La liste d\u2019information ouvrira bient\xF4t." },
-  ar: { intro: "\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0639\u0646 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0648\u0623\u062E\u0628\u0627\u0631 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0628\u0644\u0627 \u0636\u062C\u064A\u062C.", label: "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A", placeholder: "name@example.com", consent: "\u0623\u0648\u0627\u0641\u0642 \u0639\u0644\u0649 \u062A\u0644\u0642\u064A \u062A\u062D\u062F\u064A\u062B\u0627\u062A \u0645\u0646\u062A\u062C\u0627\u062A \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0648\u064A\u0645\u0643\u0646\u0646\u064A \u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A.", submit: "\u0627\u0634\u062A\u0631\u0643", success: "\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u062A\u0643 \u0625\u0644\u0649 \u0642\u0627\u0626\u0645\u0629 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.", unavailable: "\u0633\u062A\u062A\u0648\u0641\u0631 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0642\u0631\u064A\u0628\u0627\u064B." }
-};
-function NewsletterSignup({ locale, compact = false }) {
-  const [email, setEmail] = useState("");
-  const [consent, setConsent] = useState(false);
-  const [notice, setNotice] = useState("");
-  const signup = trpc.newsletter.subscribe.useMutation({
-    onSuccess: () => {
-      setNotice(copy[locale].success);
-      setEmail("");
-      setConsent(false);
-    },
-    onError: (error) => setNotice(error.message.includes("not configured") ? copy[locale].unavailable : error.message)
-  });
-  const text2 = copy[locale];
-  return /* @__PURE__ */ jsxs("form", { className: `${compact ? "product-footer__newsletter" : "newsletter-form"} newsletter-signup`, onSubmit: (event) => {
-    event.preventDefault();
-    setNotice("");
-    signup.mutate({ email, consent: true });
-  }, children: [
-    !compact && /* @__PURE__ */ jsx("p", { children: text2.intro }),
-    !compact && /* @__PURE__ */ jsx("label", { htmlFor: "newsletter-email", children: text2.label }),
-    /* @__PURE__ */ jsxs("div", { className: "newsletter-signup__field", children: [
-      /* @__PURE__ */ jsx("input", { id: compact ? "product-newsletter-email" : "newsletter-email", required: true, type: "email", value: email, onChange: (event) => setEmail(event.target.value), placeholder: text2.placeholder, "aria-label": compact ? text2.label : void 0 }),
-      /* @__PURE__ */ jsx("button", { "aria-label": text2.submit, disabled: signup.isPending || !consent, children: signup.isPending ? "\u2026" : /* @__PURE__ */ jsx(ArrowRight, { size: compact ? 16 : 18 }) })
-    ] }),
-    /* @__PURE__ */ jsxs("label", { className: "newsletter-consent", children: [
-      /* @__PURE__ */ jsx("input", { required: true, type: "checkbox", checked: consent, onChange: (event) => setConsent(event.target.checked) }),
-      /* @__PURE__ */ jsx("span", { children: text2.consent })
-    ] }),
-    notice && /* @__PURE__ */ jsx("p", { className: "newsletter-feedback", role: "status", children: notice })
-  ] });
-}
-var codOrderFieldNames = ["customerName", "phone", "address", "city"];
-function hasCompleteCodOrderFields(values) {
-  return codOrderFieldNames.every((fieldName) => values[fieldName].trim().length > 0);
-}
 var MAX_CART_LINES = 100;
 var MAX_SLUG_LENGTH = 200;
 function numericCatalogPrice(price) {
@@ -665,11 +621,14 @@ function numericCatalogPrice(price) {
   const amount = Number(numeric);
   return Number.isFinite(amount) ? amount : null;
 }
-function isDiscountedProduct(product) {
-  if (!product.was) return false;
-  const currentPrice = numericCatalogPrice(product.price);
-  const previousPrice = numericCatalogPrice(product.was);
+function isDiscountedPrice(price, was) {
+  if (!was) return false;
+  const currentPrice = numericCatalogPrice(price);
+  const previousPrice = numericCatalogPrice(was);
   return currentPrice !== null && previousPrice !== null && previousPrice > currentPrice;
+}
+function isDiscountedProduct(product) {
+  return isDiscountedPrice(product.price, product.was);
 }
 function foldText(value) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -812,6 +771,61 @@ function readCartLines(value) {
   } catch {
     return [];
   }
+}
+function CatalogPrice({
+  price,
+  was,
+  currentAs: Current = "strong"
+}) {
+  const discounted = isDiscountedPrice(price, was);
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    discounted && /* @__PURE__ */ jsx("del", { children: was }),
+    /* @__PURE__ */ jsx(Current, { children: price })
+  ] });
+}
+function nextAnnouncementIndex(current, count) {
+  if (count <= 1) return 0;
+  return (current + 1) % count;
+}
+var copy = {
+  en: { intro: "Scooter model notes, product details, and Interpanco updates. No noise.", label: "Email address", placeholder: "you@example.com", consent: "I agree to receive Interpanco product updates. I can unsubscribe at any time.", submit: "Subscribe", success: "You are on the Interpanco list.", unavailable: "The newsletter list will open shortly." },
+  fr: { intro: "Informations sur les mod\xE8les, d\xE9tails produits et nouvelles de Interpanco. Sans bruit.", label: "Adresse e-mail", placeholder: "nom@example.com", consent: "J\u2019accepte de recevoir les actualit\xE9s produits de Interpanco. D\xE9sinscription \xE0 tout moment.", submit: "S\u2019inscrire", success: "Vous \xEAtes inscrit \xE0 la liste Interpanco.", unavailable: "La liste d\u2019information ouvrira bient\xF4t." },
+  ar: { intro: "\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0639\u0646 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0648\u0623\u062E\u0628\u0627\u0631 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0628\u0644\u0627 \u0636\u062C\u064A\u062C.", label: "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A", placeholder: "name@example.com", consent: "\u0623\u0648\u0627\u0641\u0642 \u0639\u0644\u0649 \u062A\u0644\u0642\u064A \u062A\u062D\u062F\u064A\u062B\u0627\u062A \u0645\u0646\u062A\u062C\u0627\u062A \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0648\u064A\u0645\u0643\u0646\u0646\u064A \u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A.", submit: "\u0627\u0634\u062A\u0631\u0643", success: "\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u062A\u0643 \u0625\u0644\u0649 \u0642\u0627\u0626\u0645\u0629 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.", unavailable: "\u0633\u062A\u062A\u0648\u0641\u0631 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0642\u0631\u064A\u0628\u0627\u064B." }
+};
+function NewsletterSignup({ locale, compact = false }) {
+  const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [notice, setNotice] = useState("");
+  const signup = trpc.newsletter.subscribe.useMutation({
+    onSuccess: () => {
+      setNotice(copy[locale].success);
+      setEmail("");
+      setConsent(false);
+    },
+    onError: (error) => setNotice(error.message.includes("not configured") ? copy[locale].unavailable : error.message)
+  });
+  const text2 = copy[locale];
+  return /* @__PURE__ */ jsxs("form", { className: `${compact ? "product-footer__newsletter" : "newsletter-form"} newsletter-signup`, onSubmit: (event) => {
+    event.preventDefault();
+    setNotice("");
+    signup.mutate({ email, consent: true });
+  }, children: [
+    !compact && /* @__PURE__ */ jsx("p", { children: text2.intro }),
+    !compact && /* @__PURE__ */ jsx("label", { htmlFor: "newsletter-email", children: text2.label }),
+    /* @__PURE__ */ jsxs("div", { className: "newsletter-signup__field", children: [
+      /* @__PURE__ */ jsx("input", { id: compact ? "product-newsletter-email" : "newsletter-email", required: true, type: "email", value: email, onChange: (event) => setEmail(event.target.value), placeholder: text2.placeholder, "aria-label": compact ? text2.label : void 0 }),
+      /* @__PURE__ */ jsx("button", { "aria-label": text2.submit, disabled: signup.isPending || !consent, children: signup.isPending ? "\u2026" : /* @__PURE__ */ jsx(ArrowRight, { size: compact ? 16 : 18 }) })
+    ] }),
+    /* @__PURE__ */ jsxs("label", { className: "newsletter-consent", children: [
+      /* @__PURE__ */ jsx("input", { required: true, type: "checkbox", checked: consent, onChange: (event) => setConsent(event.target.checked) }),
+      /* @__PURE__ */ jsx("span", { children: text2.consent })
+    ] }),
+    notice && /* @__PURE__ */ jsx("p", { className: "newsletter-feedback", role: "status", children: notice })
+  ] });
+}
+var codOrderFieldNames = ["customerName", "phone", "address", "city"];
+function hasCompleteCodOrderFields(values) {
+  return codOrderFieldNames.every((fieldName) => values[fieldName].trim().length > 0);
 }
 function isOrderablePrice(price) {
   if (typeof price !== "string") return false;
@@ -1865,10 +1879,7 @@ function Home() {
                     },
                     `${color}-${index22}`
                   )) }),
-                  /* @__PURE__ */ jsxs("div", { className: "scooter-card__prices", children: [
-                    isDiscountedProduct(product) && /* @__PURE__ */ jsx("del", { children: product.was }),
-                    /* @__PURE__ */ jsx("strong", { children: product.price })
-                  ] }),
+                  /* @__PURE__ */ jsx("div", { className: "scooter-card__prices", children: /* @__PURE__ */ jsx(CatalogPrice, { price: product.price, was: product.was }) }),
                   isOrderablePrice(product.price) ? /* @__PURE__ */ jsx(
                     "button",
                     {
@@ -2339,22 +2350,58 @@ function Home() {
   ] });
 }
 var detailItems = [
-  { title: "Specification & equipment", text: "The photos and starter prices are illustrative. Ask Interpanco to confirm the exact model, included equipment, battery and motor details, range, load limits, and current availability before ordering." },
-  { title: "Battery, riding & storage care", text: "Follow the manufacturer\u2019s manual for charging, use, cleaning, and storage. Use only the charger specified as compatible by the manufacturer. Wear a helmet, follow local riding rules, keep the scooter away from immersion and standing water, and store it as instructed in the manual." },
-  { title: "Before your first ride", text: "Read the model\u2019s manual, check the scooter and its controls, and confirm the route is permitted under local rules. For questions about a model or its equipment, contact the Interpanco team before ordering." },
-  { title: "Delivery & Cash on Delivery", text: "Cash on Delivery is available at checkout. We will confirm your name, delivery address, phone number, model availability, and order details before dispatch. Payment is collected once your order arrives." }
+  {
+    title: "Specification & equipment",
+    text: "The photos and starter prices are illustrative. Ask Interpanco to confirm the exact model, included equipment, battery and motor details, range, load limits, and current availability before ordering."
+  },
+  {
+    title: "Battery, riding & storage care",
+    text: "Follow the manufacturer\u2019s manual for charging, use, cleaning, and storage. Use only the charger specified as compatible by the manufacturer. Wear a helmet, follow local riding rules, keep the scooter away from immersion and standing water, and store it as instructed in the manual."
+  },
+  {
+    title: "Before your first ride",
+    text: "Read the model\u2019s manual, check the scooter and its controls, and confirm the route is permitted under local rules. For questions about a model or its equipment, contact the Interpanco team before ordering."
+  },
+  {
+    title: "Delivery & Cash on Delivery",
+    text: "Cash on Delivery is available at checkout. We will confirm your name, delivery address, phone number, model availability, and order details before dispatch. Payment is collected once your order arrives."
+  }
 ];
 var arabicDetailItems = [
-  { title: "\u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A", text: "\u0627\u0644\u0635\u0648\u0631 \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0623\u0648\u0644\u064A\u0629 \u062A\u0648\u0636\u064A\u062D\u064A\u0629. \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0644\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0627\u0644\u0645\u0631\u0641\u0642\u0629 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0645\u062D\u0631\u0643 \u0648\u0627\u0644\u0645\u062F\u0649 \u0648\u062D\u062F\u0648\u062F \u0627\u0644\u062D\u0645\u0648\u0644\u0629 \u0648\u0627\u0644\u062A\u0648\u0641\u0631 \u0627\u0644\u062D\u0627\u0644\u064A \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628." },
-  { title: "\u0627\u0644\u0639\u0646\u0627\u064A\u0629 \u0628\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0642\u064A\u0627\u062F\u0629 \u0648\u0627\u0644\u062A\u062E\u0632\u064A\u0646", text: "\u0627\u062A\u0628\u0639 \u062F\u0644\u064A\u0644 \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u0635\u0646\u0651\u0639\u0629 \u0644\u0644\u0634\u062D\u0646 \u0648\u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0648\u0627\u0644\u062A\u0646\u0638\u064A\u0641 \u0648\u0627\u0644\u062A\u062E\u0632\u064A\u0646. \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0634\u0627\u062D\u0646 \u0627\u0644\u0630\u064A \u062A\u0624\u0643\u062F \u0627\u0644\u0634\u0631\u0643\u0629 \u062A\u0648\u0627\u0641\u0642\u0647 \u0645\u0639 \u0627\u0644\u0637\u0631\u0627\u0632 \u0641\u0642\u0637. \u0627\u0631\u062A\u062F\u0650 \u062E\u0648\u0630\u0629\u060C \u0648\u0627\u062A\u0628\u0639 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0645\u062D\u0644\u064A\u0629 \u0644\u0644\u0642\u064A\u0627\u062F\u0629\u060C \u0648\u062A\u062C\u0646\u0628 \u063A\u0645\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0628\u0627\u0644\u0645\u0627\u0621 \u0623\u0648 \u062A\u0639\u0631\u064A\u0636\u0647 \u0644\u0644\u0645\u064A\u0627\u0647 \u0627\u0644\u0631\u0627\u0643\u062F\u0629\u060C \u0648\u062E\u0632\u0651\u0646\u0647 \u0648\u0641\u0642\u0627\u064B \u0644\u0644\u062F\u0644\u064A\u0644." },
-  { title: "\u0642\u0628\u0644 \u0623\u0648\u0644 \u0631\u062D\u0644\u0629", text: "\u0627\u0642\u0631\u0623 \u062F\u0644\u064A\u0644 \u0627\u0644\u0637\u0631\u0627\u0632\u060C \u0648\u0627\u0641\u062D\u0635 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0648\u0623\u062F\u0648\u0627\u062A \u0627\u0644\u062A\u062D\u0643\u0645\u060C \u0648\u062A\u0623\u0643\u062F \u0645\u0646 \u0623\u0646 \u0645\u0633\u0627\u0631\u0643 \u0645\u0633\u0645\u0648\u062D \u0628\u0647 \u0648\u0641\u0642 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0645\u062D\u0644\u064A\u0629. \u0644\u0623\u064A \u0633\u0624\u0627\u0644 \u0639\u0646 \u0627\u0644\u0637\u0631\u0627\u0632 \u0623\u0648 \u062A\u062C\u0647\u064A\u0632\u0627\u062A\u0647\u060C \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628." },
-  { title: "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645", text: "\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u062A\u0627\u062D \u0639\u0646\u062F \u0627\u0644\u0637\u0644\u0628. \u0646\u0624\u0643\u062F \u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641 \u0648\u062A\u0648\u0641\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0637\u0644\u0628 \u0642\u0628\u0644 \u0627\u0644\u0634\u062D\u0646\u060C \u0648\u064A\u064F\u062F\u0641\u0639 \u0627\u0644\u0645\u0628\u0644\u063A \u0639\u0646\u062F \u0648\u0635\u0648\u0644 \u0627\u0644\u0637\u0644\u0628." }
+  {
+    title: "\u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A",
+    text: "\u0627\u0644\u0635\u0648\u0631 \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0623\u0648\u0644\u064A\u0629 \u062A\u0648\u0636\u064A\u062D\u064A\u0629. \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0644\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0627\u0644\u0645\u0631\u0641\u0642\u0629 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0645\u062D\u0631\u0643 \u0648\u0627\u0644\u0645\u062F\u0649 \u0648\u062D\u062F\u0648\u062F \u0627\u0644\u062D\u0645\u0648\u0644\u0629 \u0648\u0627\u0644\u062A\u0648\u0641\u0631 \u0627\u0644\u062D\u0627\u0644\u064A \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628."
+  },
+  {
+    title: "\u0627\u0644\u0639\u0646\u0627\u064A\u0629 \u0628\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0642\u064A\u0627\u062F\u0629 \u0648\u0627\u0644\u062A\u062E\u0632\u064A\u0646",
+    text: "\u0627\u062A\u0628\u0639 \u062F\u0644\u064A\u0644 \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u0635\u0646\u0651\u0639\u0629 \u0644\u0644\u0634\u062D\u0646 \u0648\u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0648\u0627\u0644\u062A\u0646\u0638\u064A\u0641 \u0648\u0627\u0644\u062A\u062E\u0632\u064A\u0646. \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0634\u0627\u062D\u0646 \u0627\u0644\u0630\u064A \u062A\u0624\u0643\u062F \u0627\u0644\u0634\u0631\u0643\u0629 \u062A\u0648\u0627\u0641\u0642\u0647 \u0645\u0639 \u0627\u0644\u0637\u0631\u0627\u0632 \u0641\u0642\u0637. \u0627\u0631\u062A\u062F\u0650 \u062E\u0648\u0630\u0629\u060C \u0648\u0627\u062A\u0628\u0639 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0645\u062D\u0644\u064A\u0629 \u0644\u0644\u0642\u064A\u0627\u062F\u0629\u060C \u0648\u062A\u062C\u0646\u0628 \u063A\u0645\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0628\u0627\u0644\u0645\u0627\u0621 \u0623\u0648 \u062A\u0639\u0631\u064A\u0636\u0647 \u0644\u0644\u0645\u064A\u0627\u0647 \u0627\u0644\u0631\u0627\u0643\u062F\u0629\u060C \u0648\u062E\u0632\u0651\u0646\u0647 \u0648\u0641\u0642\u0627\u064B \u0644\u0644\u062F\u0644\u064A\u0644."
+  },
+  {
+    title: "\u0642\u0628\u0644 \u0623\u0648\u0644 \u0631\u062D\u0644\u0629",
+    text: "\u0627\u0642\u0631\u0623 \u062F\u0644\u064A\u0644 \u0627\u0644\u0637\u0631\u0627\u0632\u060C \u0648\u0627\u0641\u062D\u0635 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0648\u0623\u062F\u0648\u0627\u062A \u0627\u0644\u062A\u062D\u0643\u0645\u060C \u0648\u062A\u0623\u0643\u062F \u0645\u0646 \u0623\u0646 \u0645\u0633\u0627\u0631\u0643 \u0645\u0633\u0645\u0648\u062D \u0628\u0647 \u0648\u0641\u0642 \u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0645\u062D\u0644\u064A\u0629. \u0644\u0623\u064A \u0633\u0624\u0627\u0644 \u0639\u0646 \u0627\u0644\u0637\u0631\u0627\u0632 \u0623\u0648 \u062A\u062C\u0647\u064A\u0632\u0627\u062A\u0647\u060C \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628."
+  },
+  {
+    title: "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645",
+    text: "\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u062A\u0627\u062D \u0639\u0646\u062F \u0627\u0644\u0637\u0644\u0628. \u0646\u0624\u0643\u062F \u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641 \u0648\u062A\u0648\u0641\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0637\u0644\u0628 \u0642\u0628\u0644 \u0627\u0644\u0634\u062D\u0646\u060C \u0648\u064A\u064F\u062F\u0641\u0639 \u0627\u0644\u0645\u0628\u0644\u063A \u0639\u0646\u062F \u0648\u0635\u0648\u0644 \u0627\u0644\u0637\u0644\u0628."
+  }
 ];
 var frenchDetailItems = [
-  { title: "Sp\xE9cifications et \xE9quipements", text: "Les photos et prix de d\xE9part sont illustratifs. Avant de commander, demandez \xE0 Interpanco de confirmer le mod\xE8le exact, les \xE9quipements inclus, les d\xE9tails de batterie et de moteur, l\u2019autonomie, la charge maximale et la disponibilit\xE9." },
-  { title: "Batterie, conduite et rangement", text: "Suivez le manuel du fabricant pour la charge, l\u2019utilisation, le nettoyage et le rangement. Utilisez uniquement le chargeur d\xE9clar\xE9 compatible par le fabricant. Portez un casque, respectez les r\xE8gles locales, \xE9vitez toute immersion ou eau stagnante et rangez la trottinette conform\xE9ment au manuel." },
-  { title: "Avant le premier trajet", text: "Lisez le manuel du mod\xE8le, v\xE9rifiez la trottinette et ses commandes, et assurez-vous que votre itin\xE9raire est autoris\xE9 par les r\xE8gles locales. Pour toute question sur un mod\xE8le ou ses \xE9quipements, contactez l\u2019\xE9quipe Interpanco avant de commander." },
-  { title: "Livraison et paiement", text: "Le paiement \xE0 la livraison est disponible \xE0 la commande. Nous confirmons votre nom, votre adresse, votre t\xE9l\xE9phone, la disponibilit\xE9 du mod\xE8le et les d\xE9tails de commande avant l\u2019exp\xE9dition ; le paiement est collect\xE9 \xE0 l\u2019arriv\xE9e." }
+  {
+    title: "Sp\xE9cifications et \xE9quipements",
+    text: "Les photos et prix de d\xE9part sont illustratifs. Avant de commander, demandez \xE0 Interpanco de confirmer le mod\xE8le exact, les \xE9quipements inclus, les d\xE9tails de batterie et de moteur, l\u2019autonomie, la charge maximale et la disponibilit\xE9."
+  },
+  {
+    title: "Batterie, conduite et rangement",
+    text: "Suivez le manuel du fabricant pour la charge, l\u2019utilisation, le nettoyage et le rangement. Utilisez uniquement le chargeur d\xE9clar\xE9 compatible par le fabricant. Portez un casque, respectez les r\xE8gles locales, \xE9vitez toute immersion ou eau stagnante et rangez la trottinette conform\xE9ment au manuel."
+  },
+  {
+    title: "Avant le premier trajet",
+    text: "Lisez le manuel du mod\xE8le, v\xE9rifiez la trottinette et ses commandes, et assurez-vous que votre itin\xE9raire est autoris\xE9 par les r\xE8gles locales. Pour toute question sur un mod\xE8le ou ses \xE9quipements, contactez l\u2019\xE9quipe Interpanco avant de commander."
+  },
+  {
+    title: "Livraison et paiement",
+    text: "Le paiement \xE0 la livraison est disponible \xE0 la commande. Nous confirmons votre nom, votre adresse, votre t\xE9l\xE9phone, la disponibilit\xE9 du mod\xE8le et les d\xE9tails de commande avant l\u2019exp\xE9dition ; le paiement est collect\xE9 \xE0 l\u2019arriv\xE9e."
+  }
 ];
 function ProductDetail() {
   const [, params] = useRoute("/products/:slug");
@@ -2375,20 +2422,31 @@ function ProductDetail() {
   const [bagOpen, setBagOpen] = useState(false);
   const [directOrderOpen, setDirectOrderOpen] = useState(true);
   const [requestSent, setRequestSent] = useState(false);
-  const [completedOrder, setCompletedOrder] = useState(() => {
-    return null;
-  });
+  const [completedOrder, setCompletedOrder] = useState(
+    () => {
+      return null;
+    }
+  );
   const [openDetail, setOpenDetail] = useState(0);
   const submitCashOnDelivery = trpc.orders.submitCashOnDelivery.useMutation({
     onSuccess: (result, variables) => {
       setRequestSent(true);
-      setCompletedOrder({ ...variables, orderReference: result.orderReference });
+      setCompletedOrder({
+        ...variables,
+        orderReference: result.orderReference
+      });
     }
   });
   useEffect(() => {
     setSelectedImage(product.gallery[0]);
     setSelectedColor(product.colors[0]);
-  }, [locale, rawProduct.slug, product.gallery[0], product.colors[0]?.image, product.colors[0]?.name]);
+  }, [
+    locale,
+    rawProduct.slug,
+    product.gallery[0],
+    product.colors[0]?.image,
+    product.colors[0]?.name
+  ]);
   const selectColor = (color) => {
     setSelectedColor(color);
     setSelectedImage(color.image);
@@ -2398,7 +2456,52 @@ function ProductDetail() {
     setRequestSent(false);
     setDirectOrderOpen(false);
   };
-  const successCopy = isArabic ? { reference: "\u0645\u0631\u062C\u0639 \u0627\u0644\u0637\u0644\u0628", thanks: "\u0634\u0643\u0631\u064B\u0627\u060C", received: "\u0648\u0635\u0644 \u0637\u0644\u0628 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0625\u0644\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0633\u064A\u062A\u0648\u0627\u0635\u0644 \u0641\u0631\u064A\u0642\u0646\u0627 \u0645\u0639\u0643 \u0644\u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0641\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062A\u0648\u0635\u064A\u0644.", status: "\u062D\u0627\u0644\u0629 \u0627\u0644\u0637\u0644\u0628", new: "\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0627\u0644\u0637\u0644\u0628", confirm: "\u062A\u0623\u0643\u064A\u062F \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648", courier: "\u062A\u0633\u0644\u064A\u0645 \u0625\u0644\u0649 \u0627\u0644\u0645\u0646\u062F\u0648\u0628", summary: "\u0645\u0644\u062E\u0635 \u0627\u0644\u0637\u0644\u0628", quantity: "\u0627\u0644\u0643\u0645\u064A\u0629", unit: "\u0633\u0639\u0631 \u0627\u0644\u0645\u0646\u062A\u062C", total: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639", shipping: "\u0648\u062C\u0647\u0629 \u0627\u0644\u062A\u0648\u0635\u064A\u0644", contact: "\u0642\u0646\u0627\u0629 \u0627\u0644\u062A\u0648\u0627\u0635\u0644", return: "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u0646\u062A\u062C" } : isFrench ? { reference: "R\xE9f\xE9rence de commande", thanks: "Merci,", received: "Votre demande pour la trottinette est arriv\xE9e chez Interpanco. Notre \xE9quipe vous contactera pour confirmer le mod\xE8le et la livraison.", status: "Statut de la demande", new: "Demande re\xE7ue", confirm: "Confirmation Interpanco", courier: "Remise au transporteur", summary: "R\xE9capitulatif", quantity: "Quantit\xE9", unit: "Prix du produit", total: "Total", shipping: "Destination", contact: "Contact", return: "Retour au produit" } : { reference: "Order reference", thanks: "Thank you,", received: "Your scooter request has reached Interpanco. Our team will contact you to confirm model availability and delivery details.", status: "Order status", new: "Request received", confirm: "Interpanco confirmation", courier: "Courier hand-off", summary: "Order summary", quantity: "Quantity", unit: "Product price", total: "Total to pay", shipping: "Shipping destination", contact: "Contact channel", return: "Return to product" };
+  const successCopy = isArabic ? {
+    reference: "\u0645\u0631\u062C\u0639 \u0627\u0644\u0637\u0644\u0628",
+    thanks: "\u0634\u0643\u0631\u064B\u0627\u060C",
+    received: "\u0648\u0635\u0644 \u0637\u0644\u0628 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0625\u0644\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0633\u064A\u062A\u0648\u0627\u0635\u0644 \u0641\u0631\u064A\u0642\u0646\u0627 \u0645\u0639\u0643 \u0644\u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0641\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062A\u0648\u0635\u064A\u0644.",
+    status: "\u062D\u0627\u0644\u0629 \u0627\u0644\u0637\u0644\u0628",
+    new: "\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0627\u0644\u0637\u0644\u0628",
+    confirm: "\u062A\u0623\u0643\u064A\u062F \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
+    courier: "\u062A\u0633\u0644\u064A\u0645 \u0625\u0644\u0649 \u0627\u0644\u0645\u0646\u062F\u0648\u0628",
+    summary: "\u0645\u0644\u062E\u0635 \u0627\u0644\u0637\u0644\u0628",
+    quantity: "\u0627\u0644\u0643\u0645\u064A\u0629",
+    unit: "\u0633\u0639\u0631 \u0627\u0644\u0645\u0646\u062A\u062C",
+    total: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639",
+    shipping: "\u0648\u062C\u0647\u0629 \u0627\u0644\u062A\u0648\u0635\u064A\u0644",
+    contact: "\u0642\u0646\u0627\u0629 \u0627\u0644\u062A\u0648\u0627\u0635\u0644",
+    return: "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u0646\u062A\u062C"
+  } : isFrench ? {
+    reference: "R\xE9f\xE9rence de commande",
+    thanks: "Merci,",
+    received: "Votre demande pour la trottinette est arriv\xE9e chez Interpanco. Notre \xE9quipe vous contactera pour confirmer le mod\xE8le et la livraison.",
+    status: "Statut de la demande",
+    new: "Demande re\xE7ue",
+    confirm: "Confirmation Interpanco",
+    courier: "Remise au transporteur",
+    summary: "R\xE9capitulatif",
+    quantity: "Quantit\xE9",
+    unit: "Prix du produit",
+    total: "Total",
+    shipping: "Destination",
+    contact: "Contact",
+    return: "Retour au produit"
+  } : {
+    reference: "Order reference",
+    thanks: "Thank you,",
+    received: "Your scooter request has reached Interpanco. Our team will contact you to confirm model availability and delivery details.",
+    status: "Order status",
+    new: "Request received",
+    confirm: "Interpanco confirmation",
+    courier: "Courier hand-off",
+    summary: "Order summary",
+    quantity: "Quantity",
+    unit: "Product price",
+    total: "Total to pay",
+    shipping: "Shipping destination",
+    contact: "Contact channel",
+    return: "Return to product"
+  };
   if (!requestedProduct) {
     return /* @__PURE__ */ jsxs("div", { className: "product-page", dir: direction, children: [
       /* @__PURE__ */ jsxs("div", { className: "product-page__bar", children: [
@@ -2503,7 +2606,13 @@ function ProductDetail() {
         /* @__PURE__ */ jsxs("aside", { className: "panco-order-summary", children: [
           /* @__PURE__ */ jsx("h2", { children: successCopy.summary }),
           /* @__PURE__ */ jsxs("div", { className: "panco-order-summary__item", children: [
-            /* @__PURE__ */ jsx("img", { src: completedOrder.productImageUrl, alt: completedOrder.productName }),
+            /* @__PURE__ */ jsx(
+              "img",
+              {
+                src: completedOrder.productImageUrl,
+                alt: completedOrder.productName
+              }
+            ),
             /* @__PURE__ */ jsxs("div", { children: [
               /* @__PURE__ */ jsx("b", { children: completedOrder.productName }),
               /* @__PURE__ */ jsxs("span", { children: [
@@ -2528,7 +2637,10 @@ function ProductDetail() {
             ] }),
             /* @__PURE__ */ jsxs("div", { className: "panco-order-summary__total", children: [
               /* @__PURE__ */ jsx("dt", { children: successCopy.total }),
-              /* @__PURE__ */ jsx("dd", { children: formatOrderTotal(completedOrder.productPrice, completedOrder.quantity) })
+              /* @__PURE__ */ jsx("dd", { children: formatOrderTotal(
+                completedOrder.productPrice,
+                completedOrder.quantity
+              ) })
             ] })
           ] })
         ] })
@@ -2568,26 +2680,43 @@ function ProductDetail() {
         /* @__PURE__ */ jsxs("span", { children: [
           isArabic ? "\u0627\u0644\u0645\u0646\u062A\u062C \u0631\u0642\u0645" : isFrench ? "Produit n\xB0" : "Product no.",
           " ",
-          String(Math.max(0, products.findIndex((item) => item.slug === product.slug)) + 1).padStart(2, "0")
+          String(
+            Math.max(
+              0,
+              products.findIndex((item) => item.slug === product.slug)
+            ) + 1
+          ).padStart(2, "0")
         ] })
       ] }),
       /* @__PURE__ */ jsxs("div", { children: [
         /* @__PURE__ */ jsx("h1", { children: product.name }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx("b", { children: product.price }),
-          product.was && /* @__PURE__ */ jsx("del", { children: product.was }),
+          /* @__PURE__ */ jsx(CatalogPrice, { price: product.price, was: product.was, currentAs: "b" }),
           /* @__PURE__ */ jsx("small", { children: priceIsConfirmed ? copy2.available : copy2.priceConfirm })
         ] })
       ] })
     ] }),
     /* @__PURE__ */ jsxs("main", { className: "product-detail", children: [
       /* @__PURE__ */ jsxs("section", { className: "product-detail__gallery", children: [
-        /* @__PURE__ */ jsx("div", { className: "gallery-thumbs", "aria-label": "Product image selection", children: product.gallery.map((image, index2) => /* @__PURE__ */ jsx("button", { type: "button", className: selectedImage === image ? "is-active" : "", onClick: () => setSelectedImage(image), children: /* @__PURE__ */ jsx("img", { src: image, alt: `${product.name} view ${index2 + 1}` }) }, `${image}-${index2}`)) }),
+        /* @__PURE__ */ jsx("div", { className: "gallery-thumbs", "aria-label": "Product image selection", children: product.gallery.map((image, index2) => /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            className: selectedImage === image ? "is-active" : "",
+            onClick: () => setSelectedImage(image),
+            children: /* @__PURE__ */ jsx("img", { src: image, alt: `${product.name} view ${index2 + 1}` })
+          },
+          `${image}-${index2}`
+        )) }),
         /* @__PURE__ */ jsxs("div", { className: "gallery-stage", children: [
           /* @__PURE__ */ jsx("img", { src: selectedImage, alt: product.name }),
           /* @__PURE__ */ jsxs("span", { children: [
-            String(product.gallery.indexOf(selectedImage) + 1).padStart(2, "0"),
-            " / ",
+            String(product.gallery.indexOf(selectedImage) + 1).padStart(
+              2,
+              "0"
+            ),
+            " ",
+            "/ ",
             String(product.gallery.length).padStart(2, "0")
           ] })
         ] })
@@ -2603,15 +2732,21 @@ function ProductDetail() {
         /* @__PURE__ */ jsxs("div", { className: "product-detail__title", children: [
           /* @__PURE__ */ jsx("p", { className: "detail-kicker", children: copy2.object }),
           /* @__PURE__ */ jsx("h1", { children: product.name }),
-          /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => document.getElementById("product-details")?.scrollIntoView({ behavior: "smooth" }), children: [
-            copy2.details,
-            " ",
-            /* @__PURE__ */ jsx(ChevronDown, { size: 15 })
-          ] })
+          /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              onClick: () => document.getElementById("product-details")?.scrollIntoView({ behavior: "smooth" }),
+              children: [
+                copy2.details,
+                " ",
+                /* @__PURE__ */ jsx(ChevronDown, { size: 15 })
+              ]
+            }
+          )
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "product-detail__price", children: [
-          /* @__PURE__ */ jsx("strong", { children: product.price }),
-          product.was && /* @__PURE__ */ jsx("del", { children: product.was }),
+          /* @__PURE__ */ jsx(CatalogPrice, { price: product.price, was: product.was }),
           /* @__PURE__ */ jsx("span", { children: priceIsConfirmed ? copy2.taxes : copy2.priceConfirmNote })
         ] }),
         priceIsConfirmed && /* @__PURE__ */ jsxs("div", { className: "product-detail__availability", children: [
@@ -2625,70 +2760,169 @@ function ProductDetail() {
             " / ",
             /* @__PURE__ */ jsx("b", { children: selectedColor.name })
           ] }),
-          /* @__PURE__ */ jsx("div", { children: product.colors.map((color) => /* @__PURE__ */ jsxs("button", { type: "button", "aria-label": `${copy2.color} ${color.name}`, className: selectedColor.name === color.name ? "is-selected" : "", onClick: () => selectColor(color), children: [
-            /* @__PURE__ */ jsx("img", { src: color.image, alt: "" }),
-            /* @__PURE__ */ jsx("em", { children: color.name }),
-            /* @__PURE__ */ jsx(Check, { size: 12 })
-          ] }, color.name)) })
+          /* @__PURE__ */ jsx("div", { children: product.colors.map((color) => /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              "aria-label": `${copy2.color} ${color.name}`,
+              className: selectedColor.name === color.name ? "is-selected" : "",
+              onClick: () => selectColor(color),
+              children: [
+                /* @__PURE__ */ jsx("img", { src: color.image, alt: "" }),
+                /* @__PURE__ */ jsx("em", { children: color.name }),
+                /* @__PURE__ */ jsx(Check, { size: 12 })
+              ]
+            },
+            color.name
+          )) })
         ] }),
         priceIsConfirmed && /* @__PURE__ */ jsxs("div", { className: "purchase-controls", children: [
           /* @__PURE__ */ jsxs("div", { className: "detail-quantity", children: [
-            /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setQuantity((value) => Math.max(1, value - 1)), children: /* @__PURE__ */ jsx(Minus, { size: 14 }) }),
+            /* @__PURE__ */ jsx(
+              "button",
+              {
+                type: "button",
+                onClick: () => setQuantity((value) => Math.max(1, value - 1)),
+                children: /* @__PURE__ */ jsx(Minus, { size: 14 })
+              }
+            ),
             /* @__PURE__ */ jsx("span", { children: quantity }),
-            /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setQuantity((value) => value + 1), children: /* @__PURE__ */ jsx(Plus, { size: 14 }) })
+            /* @__PURE__ */ jsx(
+              "button",
+              {
+                type: "button",
+                onClick: () => setQuantity((value) => value + 1),
+                children: /* @__PURE__ */ jsx(Plus, { size: 14 })
+              }
+            )
           ] }),
-          /* @__PURE__ */ jsxs("button", { type: "button", className: "detail-add", onClick: () => setBagOpen(true), children: [
-            copy2.add,
-            " ",
-            /* @__PURE__ */ jsx(Plus, { size: 15 })
-          ] })
+          /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              className: "detail-add",
+              onClick: () => setBagOpen(true),
+              children: [
+                copy2.add,
+                " ",
+                /* @__PURE__ */ jsx(Plus, { size: 15 })
+              ]
+            }
+          )
         ] }),
-        priceIsConfirmed && !directOrderOpen && /* @__PURE__ */ jsxs("button", { type: "button", className: "detail-fast-order", onClick: () => {
-          setDirectOrderOpen(true);
-          setRequestSent(false);
-        }, children: [
-          /* @__PURE__ */ jsx(Truck, { size: 17 }),
-          " ",
-          copy2.order,
-          " ",
-          /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
-        ] }),
-        priceIsConfirmed && directOrderOpen && /* @__PURE__ */ jsx("section", { className: "inline-order-card", children: /* @__PURE__ */ jsxs("form", { onSubmit: (event) => {
-          event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          const fields = { customerName: String(form.get("customerName") ?? ""), phone: String(form.get("phone") ?? ""), address: String(form.get("address") ?? ""), city: String(form.get("city") ?? "") };
-          if (!hasCompleteCodOrderFields(fields)) return;
-          submitCashOnDelivery.mutate({ productSlug: product.slug, productName: product.name, productPrice: product.price, productImageUrl: new URL(selectedColor.image, window.location.origin).toString(), color: selectedColor.name, quantity, ...fields });
-        }, children: [
-          /* @__PURE__ */ jsxs("p", { className: "inline-order-card__heading", children: [
-            /* @__PURE__ */ jsx(ClipboardCheck, { size: 15 }),
-            /* @__PURE__ */ jsx("span", { children: copy2.easyOrder })
-          ] }),
-          /* @__PURE__ */ jsxs("div", { className: "direct-order-fields", children: [
-            /* @__PURE__ */ jsxs("label", { children: [
-              copy2.fullName,
-              /* @__PURE__ */ jsx("input", { required: true, name: "customerName", placeholder: isArabic ? "\u0627\u0644\u0627\u0633\u0645 \u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0627\u0644\u0637\u0644\u0628" : isFrench ? "Nom du destinataire" : "Enter your full name" })
-            ] }),
-            /* @__PURE__ */ jsxs("label", { children: [
-              copy2.phone,
-              /* @__PURE__ */ jsx("input", { required: true, name: "phone", type: "tel", placeholder: isArabic ? "\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641" : isFrench ? "Num\xE9ro de t\xE9l\xE9phone" : "Phone number" })
-            ] }),
-            /* @__PURE__ */ jsxs("label", { className: "full-row", children: [
-              copy2.address,
-              /* @__PURE__ */ jsx("input", { required: true, name: "address", placeholder: isArabic ? "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062A\u0633\u0644\u064A\u0645" : isFrench ? "Adresse de livraison" : "Shipping address" })
-            ] }),
-            /* @__PURE__ */ jsxs("label", { className: "full-row", children: [
-              copy2.city,
-              /* @__PURE__ */ jsx("input", { required: true, name: "city", placeholder: isArabic ? "\u0627\u0644\u0645\u062F\u064A\u0646\u0629" : isFrench ? "Ville" : "City" })
-            ] })
-          ] }),
-          submitCashOnDelivery.error && /* @__PURE__ */ jsx("p", { className: "direct-order-error", role: "alert", children: submitCashOnDelivery.error.message }),
-          /* @__PURE__ */ jsxs("button", { className: "direct-order-submit", type: "submit", disabled: submitCashOnDelivery.isPending, children: [
-            submitCashOnDelivery.isPending ? isArabic ? "\u064A\u062C\u0631\u064A \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u2026" : isFrench ? "Envoi de la demande\u2026" : "Sending request\u2026" : copy2.confirm,
-            " ",
-            /* @__PURE__ */ jsx(Check, { size: 15 })
-          ] })
-        ] }) }),
+        priceIsConfirmed && !directOrderOpen && /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            className: "detail-fast-order",
+            onClick: () => {
+              setDirectOrderOpen(true);
+              setRequestSent(false);
+            },
+            children: [
+              /* @__PURE__ */ jsx(Truck, { size: 17 }),
+              " ",
+              copy2.order,
+              " ",
+              /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+            ]
+          }
+        ),
+        priceIsConfirmed && directOrderOpen && /* @__PURE__ */ jsx("section", { className: "inline-order-card", children: /* @__PURE__ */ jsxs(
+          "form",
+          {
+            onSubmit: (event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              const fields = {
+                customerName: String(form.get("customerName") ?? ""),
+                phone: String(form.get("phone") ?? ""),
+                address: String(form.get("address") ?? ""),
+                city: String(form.get("city") ?? "")
+              };
+              if (!hasCompleteCodOrderFields(fields)) return;
+              submitCashOnDelivery.mutate({
+                productSlug: product.slug,
+                productName: product.name,
+                productPrice: product.price,
+                productImageUrl: new URL(
+                  selectedColor.image,
+                  window.location.origin
+                ).toString(),
+                color: selectedColor.name,
+                quantity,
+                ...fields
+              });
+            },
+            children: [
+              /* @__PURE__ */ jsxs("p", { className: "inline-order-card__heading", children: [
+                /* @__PURE__ */ jsx(ClipboardCheck, { size: 15 }),
+                /* @__PURE__ */ jsx("span", { children: copy2.easyOrder })
+              ] }),
+              /* @__PURE__ */ jsxs("div", { className: "direct-order-fields", children: [
+                /* @__PURE__ */ jsxs("label", { children: [
+                  copy2.fullName,
+                  /* @__PURE__ */ jsx(
+                    "input",
+                    {
+                      required: true,
+                      name: "customerName",
+                      placeholder: isArabic ? "\u0627\u0644\u0627\u0633\u0645 \u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0627\u0644\u0637\u0644\u0628" : isFrench ? "Nom du destinataire" : "Enter your full name"
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsxs("label", { children: [
+                  copy2.phone,
+                  /* @__PURE__ */ jsx(
+                    "input",
+                    {
+                      required: true,
+                      name: "phone",
+                      type: "tel",
+                      placeholder: isArabic ? "\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641" : isFrench ? "Num\xE9ro de t\xE9l\xE9phone" : "Phone number"
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsxs("label", { className: "full-row", children: [
+                  copy2.address,
+                  /* @__PURE__ */ jsx(
+                    "input",
+                    {
+                      required: true,
+                      name: "address",
+                      placeholder: isArabic ? "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062A\u0633\u0644\u064A\u0645" : isFrench ? "Adresse de livraison" : "Shipping address"
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsxs("label", { className: "full-row", children: [
+                  copy2.city,
+                  /* @__PURE__ */ jsx(
+                    "input",
+                    {
+                      required: true,
+                      name: "city",
+                      placeholder: isArabic ? "\u0627\u0644\u0645\u062F\u064A\u0646\u0629" : isFrench ? "Ville" : "City"
+                    }
+                  )
+                ] })
+              ] }),
+              submitCashOnDelivery.error && /* @__PURE__ */ jsx("p", { className: "direct-order-error", role: "alert", children: submitCashOnDelivery.error.message }),
+              /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  className: "direct-order-submit",
+                  type: "submit",
+                  disabled: submitCashOnDelivery.isPending,
+                  children: [
+                    submitCashOnDelivery.isPending ? isArabic ? "\u064A\u062C\u0631\u064A \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u2026" : isFrench ? "Envoi de la demande\u2026" : "Sending request\u2026" : copy2.confirm,
+                    " ",
+                    /* @__PURE__ */ jsx(Check, { size: 15 })
+                  ]
+                }
+              )
+            ]
+          }
+        ) }),
         priceIsConfirmed ? /* @__PURE__ */ jsxs("div", { className: "cod-card", children: [
           /* @__PURE__ */ jsxs("div", { children: [
             /* @__PURE__ */ jsx(PackageCheck, { size: 20 }),
@@ -2699,11 +2933,18 @@ function ProductDetail() {
           ] }),
           /* @__PURE__ */ jsx("p", { children: copy2.cashBody })
         ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-          /* @__PURE__ */ jsxs(Link, { className: "detail-fast-order", href: `/contact?product=${encodeURIComponent(product.slug)}`, children: [
-            copy2.priceContact,
-            " ",
-            /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
-          ] }),
+          /* @__PURE__ */ jsxs(
+            Link,
+            {
+              className: "detail-fast-order",
+              href: `/contact?product=${encodeURIComponent(product.slug)}`,
+              children: [
+                copy2.priceContact,
+                " ",
+                /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+              ]
+            }
+          ),
           /* @__PURE__ */ jsxs("div", { className: "cod-card", children: [
             /* @__PURE__ */ jsxs("div", { children: [
               /* @__PURE__ */ jsx(PackageCheck, { size: 20 }),
@@ -2721,23 +2962,39 @@ function ProductDetail() {
           " ",
           item
         ] }, item)) }),
-        /* @__PURE__ */ jsx("div", { id: "product-details", className: "detail-accordions", children: (isArabic ? arabicDetailItems : isFrench ? frenchDetailItems : detailItems).map((item, index2) => /* @__PURE__ */ jsxs("div", { className: openDetail === index2 ? "detail-accordion detail-accordion--open" : "detail-accordion", children: [
-          /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setOpenDetail(openDetail === index2 ? null : index2), children: [
-            /* @__PURE__ */ jsx("span", { children: String(index2 + 1).padStart(2, "0") }),
-            item.title,
-            /* @__PURE__ */ jsx(ChevronDown, { size: 16 })
-          ] }),
-          openDetail === index2 && /* @__PURE__ */ jsx("p", { children: item.text })
-        ] }, item.title)) })
+        /* @__PURE__ */ jsx("div", { id: "product-details", className: "detail-accordions", children: (isArabic ? arabicDetailItems : isFrench ? frenchDetailItems : detailItems).map((item, index2) => /* @__PURE__ */ jsxs(
+          "div",
+          {
+            className: openDetail === index2 ? "detail-accordion detail-accordion--open" : "detail-accordion",
+            children: [
+              /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => setOpenDetail(openDetail === index2 ? null : index2),
+                  children: [
+                    /* @__PURE__ */ jsx("span", { children: String(index2 + 1).padStart(2, "0") }),
+                    item.title,
+                    /* @__PURE__ */ jsx(ChevronDown, { size: 16 })
+                  ]
+                }
+              ),
+              openDetail === index2 && /* @__PURE__ */ jsx("p", { children: item.text })
+            ]
+          },
+          item.title
+        )) })
       ] })
     ] }),
     /* @__PURE__ */ jsxs("section", { className: "product-reviews", children: [
       /* @__PURE__ */ jsxs("div", { children: [
         /* @__PURE__ */ jsx("p", { className: "detail-kicker", children: copy2.customerNotes }),
-        /* @__PURE__ */ jsx("h2", { children: copy2.noNotes.split("\n").map((line, index2) => index2 === 1 ? /* @__PURE__ */ jsx("em", { children: line }, line) : /* @__PURE__ */ jsxs("span", { children: [
-          line,
-          /* @__PURE__ */ jsx("br", {})
-        ] }, line)) }),
+        /* @__PURE__ */ jsx("h2", { children: copy2.noNotes.split("\n").map(
+          (line, index2) => index2 === 1 ? /* @__PURE__ */ jsx("em", { children: line }, line) : /* @__PURE__ */ jsxs("span", { children: [
+            line,
+            /* @__PURE__ */ jsx("br", {})
+          ] }, line)
+        ) }),
         /* @__PURE__ */ jsx("p", { children: copy2.noNotesBody })
       ] }),
       /* @__PURE__ */ jsxs(Link, { href: "/contact", className: "review-contact", children: [
@@ -2750,10 +3007,12 @@ function ProductDetail() {
       /* @__PURE__ */ jsxs("div", { className: "related-section__head", children: [
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("p", { className: "detail-kicker", children: isArabic ? "\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0623\u062E\u0631\u0649" : isFrench ? "Autres trottinettes" : "More scooters" }),
-          /* @__PURE__ */ jsx("h2", { children: copy2.related.split("\n").map((line, index2) => index2 === 1 ? /* @__PURE__ */ jsx("em", { children: line }, line) : /* @__PURE__ */ jsxs("span", { children: [
-            line,
-            /* @__PURE__ */ jsx("br", {})
-          ] }, line)) })
+          /* @__PURE__ */ jsx("h2", { children: copy2.related.split("\n").map(
+            (line, index2) => index2 === 1 ? /* @__PURE__ */ jsx("em", { children: line }, line) : /* @__PURE__ */ jsxs("span", { children: [
+              line,
+              /* @__PURE__ */ jsx("br", {})
+            ] }, line)
+          ) })
         ] }),
         /* @__PURE__ */ jsxs(Link, { href: "/#shop", children: [
           copy2.viewEdit,
@@ -2761,32 +3020,62 @@ function ProductDetail() {
           /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
         ] })
       ] }),
-      /* @__PURE__ */ jsx("div", { className: "related-grid", children: localizedProducts.filter((item) => item.slug !== product.slug).slice(0, 3).map((item) => /* @__PURE__ */ jsxs(Link, { href: `/products/${item.slug}`, className: "related-card", children: [
-        /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx("img", { src: item.image, alt: item.name }),
-          /* @__PURE__ */ jsxs("span", { children: [
-            isArabic ? "\u0639\u0631\u0636 \u0627\u0644\u0633\u0643\u0648\u062A\u0631" : isFrench ? "Voir la trottinette" : "View scooter",
-            " ",
-            /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsx("p", { children: item.category }),
-        /* @__PURE__ */ jsx("h3", { children: item.name }),
-        /* @__PURE__ */ jsx("b", { children: item.price })
-      ] }, item.slug)) })
+      /* @__PURE__ */ jsx("div", { className: "related-grid", children: localizedProducts.filter((item) => item.slug !== product.slug).slice(0, 3).map((item) => /* @__PURE__ */ jsxs(
+        Link,
+        {
+          href: `/products/${item.slug}`,
+          className: "related-card",
+          children: [
+            /* @__PURE__ */ jsxs("div", { children: [
+              /* @__PURE__ */ jsx("img", { src: item.image, alt: item.name }),
+              /* @__PURE__ */ jsxs("span", { children: [
+                isArabic ? "\u0639\u0631\u0636 \u0627\u0644\u0633\u0643\u0648\u062A\u0631" : isFrench ? "Voir la trottinette" : "View scooter",
+                " ",
+                /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+              ] })
+            ] }),
+            /* @__PURE__ */ jsx("p", { children: item.category }),
+            /* @__PURE__ */ jsx("h3", { children: item.name }),
+            /* @__PURE__ */ jsx("span", { className: "related-card__price", children: /* @__PURE__ */ jsx(
+              CatalogPrice,
+              {
+                price: item.price,
+                was: item.was,
+                currentAs: "b"
+              }
+            ) })
+          ]
+        },
+        item.slug
+      )) })
     ] }),
     /* @__PURE__ */ jsxs("footer", { className: "product-footer product-footer--full", children: [
       /* @__PURE__ */ jsxs("div", { className: "product-footer__statement", children: [
         /* @__PURE__ */ jsxs(Link, { href: "/", children: [
-          /* @__PURE__ */ jsx("span", { className: "brand-monogram brand-monogram--footer", "aria-hidden": "true", children: "I" }),
-          " Interpanco"
+          /* @__PURE__ */ jsx(
+            "span",
+            {
+              className: "brand-monogram brand-monogram--footer",
+              "aria-hidden": "true",
+              children: "I"
+            }
+          ),
+          " ",
+          "Interpanco"
         ] }),
         /* @__PURE__ */ jsx("p", { children: isArabic ? "\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0644\u0645\u0634\u0627\u0648\u064A\u0631\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u0627\u062E\u062A\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0627\u0644\u0645\u0646\u0627\u0633\u0628 \u0644\u0627\u062D\u062A\u064A\u0627\u062C\u0627\u062A\u0643 \u0628\u0639\u062F \u0645\u0631\u0627\u062C\u0639\u0629 \u062A\u0641\u0627\u0635\u064A\u0644\u0647." : isFrench ? "Des trottinettes \xE9lectriques pour vos trajets quotidiens. Choisissez votre mod\xE8le apr\xE8s avoir v\xE9rifi\xE9 ses d\xE9tails." : "Electric scooters for everyday journeys. Choose a model after reviewing its details." }),
-        /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setLocale(locale === "ar" ? "en" : locale === "fr" ? "en" : "ar"), children: [
-          /* @__PURE__ */ jsx(Globe2, { size: 14 }),
-          " ",
-          isArabic ? "English" : isFrench ? "English" : "\u0627\u0644\u0639\u0631\u0628\u064A\u0629"
-        ] })
+        /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: () => setLocale(locale === "ar" ? "en" : locale === "fr" ? "en" : "ar"),
+            children: [
+              /* @__PURE__ */ jsx(Globe2, { size: 14 }),
+              " ",
+              isArabic ? "English" : isFrench ? "English" : "\u0627\u0644\u0639\u0631\u0628\u064A\u0629"
+            ]
+          }
+        )
       ] }),
       /* @__PURE__ */ jsxs("div", { className: "product-footer__links", children: [
         /* @__PURE__ */ jsxs("div", { children: [
@@ -2815,7 +3104,15 @@ function ProductDetail() {
       ] })
     ] }),
     bagOpen && /* @__PURE__ */ jsx("div", { className: "detail-bag-modal", role: "dialog", "aria-modal": "true", children: /* @__PURE__ */ jsxs("div", { children: [
-      /* @__PURE__ */ jsx("button", { type: "button", className: "detail-bag-modal__close", onClick: () => setBagOpen(false), children: locale === "ar" ? "\u0625\u063A\u0644\u0627\u0642" : "Close" }),
+      /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          className: "detail-bag-modal__close",
+          onClick: () => setBagOpen(false),
+          children: locale === "ar" ? "\u0625\u063A\u0644\u0627\u0642" : "Close"
+        }
+      ),
       /* @__PURE__ */ jsx("span", { children: /* @__PURE__ */ jsx(Check, { size: 21 }) }),
       /* @__PURE__ */ jsx("p", { className: "detail-kicker", children: copy2.added }),
       /* @__PURE__ */ jsx("h2", { children: product.name }),
@@ -2834,16 +3131,32 @@ function ProductDetail() {
           /* @__PURE__ */ jsx("strong", { children: product.price })
         ] })
       ] }),
-      /* @__PURE__ */ jsxs("button", { type: "button", className: "detail-bag-modal__checkout", onClick: () => {
-        setBagOpen(false);
-        setDirectOrderOpen(true);
-        setRequestSent(false);
-      }, children: [
-        copy2.continueCod,
-        " ",
-        /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
-      ] }),
-      /* @__PURE__ */ jsx("button", { type: "button", className: "detail-bag-modal__continue", onClick: () => setBagOpen(false), children: copy2.keepBrowsing })
+      /* @__PURE__ */ jsxs(
+        "button",
+        {
+          type: "button",
+          className: "detail-bag-modal__checkout",
+          onClick: () => {
+            setBagOpen(false);
+            setDirectOrderOpen(true);
+            setRequestSent(false);
+          },
+          children: [
+            copy2.continueCod,
+            " ",
+            /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          className: "detail-bag-modal__continue",
+          onClick: () => setBagOpen(false),
+          children: copy2.keepBrowsing
+        }
+      )
     ] }) })
   ] });
 }
@@ -2930,17 +3243,285 @@ async function prepareProductImage(file) {
   }
   throw new Error("This photo is still too large after automatic compression. Please choose a smaller image.");
 }
-var imageTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-var defaultAnnouncementForm = { enabled: true, messages: ["Cash on Delivery available", "Electric scooters for everyday rides", "Interpanco / electric mobility"], backgroundColor: "#3d513d", textColor: "#f6f5f2", fontStyle: "mono", rotationSeconds: 4 };
-var blankForm = (displayOrder = 1) => ({ slug: "", name: "", category: "", price: "", was: "", tag: "", image: "", gallery: "", colors: "", description: "", highlights: "", published: true, displayOrder: String(displayOrder) });
+var DISCOUNT_PERCENTAGES = [10, 20, 30, 40, 50, 60, 70];
+function parsePrice(price) {
+  if (!isOrderablePrice(price)) return null;
+  const match = price.trim().match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
+  if (!match) return null;
+  const [, prefix, raw, suffix] = match;
+  let numeric = raw.replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric.lastIndexOf(",");
+  const dot = numeric.lastIndexOf(".");
+  if (comma !== -1 && dot !== -1) {
+    const decimal = comma > dot ? "," : ".";
+    numeric = numeric.split(decimal === "," ? "." : ",").join("").replace(decimal, ".");
+  } else if (comma !== -1 || dot !== -1) {
+    const separator = comma !== -1 ? "," : ".";
+    const parts = numeric.split(separator);
+    const grouped = parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
+    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+  }
+  if (!/^\d+(?:\.\d{1,2})?$/.test(numeric)) return null;
+  const [whole, fraction = ""] = numeric.split(".");
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+  if (!Number.isSafeInteger(cents) || cents <= 0 || cents > Number.MAX_SAFE_INTEGER / 100)
+    return null;
+  const currencies = [prefix, suffix].map((value) => value.trim().toUpperCase()).filter(Boolean);
+  const normalized = currencies.map((value) => value === "$" ? "USD" : "MAD");
+  if (new Set(normalized).size > 1) return null;
+  return { cents, prefix, suffix, currency: normalized[0] || "" };
+}
+function originalPrice(item) {
+  const current = parsePrice(item.price);
+  if (!current) return null;
+  const previous = item.was ? parsePrice(item.was) : null;
+  return previous && previous.currency === current.currency && previous.cents > current.cents ? item.was.trim() : item.price.trim();
+}
+function calculateCatalogDiscount(item, percentage) {
+  if (!DISCOUNT_PERCENTAGES.includes(percentage))
+    throw new Error("Choose a discount from 10% to 70% in steps of 10%.");
+  const original = originalPrice(item);
+  if (!original) return null;
+  const parsed = parsePrice(original);
+  const cents = Math.round(parsed.cents * (100 - percentage) / 100);
+  if (cents <= 0 || cents >= parsed.cents) return null;
+  const amount = (cents / 100).toLocaleString("en-US", {
+    minimumFractionDigits: cents % 100 ? 2 : 0,
+    maximumFractionDigits: 2
+  });
+  return { price: `${parsed.prefix}${amount}${parsed.suffix}`, was: original };
+}
+function removeCatalogDiscount(item) {
+  const current = parsePrice(item.price);
+  const previous = item.was ? parsePrice(item.was) : null;
+  if (!current || !previous || current.currency !== previous.currency || previous.cents <= current.cents)
+    return null;
+  return { price: item.was.trim(), was: null };
+}
+function AdminDiscounts({
+  items,
+  selectedId,
+  busy,
+  pending,
+  notice,
+  error,
+  onApply
+}) {
+  const [percentage, setPercentage] = useState(10);
+  const [targetValue, setTargetValue] = useState(
+    selectedId ? String(selectedId) : ""
+  );
+  useEffect(() => {
+    if (selectedId) setTargetValue(String(selectedId));
+  }, [selectedId]);
+  const selected = targetValue === "all" ? items.filter((item) => item.published) : items.filter((item) => String(item.id) === targetValue);
+  const preview = selected.map((item) => ({
+    item,
+    change: calculateCatalogDiscount(item, percentage)
+  }));
+  const eligible = preview.filter((row) => row.change !== null);
+  const removable = selected.filter(
+    (item) => removeCatalogDiscount(item) !== null
+  );
+  const target = targetValue === "all" ? { scope: "all" } : selected.length === 1 ? { scope: "one", id: selected[0].id } : null;
+  return /* @__PURE__ */ jsxs(
+    "section",
+    {
+      id: "admin-discounts",
+      className: "admin-announcement admin-discounts",
+      "aria-labelledby": "admin-discounts-title",
+      children: [
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Automatic discounts" }),
+          /* @__PURE__ */ jsxs("h2", { id: "admin-discounts-title", children: [
+            "Choose a discount.",
+            /* @__PURE__ */ jsx("br", {}),
+            /* @__PURE__ */ jsx("em", { children: "We do the maths." })
+          ] }),
+          /* @__PURE__ */ jsx("p", { children: "Choose one scooter or all scooters, then apply 10%\u201370% off. The original price is crossed out beside the new price on your website." })
+        ] }),
+        /* @__PURE__ */ jsxs(
+          "form",
+          {
+            onSubmit: (event) => {
+              event.preventDefault();
+              if (target && eligible.length) onApply({ target, percentage });
+            },
+            children: [
+              /* @__PURE__ */ jsxs("fieldset", { disabled: busy, children: [
+                /* @__PURE__ */ jsx("legend", { className: "admin-eyebrow", children: "Discount percentage" }),
+                /* @__PURE__ */ jsx(
+                  "div",
+                  {
+                    className: "admin-discounts__percentages",
+                    role: "radiogroup",
+                    "aria-label": "Discount percentage",
+                    children: DISCOUNT_PERCENTAGES.map((value) => /* @__PURE__ */ jsxs(
+                      "label",
+                      {
+                        className: percentage === value ? "is-selected" : "",
+                        children: [
+                          /* @__PURE__ */ jsx(
+                            "input",
+                            {
+                              type: "radio",
+                              name: "discountPercentage",
+                              value,
+                              checked: percentage === value,
+                              onChange: () => setPercentage(value)
+                            }
+                          ),
+                          /* @__PURE__ */ jsxs("span", { children: [
+                            value,
+                            "%"
+                          ] })
+                        ]
+                      },
+                      value
+                    ))
+                  }
+                ),
+                /* @__PURE__ */ jsxs("label", { className: "admin-discounts__target", children: [
+                  "Apply to",
+                  /* @__PURE__ */ jsxs(
+                    "select",
+                    {
+                      value: targetValue,
+                      onChange: (event) => setTargetValue(event.target.value),
+                      "aria-label": "Discount target",
+                      required: true,
+                      children: [
+                        /* @__PURE__ */ jsx("option", { value: "", disabled: true, children: "Choose a scooter or all scooters" }),
+                        /* @__PURE__ */ jsxs("option", { value: "all", children: [
+                          "All published scooters (",
+                          items.filter((item) => item.published).length,
+                          ") \u2014 drafts excluded"
+                        ] }),
+                        items.map((item) => /* @__PURE__ */ jsxs("option", { value: String(item.id), children: [
+                          item.name,
+                          " \u2014 ",
+                          item.price,
+                          item.published ? "" : " (draft)"
+                        ] }, item.id))
+                      ]
+                    }
+                  )
+                ] }),
+                selected.length > 0 && /* @__PURE__ */ jsxs("div", { className: "admin-discounts__preview", "aria-live": "polite", children: [
+                  /* @__PURE__ */ jsxs("p", { children: [
+                    "Preview: ",
+                    percentage,
+                    "% off \xB7 ",
+                    eligible.length,
+                    " scooter",
+                    eligible.length === 1 ? "" : "s"
+                  ] }),
+                  /* @__PURE__ */ jsx("ul", { children: preview.map(({ item, change }) => /* @__PURE__ */ jsxs("li", { children: [
+                    /* @__PURE__ */ jsx("span", { children: item.name }),
+                    change ? /* @__PURE__ */ jsxs("div", { children: [
+                      /* @__PURE__ */ jsx("del", { children: change.was }),
+                      /* @__PURE__ */ jsx("strong", { children: change.price })
+                    ] }) : /* @__PURE__ */ jsx("small", { children: "Skipped \u2014 price not confirmed or unsupported" })
+                  ] }, item.id)) })
+                ] }),
+                /* @__PURE__ */ jsx("p", { className: "admin-discounts__help", children: "Unconfirmed prices are skipped. Changing the percentage replaces the discount from the original price; it does not stack discounts. Remove discount restores the original price." }),
+                /* @__PURE__ */ jsxs("div", { className: "admin-announcement__actions", children: [
+                  /* @__PURE__ */ jsxs(
+                    "button",
+                    {
+                      className: "admin-primary",
+                      type: "submit",
+                      disabled: busy || !target || eligible.length === 0,
+                      children: [
+                        /* @__PURE__ */ jsx(Percent, { size: 15 }),
+                        pending ? "Saving prices\u2026" : targetValue === "all" ? `Apply ${percentage}% to all eligible scooters` : `Apply ${percentage}% discount`
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsxs(
+                    "button",
+                    {
+                      className: "admin-secondary",
+                      type: "button",
+                      disabled: busy || !target || removable.length === 0,
+                      onClick: () => {
+                        if (target) onApply({ target, percentage: 0 });
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx(RotateCcw, { size: 15 }),
+                        " Remove discount"
+                      ]
+                    }
+                  )
+                ] })
+              ] }),
+              notice && /* @__PURE__ */ jsx("p", { className: "admin-notice", role: "status", children: notice }),
+              error && /* @__PURE__ */ jsx("p", { className: "admin-error", role: "alert", children: error })
+            ]
+          }
+        )
+      ]
+    }
+  );
+}
+var imageTypes = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif"
+];
+var defaultAnnouncementForm = {
+  enabled: true,
+  messages: [
+    "Cash on Delivery available",
+    "Electric scooters for everyday rides",
+    "Interpanco / electric mobility"
+  ],
+  backgroundColor: "#3d513d",
+  textColor: "#f6f5f2",
+  fontStyle: "mono",
+  rotationSeconds: 4
+};
+var blankForm = (displayOrder = 1) => ({
+  slug: "",
+  name: "",
+  category: "",
+  price: "",
+  was: "",
+  tag: "",
+  image: "",
+  gallery: "",
+  colors: "",
+  description: "",
+  highlights: "",
+  published: true,
+  displayOrder: String(displayOrder)
+});
 var slugify = (value) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 var lines = (value) => value.split("\n").map((item) => item.trim()).filter(Boolean);
-var formFromItem = (item) => ({ id: item.id, slug: item.slug, name: item.name, category: item.category, price: item.price, was: item.was ?? "", tag: item.tag ?? "", image: item.image, gallery: item.gallery.join("\n"), colors: item.colors.map((color) => `${color.name} | ${color.color} | ${color.image}`).join("\n"), description: item.description, highlights: item.highlights.join("\n"), published: item.published, displayOrder: String(item.displayOrder) });
+var formFromItem = (item) => ({
+  id: item.id,
+  slug: item.slug,
+  name: item.name,
+  category: item.category,
+  price: item.price,
+  was: item.was ?? "",
+  tag: item.tag ?? "",
+  image: item.image,
+  gallery: item.gallery.join("\n"),
+  colors: item.colors.map((color) => `${color.name} | ${color.color} | ${color.image}`).join("\n"),
+  description: item.description,
+  highlights: item.highlights.join("\n"),
+  published: item.published,
+  displayOrder: String(item.displayOrder)
+});
 function OwnerLogin() {
   const utils = trpc.useUtils();
-  const login = trpc.adminAuth.login.useMutation({ onSuccess: async () => {
-    await utils.adminAuth.status.invalidate();
-  } });
+  const login = trpc.adminAuth.login.useMutation({
+    onSuccess: async () => {
+      await utils.adminAuth.status.invalidate();
+    }
+  });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
@@ -2955,29 +3536,64 @@ function OwnerLogin() {
       /* @__PURE__ */ jsx("em", { children: "manage Interpanco." })
     ] }),
     /* @__PURE__ */ jsx("p", { children: "Use the owner email and password stored securely in Vercel. This access is separate from Manus and is not saved in GitHub." }),
-    /* @__PURE__ */ jsxs("form", { className: "admin-login", onSubmit: (event) => {
-      event.preventDefault();
-      login.mutate({ email, password });
-    }, children: [
-      /* @__PURE__ */ jsxs("label", { children: [
-        "Owner email",
-        /* @__PURE__ */ jsx("input", { required: true, type: "email", autoComplete: "username", value: email, onChange: (event) => setEmail(event.target.value) })
-      ] }),
-      /* @__PURE__ */ jsxs("label", { children: [
-        "Password",
-        /* @__PURE__ */ jsx("input", { required: true, type: "password", autoComplete: "current-password", value: password, onChange: (event) => setPassword(event.target.value) })
-      ] }),
-      login.error && /* @__PURE__ */ jsx("p", { className: "admin-error", children: login.error.message }),
-      /* @__PURE__ */ jsxs("button", { className: "admin-primary", disabled: login.isPending, type: "submit", children: [
-        /* @__PURE__ */ jsx(LockKeyhole, { size: 15 }),
-        " ",
-        login.isPending ? "Signing in\u2026" : "Open catalog desk"
-      ] })
-    ] })
+    /* @__PURE__ */ jsxs(
+      "form",
+      {
+        className: "admin-login",
+        onSubmit: (event) => {
+          event.preventDefault();
+          login.mutate({ email, password });
+        },
+        children: [
+          /* @__PURE__ */ jsxs("label", { children: [
+            "Owner email",
+            /* @__PURE__ */ jsx(
+              "input",
+              {
+                required: true,
+                type: "email",
+                autoComplete: "username",
+                value: email,
+                onChange: (event) => setEmail(event.target.value)
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxs("label", { children: [
+            "Password",
+            /* @__PURE__ */ jsx(
+              "input",
+              {
+                required: true,
+                type: "password",
+                autoComplete: "current-password",
+                value: password,
+                onChange: (event) => setPassword(event.target.value)
+              }
+            )
+          ] }),
+          login.error && /* @__PURE__ */ jsx("p", { className: "admin-error", children: login.error.message }),
+          /* @__PURE__ */ jsxs(
+            "button",
+            {
+              className: "admin-primary",
+              disabled: login.isPending,
+              type: "submit",
+              children: [
+                /* @__PURE__ */ jsx(LockKeyhole, { size: 15 }),
+                " ",
+                login.isPending ? "Signing in\u2026" : "Open catalog desk"
+              ]
+            }
+          )
+        ]
+      }
+    )
   ] });
 }
 function Admin() {
-  const authStatus = trpc.adminAuth.status.useQuery(void 0, { retry: false });
+  const authStatus = trpc.adminAuth.status.useQuery(void 0, {
+    retry: false
+  });
   const isAdmin = Boolean(authStatus.data?.signedIn);
   const configuration = authStatus.data?.configuration;
   const incompleteConfiguration = configuration ? [
@@ -2985,53 +3601,101 @@ function Admin() {
     !configuration.password && "ADMIN_PASSWORD",
     !configuration.sessionSecret && "ADMIN_SESSION_SECRET"
   ].filter((item) => Boolean(item)) : [];
-  const catalogQuery = trpc.catalog.adminList.useQuery(void 0, { enabled: isAdmin, retry: false });
+  const catalogQuery = trpc.catalog.adminList.useQuery(void 0, {
+    enabled: isAdmin,
+    retry: false
+  });
   const announcementQuery = trpc.announcements.publicConfig.useQuery();
-  const subscribersQuery = trpc.newsletter.adminList.useQuery(void 0, { enabled: isAdmin, retry: false });
+  const subscribersQuery = trpc.newsletter.adminList.useQuery(void 0, {
+    enabled: isAdmin,
+    retry: false
+  });
   const [form, setForm] = useState(blankForm());
   const [creatingFirst, setCreatingFirst] = useState(false);
   const [notice, setNotice] = useState("");
+  const [discountNotice, setDiscountNotice] = useState("");
   const [preparingImage, setPreparingImage] = useState(false);
-  const [announcementForm, setAnnouncementForm] = useState(defaultAnnouncementForm);
+  const [announcementForm, setAnnouncementForm] = useState(
+    defaultAnnouncementForm
+  );
   const utils = trpc.useUtils();
   const refresh = async () => utils.catalog.adminList.invalidate();
-  const createItem = trpc.catalog.create.useMutation({ onSuccess: async (item) => {
-    await refresh();
-    setForm(formFromItem(item));
-    setCreatingFirst(false);
-    setNotice("Product added to the catalog.");
-  } });
-  const updateItem = trpc.catalog.update.useMutation({ onSuccess: async (item) => {
-    await refresh();
-    setForm(formFromItem(item));
-    setNotice("Catalog changes saved.");
-  } });
-  const removeItem = trpc.catalog.remove.useMutation({ onSuccess: async () => {
-    await refresh();
-    setForm(blankForm());
-    setNotice("Product removed from the catalog.");
-  } });
-  const uploadImage = trpc.catalog.uploadImage.useMutation({ onSuccess: ({ url }) => {
-    setForm((current) => ({ ...current, image: url, gallery: current.gallery.trim() ? current.gallery : url }));
-    setNotice("Image uploaded to Interpanco storage. Save the product to publish it.");
-  }, onError: (error) => setNotice(`Upload failed: ${error.message} You can try the image again; no external image website is required.`) });
-  const importCatalog = trpc.catalog.importCurrentCatalog.useMutation({ onSuccess: async (items2) => {
-    await refresh();
-    if (items2[0]) setForm(formFromItem(items2[0]));
-    setCreatingFirst(false);
-    setNotice("Current product catalog imported. You can now edit each product.");
-  } });
-  const saveAnnouncement = trpc.announcements.update.useMutation({ onSuccess: (config) => {
-    setAnnouncementForm(config);
-    setNotice("Announcement bar saved.");
-  } });
-  const unsubscribe = trpc.newsletter.adminUnsubscribe.useMutation({ onSuccess: async (result) => {
-    await utils.newsletter.adminList.invalidate();
-    setNotice(`${result.email} marked unsubscribed.`);
-  } });
-  const logout = trpc.adminAuth.logout.useMutation({ onSuccess: async () => {
-    await utils.adminAuth.status.invalidate();
-  } });
+  const createItem = trpc.catalog.create.useMutation({
+    onSuccess: async (item) => {
+      await refresh();
+      setForm(formFromItem(item));
+      setCreatingFirst(false);
+      setNotice("Product added to the catalog.");
+    }
+  });
+  const updateItem = trpc.catalog.update.useMutation({
+    onSuccess: async (item) => {
+      await refresh();
+      setForm(formFromItem(item));
+      setNotice("Catalog changes saved.");
+    }
+  });
+  const removeItem = trpc.catalog.remove.useMutation({
+    onSuccess: async () => {
+      await refresh();
+      setForm(blankForm());
+      setNotice("Product removed from the catalog.");
+    }
+  });
+  const uploadImage = trpc.catalog.uploadImage.useMutation({
+    onSuccess: ({ url }) => {
+      setForm((current) => ({
+        ...current,
+        image: url,
+        gallery: current.gallery.trim() ? current.gallery : url
+      }));
+      setNotice(
+        "Image uploaded to Interpanco storage. Save the product to publish it."
+      );
+    },
+    onError: (error) => setNotice(
+      `Upload failed: ${error.message} You can try the image again; no external image website is required.`
+    )
+  });
+  const importCatalog = trpc.catalog.importCurrentCatalog.useMutation({
+    onSuccess: async (items2) => {
+      await refresh();
+      if (items2[0]) setForm(formFromItem(items2[0]));
+      setCreatingFirst(false);
+      setNotice(
+        "Current product catalog imported. You can now edit each product."
+      );
+    }
+  });
+  const saveAnnouncement = trpc.announcements.update.useMutation({
+    onSuccess: (config) => {
+      setAnnouncementForm(config);
+      setNotice("Announcement bar saved.");
+    }
+  });
+  const unsubscribe = trpc.newsletter.adminUnsubscribe.useMutation({
+    onSuccess: async (result) => {
+      await utils.newsletter.adminList.invalidate();
+      setNotice(`${result.email} marked unsubscribed.`);
+    }
+  });
+  const logout = trpc.adminAuth.logout.useMutation({
+    onSuccess: async () => {
+      await utils.adminAuth.status.invalidate();
+    }
+  });
+  const applyDiscount = trpc.catalog.applyDiscount.useMutation({
+    onMutate: () => setDiscountNotice(""),
+    onSuccess: async (result) => {
+      setForm((current) => {
+        const changed = result.updated.find((item) => item.id === current.id);
+        return changed ? { ...current, price: changed.price, was: changed.was ?? "" } : current;
+      });
+      const summary = `${result.percentage === 0 ? "Discount removed from" : `${result.percentage}% discount applied to`} ${result.updated.length} scooter${result.updated.length === 1 ? "" : "s"}.${result.skipped.length ? ` ${result.skipped.length} skipped (${result.percentage === 0 ? "no valid discount" : "unconfirmed or unsupported price"}).` : ""}`;
+      setDiscountNotice(summary);
+      await Promise.all([refresh(), utils.catalog.publicList.invalidate()]);
+    }
+  });
   useEffect(() => {
     if (announcementQuery.data) setAnnouncementForm(announcementQuery.data);
   }, [announcementQuery.data]);
@@ -3045,14 +3709,27 @@ function Admin() {
       return;
     }
     setPreparingImage(true);
-    setNotice(file.size > MAX_PRODUCT_IMAGE_BYTES ? "Preparing a smaller high-quality copy of your photo\u2026" : "Preparing image\u2026");
+    setNotice(
+      file.size > MAX_PRODUCT_IMAGE_BYTES ? "Preparing a smaller high-quality copy of your photo\u2026" : "Preparing image\u2026"
+    );
     try {
       const prepared = await prepareProductImage(file);
-      uploadImage.mutate({ fileName: prepared.fileName, contentType: prepared.contentType, data: prepared.data }, {
-        onSuccess: () => setNotice(prepared.compressed ? `Image compressed to ${(prepared.finalBytes / 1e6).toFixed(2)} MB and uploaded to Interpanco storage. Save the product to publish it.` : "Image uploaded to Interpanco storage. Save the product to publish it.")
-      });
+      uploadImage.mutate(
+        {
+          fileName: prepared.fileName,
+          contentType: prepared.contentType,
+          data: prepared.data
+        },
+        {
+          onSuccess: () => setNotice(
+            prepared.compressed ? `Image compressed to ${(prepared.finalBytes / 1e6).toFixed(2)} MB and uploaded to Interpanco storage. Save the product to publish it.` : "Image uploaded to Interpanco storage. Save the product to publish it."
+          )
+        }
+      );
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "The image could not be prepared. Please try again.");
+      setNotice(
+        error instanceof Error ? error.message : "The image could not be prepared. Please try again."
+      );
     } finally {
       setPreparingImage(false);
     }
@@ -3061,62 +3738,90 @@ function Admin() {
     event.preventDefault();
     const colors = lines(form.colors).map((line) => {
       const [name, color, image] = line.split("|").map((value) => value.trim());
-      return { name: name || "Graphite", color: color || "#343b3e", image: image || form.image };
+      return {
+        name: name || "Graphite",
+        color: color || "#343b3e",
+        image: image || form.image
+      };
     });
-    const item = { slug: form.slug || slugify(form.name), name: form.name, category: form.category, price: form.price, was: form.was || void 0, tag: form.tag || void 0, image: form.image, gallery: lines(form.gallery).length ? lines(form.gallery) : [form.image], colors, swatches: colors.map((color) => color.color), description: form.description, highlights: lines(form.highlights), published: form.published, displayOrder: Number(form.displayOrder) || 0 };
+    const item = {
+      slug: form.slug || slugify(form.name),
+      name: form.name,
+      category: form.category,
+      price: form.price,
+      was: form.was || void 0,
+      tag: form.tag || void 0,
+      image: form.image,
+      gallery: lines(form.gallery).length ? lines(form.gallery) : [form.image],
+      colors,
+      swatches: colors.map((color) => color.color),
+      description: form.description,
+      highlights: lines(form.highlights),
+      published: form.published,
+      displayOrder: Number(form.displayOrder) || 0
+    };
     if (form.id) updateItem.mutate({ id: form.id, item });
     else createItem.mutate(item);
   };
-  if (authStatus.isLoading) return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
-    /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Interpanco / Admin" }),
-    /* @__PURE__ */ jsxs("h1", { children: [
-      "Opening the",
-      /* @__PURE__ */ jsx("br", {}),
-      /* @__PURE__ */ jsx("em", { children: "catalog ledger." })
-    ] })
-  ] });
-  if (!authStatus.data?.configured) return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
-    /* @__PURE__ */ jsxs(Link, { href: "/", className: "admin-back", children: [
-      /* @__PURE__ */ jsx(ArrowLeft, { size: 15 }),
-      " Back to storefront"
-    ] }),
-    /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Private catalog desk" }),
-    /* @__PURE__ */ jsxs("h1", { children: [
-      "One secure",
-      /* @__PURE__ */ jsx("br", {}),
-      /* @__PURE__ */ jsx("em", { children: "step remains." })
-    ] }),
-    /* @__PURE__ */ jsx("p", { children: incompleteConfiguration.length ? /* @__PURE__ */ jsxs(Fragment, { children: [
-      "Interpanco cannot read a valid Production value for ",
-      /* @__PURE__ */ jsx("code", { children: incompleteConfiguration.join(", ") }),
-      ". In the ",
-      /* @__PURE__ */ jsx("strong", { children: "panco-storefront" }),
-      " Vercel project, save it as a Production environment value and redeploy. The password must be at least 12 characters and the session secret at least 32 characters."
-    ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-      "Before first sign-in, add ",
-      /* @__PURE__ */ jsx("code", { children: "ADMIN_EMAIL" }),
-      ", ",
-      /* @__PURE__ */ jsx("code", { children: "ADMIN_PASSWORD" }),
-      ", and ",
-      /* @__PURE__ */ jsx("code", { children: "ADMIN_SESSION_SECRET" }),
-      " as encrypted environment values in the Interpanco Vercel project. Use a password of at least 12 characters and a random session value of at least 32 characters. Do not place either value in GitHub."
-    ] }) })
-  ] });
+  if (authStatus.isLoading)
+    return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
+      /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Interpanco / Admin" }),
+      /* @__PURE__ */ jsxs("h1", { children: [
+        "Opening the",
+        /* @__PURE__ */ jsx("br", {}),
+        /* @__PURE__ */ jsx("em", { children: "catalog ledger." })
+      ] })
+    ] });
+  if (!authStatus.data?.configured)
+    return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
+      /* @__PURE__ */ jsxs(Link, { href: "/", className: "admin-back", children: [
+        /* @__PURE__ */ jsx(ArrowLeft, { size: 15 }),
+        " Back to storefront"
+      ] }),
+      /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Private catalog desk" }),
+      /* @__PURE__ */ jsxs("h1", { children: [
+        "One secure",
+        /* @__PURE__ */ jsx("br", {}),
+        /* @__PURE__ */ jsx("em", { children: "step remains." })
+      ] }),
+      /* @__PURE__ */ jsx("p", { children: incompleteConfiguration.length ? /* @__PURE__ */ jsxs(Fragment, { children: [
+        "Interpanco cannot read a valid Production value for",
+        " ",
+        /* @__PURE__ */ jsx("code", { children: incompleteConfiguration.join(", ") }),
+        ". In the",
+        " ",
+        /* @__PURE__ */ jsx("strong", { children: "panco-storefront" }),
+        " Vercel project, save it as a Production environment value and redeploy. The password must be at least 12 characters and the session secret at least 32 characters."
+      ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+        "Before first sign-in, add ",
+        /* @__PURE__ */ jsx("code", { children: "ADMIN_EMAIL" }),
+        ",",
+        " ",
+        /* @__PURE__ */ jsx("code", { children: "ADMIN_PASSWORD" }),
+        ", and ",
+        /* @__PURE__ */ jsx("code", { children: "ADMIN_SESSION_SECRET" }),
+        " ",
+        "as encrypted environment values in the Interpanco Vercel project. Use a password of at least 12 characters and a random session value of at least 32 characters. Do not place either value in GitHub."
+      ] }) })
+    ] });
   if (!isAdmin) return /* @__PURE__ */ jsx(OwnerLogin, {});
-  if (catalogQuery.isLoading) return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
-    /* @__PURE__ */ jsxs(Link, { href: "/", className: "admin-back", children: [
-      /* @__PURE__ */ jsx(ArrowLeft, { size: 15 }),
-      " Back to storefront"
-    ] }),
-    /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Private catalog desk" }),
-    /* @__PURE__ */ jsxs("h1", { children: [
-      "Opening the",
-      /* @__PURE__ */ jsx("br", {}),
-      /* @__PURE__ */ jsx("em", { children: "product catalog." })
-    ] })
-  ] });
+  if (catalogQuery.isLoading)
+    return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
+      /* @__PURE__ */ jsxs(Link, { href: "/", className: "admin-back", children: [
+        /* @__PURE__ */ jsx(ArrowLeft, { size: 15 }),
+        " Back to storefront"
+      ] }),
+      /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Private catalog desk" }),
+      /* @__PURE__ */ jsxs("h1", { children: [
+        "Opening the",
+        /* @__PURE__ */ jsx("br", {}),
+        /* @__PURE__ */ jsx("em", { children: "product catalog." })
+      ] })
+    ] });
   if (catalogQuery.error) {
-    const needsSchema = /catalog_items|does not exist|doesn't exist|table.*not found/i.test(catalogQuery.error.message);
+    const needsSchema = /catalog_items|does not exist|doesn't exist|table.*not found/i.test(
+      catalogQuery.error.message
+    );
     return /* @__PURE__ */ jsxs("main", { className: "admin-shell admin-state", children: [
       /* @__PURE__ */ jsxs(Link, { href: "/", className: "admin-back", children: [
         /* @__PURE__ */ jsx(ArrowLeft, { size: 15 }),
@@ -3139,14 +3844,22 @@ function Admin() {
           /* @__PURE__ */ jsx(ChevronRight, { size: 16 })
         ] })
       ] }) : /* @__PURE__ */ jsx("p", { children: catalogQuery.error.message }),
-      /* @__PURE__ */ jsxs("button", { type: "button", className: "admin-secondary", onClick: () => catalogQuery.refetch(), children: [
-        "Try again ",
-        /* @__PURE__ */ jsx(ChevronRight, { size: 16 })
-      ] })
+      /* @__PURE__ */ jsxs(
+        "button",
+        {
+          type: "button",
+          className: "admin-secondary",
+          onClick: () => catalogQuery.refetch(),
+          children: [
+            "Try again ",
+            /* @__PURE__ */ jsx(ChevronRight, { size: 16 })
+          ]
+        }
+      )
     ] });
   }
   const items = catalogQuery.data ?? [];
-  const saving = createItem.isPending || updateItem.isPending || removeItem.isPending || importCatalog.isPending || uploadImage.isPending || saveAnnouncement.isPending || preparingImage;
+  const saving = createItem.isPending || updateItem.isPending || removeItem.isPending || importCatalog.isPending || uploadImage.isPending || saveAnnouncement.isPending || applyDiscount.isPending || preparingImage;
   const mutationError = createItem.error ?? updateItem.error ?? removeItem.error ?? importCatalog.error ?? uploadImage.error ?? saveAnnouncement.error ?? unsubscribe.error;
   const subscribers = subscribersQuery.data ?? [];
   return /* @__PURE__ */ jsxs("main", { className: "admin-shell", children: [
@@ -3157,7 +3870,19 @@ function Admin() {
       ] }),
       /* @__PURE__ */ jsxs("div", { children: [
         /* @__PURE__ */ jsx("p", { children: "Catalog desk / owner access" }),
-        /* @__PURE__ */ jsx("button", { type: "button", onClick: () => logout.mutate(), "aria-label": "Sign out", children: /* @__PURE__ */ jsx(LogOut, { size: 16 }) })
+        /* @__PURE__ */ jsxs("a", { href: "#admin-discounts", className: "admin-discounts-link", children: [
+          /* @__PURE__ */ jsx(Percent, { size: 14 }),
+          " Discounts"
+        ] }),
+        /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => logout.mutate(),
+            "aria-label": "Sign out",
+            children: /* @__PURE__ */ jsx(LogOut, { size: 16 })
+          }
+        )
       ] })
     ] }),
     /* @__PURE__ */ jsxs("section", { className: "admin-intro", children: [
@@ -3183,6 +3908,18 @@ function Admin() {
         ] })
       ] })
     ] }),
+    /* @__PURE__ */ jsx(
+      AdminDiscounts,
+      {
+        items,
+        selectedId: form.id,
+        busy: saving,
+        pending: applyDiscount.isPending,
+        notice: discountNotice,
+        error: applyDiscount.error?.message,
+        onApply: (input) => applyDiscount.mutate(input)
+      }
+    ),
     /* @__PURE__ */ jsxs("section", { className: "admin-announcement", children: [
       /* @__PURE__ */ jsxs("div", { children: [
         /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Announcement bar" }),
@@ -3193,55 +3930,155 @@ function Admin() {
         ] }),
         /* @__PURE__ */ jsx("p", { children: "These messages rotate above the storefront navigation. Add one message or as many as you need." })
       ] }),
-      /* @__PURE__ */ jsxs("form", { onSubmit: (event) => {
-        event.preventDefault();
-        saveAnnouncement.mutate({ ...announcementForm, messages: announcementForm.messages.map((message) => message.trim()).filter(Boolean) });
-      }, children: [
-        /* @__PURE__ */ jsxs("label", { className: "admin-toggle", children: [
-          "Show announcement bar",
-          /* @__PURE__ */ jsxs("span", { children: [
-            /* @__PURE__ */ jsx("input", { type: "checkbox", checked: announcementForm.enabled, onChange: (event) => setAnnouncementForm((current) => ({ ...current, enabled: event.target.checked })) }),
-            " Visible to customers"
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxs("div", { className: "admin-announcement__appearance", children: [
-          /* @__PURE__ */ jsxs("label", { children: [
-            "Bar color",
-            /* @__PURE__ */ jsx("input", { type: "color", value: announcementForm.backgroundColor, onChange: (event) => setAnnouncementForm((current) => ({ ...current, backgroundColor: event.target.value })) })
-          ] }),
-          /* @__PURE__ */ jsxs("label", { children: [
-            "Text color",
-            /* @__PURE__ */ jsx("input", { type: "color", value: announcementForm.textColor, onChange: (event) => setAnnouncementForm((current) => ({ ...current, textColor: event.target.value })) })
-          ] }),
-          /* @__PURE__ */ jsxs("label", { children: [
-            "Font",
-            /* @__PURE__ */ jsxs("select", { value: announcementForm.fontStyle, onChange: (event) => setAnnouncementForm((current) => ({ ...current, fontStyle: event.target.value })), children: [
-              /* @__PURE__ */ jsx("option", { value: "mono", children: "Studio mono" }),
-              /* @__PURE__ */ jsx("option", { value: "serif", children: "Editorial serif" }),
-              /* @__PURE__ */ jsx("option", { value: "sans", children: "Clean sans" })
+      /* @__PURE__ */ jsxs(
+        "form",
+        {
+          onSubmit: (event) => {
+            event.preventDefault();
+            saveAnnouncement.mutate({
+              ...announcementForm,
+              messages: announcementForm.messages.map((message) => message.trim()).filter(Boolean)
+            });
+          },
+          children: [
+            /* @__PURE__ */ jsxs("label", { className: "admin-toggle", children: [
+              "Show announcement bar",
+              /* @__PURE__ */ jsxs("span", { children: [
+                /* @__PURE__ */ jsx(
+                  "input",
+                  {
+                    type: "checkbox",
+                    checked: announcementForm.enabled,
+                    onChange: (event) => setAnnouncementForm((current) => ({
+                      ...current,
+                      enabled: event.target.checked
+                    }))
+                  }
+                ),
+                " ",
+                "Visible to customers"
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "admin-announcement__appearance", children: [
+              /* @__PURE__ */ jsxs("label", { children: [
+                "Bar color",
+                /* @__PURE__ */ jsx(
+                  "input",
+                  {
+                    type: "color",
+                    value: announcementForm.backgroundColor,
+                    onChange: (event) => setAnnouncementForm((current) => ({
+                      ...current,
+                      backgroundColor: event.target.value
+                    }))
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ jsxs("label", { children: [
+                "Text color",
+                /* @__PURE__ */ jsx(
+                  "input",
+                  {
+                    type: "color",
+                    value: announcementForm.textColor,
+                    onChange: (event) => setAnnouncementForm((current) => ({
+                      ...current,
+                      textColor: event.target.value
+                    }))
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ jsxs("label", { children: [
+                "Font",
+                /* @__PURE__ */ jsxs(
+                  "select",
+                  {
+                    value: announcementForm.fontStyle,
+                    onChange: (event) => setAnnouncementForm((current) => ({
+                      ...current,
+                      fontStyle: event.target.value
+                    })),
+                    children: [
+                      /* @__PURE__ */ jsx("option", { value: "mono", children: "Studio mono" }),
+                      /* @__PURE__ */ jsx("option", { value: "serif", children: "Editorial serif" }),
+                      /* @__PURE__ */ jsx("option", { value: "sans", children: "Clean sans" })
+                    ]
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ jsxs("label", { children: [
+                "Change every (seconds)",
+                /* @__PURE__ */ jsx(
+                  "input",
+                  {
+                    type: "number",
+                    min: "2",
+                    max: "20",
+                    value: announcementForm.rotationSeconds,
+                    onChange: (event) => setAnnouncementForm((current) => ({
+                      ...current,
+                      rotationSeconds: Number(event.target.value) || 4
+                    }))
+                  }
+                )
+              ] })
+            ] }),
+            /* @__PURE__ */ jsx("div", { className: "admin-announcement__messages", children: announcementForm.messages.map((message, index2) => /* @__PURE__ */ jsxs("div", { children: [
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  "aria-label": `Announcement message ${index2 + 1}`,
+                  value: message,
+                  onChange: (event) => setAnnouncementForm((current) => ({
+                    ...current,
+                    messages: current.messages.map(
+                      (item, itemIndex) => itemIndex === index2 ? event.target.value : item
+                    )
+                  })),
+                  placeholder: "Announcement message"
+                }
+              ),
+              /* @__PURE__ */ jsx(
+                "button",
+                {
+                  type: "button",
+                  disabled: announcementForm.messages.length === 1,
+                  onClick: () => setAnnouncementForm((current) => ({
+                    ...current,
+                    messages: current.messages.filter(
+                      (_, itemIndex) => itemIndex !== index2
+                    )
+                  })),
+                  children: "Remove"
+                }
+              )
+            ] }, index2)) }),
+            /* @__PURE__ */ jsxs("div", { className: "admin-announcement__actions", children: [
+              /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  type: "button",
+                  className: "admin-secondary",
+                  disabled: announcementForm.messages.length >= 12,
+                  onClick: () => setAnnouncementForm((current) => ({
+                    ...current,
+                    messages: [...current.messages, ""]
+                  })),
+                  children: [
+                    /* @__PURE__ */ jsx(Plus, { size: 15 }),
+                    " Add message"
+                  ]
+                }
+              ),
+              /* @__PURE__ */ jsxs("button", { className: "admin-primary", type: "submit", disabled: saving, children: [
+                saveAnnouncement.isPending ? "Saving\u2026" : "Save announcement bar",
+                " ",
+                /* @__PURE__ */ jsx(Save, { size: 15 })
+              ] })
             ] })
-          ] }),
-          /* @__PURE__ */ jsxs("label", { children: [
-            "Change every (seconds)",
-            /* @__PURE__ */ jsx("input", { type: "number", min: "2", max: "20", value: announcementForm.rotationSeconds, onChange: (event) => setAnnouncementForm((current) => ({ ...current, rotationSeconds: Number(event.target.value) || 4 })) })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsx("div", { className: "admin-announcement__messages", children: announcementForm.messages.map((message, index2) => /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx("input", { "aria-label": `Announcement message ${index2 + 1}`, value: message, onChange: (event) => setAnnouncementForm((current) => ({ ...current, messages: current.messages.map((item, itemIndex) => itemIndex === index2 ? event.target.value : item) })), placeholder: "Announcement message" }),
-          /* @__PURE__ */ jsx("button", { type: "button", disabled: announcementForm.messages.length === 1, onClick: () => setAnnouncementForm((current) => ({ ...current, messages: current.messages.filter((_, itemIndex) => itemIndex !== index2) })), children: "Remove" })
-        ] }, index2)) }),
-        /* @__PURE__ */ jsxs("div", { className: "admin-announcement__actions", children: [
-          /* @__PURE__ */ jsxs("button", { type: "button", className: "admin-secondary", disabled: announcementForm.messages.length >= 12, onClick: () => setAnnouncementForm((current) => ({ ...current, messages: [...current.messages, ""] })), children: [
-            /* @__PURE__ */ jsx(Plus, { size: 15 }),
-            " Add message"
-          ] }),
-          /* @__PURE__ */ jsxs("button", { className: "admin-primary", type: "submit", disabled: saving, children: [
-            saveAnnouncement.isPending ? "Saving\u2026" : "Save announcement bar",
-            " ",
-            /* @__PURE__ */ jsx(Save, { size: 15 })
-          ] })
-        ] })
-      ] })
+          ]
+        }
+      )
     ] }),
     /* @__PURE__ */ jsxs("section", { className: "admin-announcement admin-subscribers", children: [
       /* @__PURE__ */ jsxs("div", { children: [
@@ -3260,7 +4097,16 @@ function Admin() {
           subscriber.email
         ] }),
         /* @__PURE__ */ jsx("small", { children: subscriber.status }),
-        subscriber.status === "subscribed" && /* @__PURE__ */ jsx("button", { type: "button", className: "admin-secondary", disabled: unsubscribe.isPending, onClick: () => unsubscribe.mutate({ email: subscriber.email }), children: "Unsubscribe" })
+        subscriber.status === "subscribed" && /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            className: "admin-secondary",
+            disabled: unsubscribe.isPending,
+            onClick: () => unsubscribe.mutate({ email: subscriber.email }),
+            children: "Unsubscribe"
+          }
+        )
       ] }, subscriber.id)) : /* @__PURE__ */ jsx("p", { children: "No newsletter subscribers yet." }) }) })
     ] }),
     items.length === 0 && !creatingFirst ? /* @__PURE__ */ jsxs("section", { className: "admin-import", children: [
@@ -3274,49 +4120,88 @@ function Admin() {
         /* @__PURE__ */ jsx("p", { children: "Create your first product from scratch, or import the current catalog to edit its products." })
       ] }),
       /* @__PURE__ */ jsxs("div", { className: "admin-import__actions", children: [
-        /* @__PURE__ */ jsxs("button", { className: "admin-secondary", type: "button", disabled: saving, onClick: () => {
-          setCreatingFirst(true);
-          setForm(blankForm(1));
-          setNotice("");
-        }, children: [
-          "Create first product ",
-          /* @__PURE__ */ jsx(Plus, { size: 16 })
-        ] }),
-        /* @__PURE__ */ jsxs("button", { className: "admin-primary", type: "button", disabled: saving, onClick: () => importCatalog.mutate(), children: [
-          saving ? "Importing\u2026" : "Import current catalog",
-          " ",
-          /* @__PURE__ */ jsx(ChevronRight, { size: 16 })
-        ] })
+        /* @__PURE__ */ jsxs(
+          "button",
+          {
+            className: "admin-secondary",
+            type: "button",
+            disabled: saving,
+            onClick: () => {
+              setCreatingFirst(true);
+              setForm(blankForm(1));
+              setNotice("");
+            },
+            children: [
+              "Create first product ",
+              /* @__PURE__ */ jsx(Plus, { size: 16 })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxs(
+          "button",
+          {
+            className: "admin-primary",
+            type: "button",
+            disabled: saving,
+            onClick: () => importCatalog.mutate(),
+            children: [
+              saving ? "Importing\u2026" : "Import current catalog",
+              " ",
+              /* @__PURE__ */ jsx(ChevronRight, { size: 16 })
+            ]
+          }
+        )
       ] })
     ] }) : /* @__PURE__ */ jsxs("section", { className: "admin-workspace", children: [
       items.length > 0 && /* @__PURE__ */ jsxs("aside", { className: "admin-list", children: [
         /* @__PURE__ */ jsxs("div", { className: "admin-list__head", children: [
           /* @__PURE__ */ jsx("p", { children: "Catalog products" }),
-          /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => {
-            setCreatingFirst(false);
-            setForm(blankForm(Math.max(0, ...items.map((item) => item.displayOrder)) + 1));
-            setNotice("");
-          }, children: [
-            /* @__PURE__ */ jsx(Plus, { size: 15 }),
-            " New product"
-          ] })
+          /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              onClick: () => {
+                setCreatingFirst(false);
+                setForm(
+                  blankForm(
+                    Math.max(0, ...items.map((item) => item.displayOrder)) + 1
+                  )
+                );
+                setNotice("");
+              },
+              children: [
+                /* @__PURE__ */ jsx(Plus, { size: 15 }),
+                " New product"
+              ]
+            }
+          )
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "admin-list__items", children: items.map((item) => /* @__PURE__ */ jsxs("button", { type: "button", className: form.id === item.id ? "is-selected" : "", onClick: () => {
-          setCreatingFirst(false);
-          setForm(formFromItem(item));
-          setNotice("");
-        }, children: [
-          /* @__PURE__ */ jsx("img", { src: item.image, alt: "" }),
-          /* @__PURE__ */ jsxs("span", { children: [
-            /* @__PURE__ */ jsx("b", { children: item.name }),
-            /* @__PURE__ */ jsxs("small", { children: [
-              item.published ? "Published" : "Draft",
-              " / ",
-              item.category
-            ] })
-          ] }),
-          /* @__PURE__ */ jsx(Pencil, { size: 14 })
-        ] }, item.id)) })
+        /* @__PURE__ */ jsx("div", { className: "admin-list__items", children: items.map((item) => /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            className: form.id === item.id ? "is-selected" : "",
+            onClick: () => {
+              setCreatingFirst(false);
+              setForm(formFromItem(item));
+              setNotice("");
+            },
+            children: [
+              /* @__PURE__ */ jsx("img", { src: item.image, alt: "" }),
+              /* @__PURE__ */ jsxs("span", { children: [
+                /* @__PURE__ */ jsx("b", { children: item.name }),
+                /* @__PURE__ */ jsxs("small", { children: [
+                  item.published ? "Published" : "Draft",
+                  " /",
+                  " ",
+                  item.category
+                ] })
+              ] }),
+              /* @__PURE__ */ jsx(Pencil, { size: 14 })
+            ]
+          },
+          item.id
+        )) })
       ] }),
       /* @__PURE__ */ jsxs("section", { className: "admin-editor", children: [
         /* @__PURE__ */ jsxs("div", { className: "admin-editor__head", children: [
@@ -3324,12 +4209,22 @@ function Admin() {
             /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: form.id ? "Edit product" : "New product" }),
             /* @__PURE__ */ jsx("h2", { children: form.name || "Untitled product" })
           ] }),
-          form.id && /* @__PURE__ */ jsxs("button", { className: "admin-delete", type: "button", disabled: saving, onClick: () => {
-            if (window.confirm(`Remove ${form.name} from the catalog?`)) removeItem.mutate({ id: form.id });
-          }, children: [
-            /* @__PURE__ */ jsx(Trash2, { size: 15 }),
-            " Remove"
-          ] })
+          form.id && /* @__PURE__ */ jsxs(
+            "button",
+            {
+              className: "admin-delete",
+              type: "button",
+              disabled: saving,
+              onClick: () => {
+                if (window.confirm(`Remove ${form.name} from the catalog?`))
+                  removeItem.mutate({ id: form.id });
+              },
+              children: [
+                /* @__PURE__ */ jsx(Trash2, { size: 15 }),
+                " Remove"
+              ]
+            }
+          )
         ] }),
         notice && /* @__PURE__ */ jsx("p", { className: "admin-notice", children: notice }),
         mutationError && /* @__PURE__ */ jsx("p", { className: "admin-error", children: mutationError.message }),
@@ -3338,84 +4233,222 @@ function Admin() {
           /* @__PURE__ */ jsxs("div", { className: "admin-form__grid", children: [
             /* @__PURE__ */ jsxs("label", { children: [
               "Product name",
-              /* @__PURE__ */ jsx("input", { required: true, value: form.name, onChange: (event) => {
-                setField("name", event.target.value);
-                if (!form.slug) setField("slug", slugify(event.target.value));
-              }, placeholder: "Example: Interpanco Urban" })
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  required: true,
+                  value: form.name,
+                  onChange: (event) => {
+                    setField("name", event.target.value);
+                    if (!form.slug)
+                      setField("slug", slugify(event.target.value));
+                  },
+                  placeholder: "Example: Interpanco Urban"
+                }
+              )
             ] }),
             /* @__PURE__ */ jsxs("label", { children: [
               "Slug",
-              /* @__PURE__ */ jsx("input", { required: true, value: form.slug, onChange: (event) => setField("slug", slugify(event.target.value)), placeholder: "panco-urban" })
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  required: true,
+                  value: form.slug,
+                  onChange: (event) => setField("slug", slugify(event.target.value)),
+                  placeholder: "panco-urban"
+                }
+              )
             ] }),
             /* @__PURE__ */ jsxs("label", { children: [
               "Category",
-              /* @__PURE__ */ jsx("input", { required: true, value: form.category, onChange: (event) => setField("category", event.target.value), placeholder: "Urban electric scooter" })
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  required: true,
+                  value: form.category,
+                  onChange: (event) => setField("category", event.target.value),
+                  placeholder: "Urban electric scooter"
+                }
+              )
             ] }),
             /* @__PURE__ */ jsxs("label", { children: [
               "Price",
-              /* @__PURE__ */ jsx("input", { required: true, value: form.price, onChange: (event) => setField("price", event.target.value), placeholder: "2,490 MAD" })
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  required: true,
+                  value: form.price,
+                  onChange: (event) => setField("price", event.target.value),
+                  placeholder: "2,490 MAD"
+                }
+              )
             ] }),
             /* @__PURE__ */ jsxs("label", { children: [
               "Previous price ",
               /* @__PURE__ */ jsx("small", { children: "Optional" }),
-              /* @__PURE__ */ jsx("input", { value: form.was, onChange: (event) => setField("was", event.target.value), placeholder: "Leave blank unless verified" })
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  value: form.was,
+                  onChange: (event) => setField("was", event.target.value),
+                  placeholder: "Leave blank unless verified"
+                }
+              )
             ] }),
             /* @__PURE__ */ jsxs("label", { children: [
               "Tag ",
               /* @__PURE__ */ jsx("small", { children: "Optional" }),
-              /* @__PURE__ */ jsx("input", { value: form.tag, onChange: (event) => setField("tag", event.target.value), placeholder: "Preview model" })
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  value: form.tag,
+                  onChange: (event) => setField("tag", event.target.value),
+                  placeholder: "Preview model"
+                }
+              )
             ] }),
             /* @__PURE__ */ jsxs("div", { className: "admin-span-two admin-image-field", children: [
               /* @__PURE__ */ jsx("label", { htmlFor: "primary-image-url", children: "Primary image URL" }),
               /* @__PURE__ */ jsxs("div", { className: "admin-image-field__controls", children: [
-                /* @__PURE__ */ jsx("input", { id: "primary-image-url", required: true, value: form.image, onChange: (event) => setField("image", event.target.value), placeholder: "https://\u2026 or upload below" }),
-                /* @__PURE__ */ jsxs("label", { className: "admin-secondary admin-upload-button", htmlFor: "primary-image-upload", children: [
-                  /* @__PURE__ */ jsx(Upload, { size: 15 }),
-                  " ",
-                  preparingImage ? "Preparing image\u2026" : uploadImage.isPending ? "Uploading to Interpanco\u2026" : "Upload to Interpanco storage"
-                ] }),
-                /* @__PURE__ */ jsx("input", { className: "admin-upload-input", id: "primary-image-upload", type: "file", accept: imageTypes.join(","), onChange: handleImageUpload, disabled: saving })
+                /* @__PURE__ */ jsx(
+                  "input",
+                  {
+                    id: "primary-image-url",
+                    required: true,
+                    value: form.image,
+                    onChange: (event) => setField("image", event.target.value),
+                    placeholder: "https://\u2026 or upload below"
+                  }
+                ),
+                /* @__PURE__ */ jsxs(
+                  "label",
+                  {
+                    className: "admin-secondary admin-upload-button",
+                    htmlFor: "primary-image-upload",
+                    children: [
+                      /* @__PURE__ */ jsx(Upload, { size: 15 }),
+                      " ",
+                      preparingImage ? "Preparing image\u2026" : uploadImage.isPending ? "Uploading to Interpanco\u2026" : "Upload to Interpanco storage"
+                    ]
+                  }
+                ),
+                /* @__PURE__ */ jsx(
+                  "input",
+                  {
+                    className: "admin-upload-input",
+                    id: "primary-image-upload",
+                    type: "file",
+                    accept: imageTypes.join(","),
+                    onChange: handleImageUpload,
+                    disabled: saving
+                  }
+                )
               ] }),
-              form.image && /* @__PURE__ */ jsx("img", { className: "admin-image-preview", src: form.image, alt: "Primary product preview" })
+              form.image && /* @__PURE__ */ jsx(
+                "img",
+                {
+                  className: "admin-image-preview",
+                  src: form.image,
+                  alt: "Primary product preview"
+                }
+              )
             ] }),
             /* @__PURE__ */ jsxs("label", { children: [
               "Display order",
-              /* @__PURE__ */ jsx("input", { required: true, type: "number", min: "0", value: form.displayOrder, onChange: (event) => setField("displayOrder", event.target.value) })
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  required: true,
+                  type: "number",
+                  min: "0",
+                  value: form.displayOrder,
+                  onChange: (event) => setField("displayOrder", event.target.value)
+                }
+              )
             ] }),
             /* @__PURE__ */ jsxs("label", { className: "admin-toggle", children: [
               "Visibility",
               /* @__PURE__ */ jsxs("span", { children: [
-                /* @__PURE__ */ jsx("input", { type: "checkbox", checked: form.published, onChange: (event) => setField("published", event.target.checked) }),
-                " Publish to storefront"
+                /* @__PURE__ */ jsx(
+                  "input",
+                  {
+                    type: "checkbox",
+                    checked: form.published,
+                    onChange: (event) => setField("published", event.target.checked)
+                  }
+                ),
+                " ",
+                "Publish to storefront"
               ] })
             ] }),
             /* @__PURE__ */ jsxs("label", { className: "admin-span-two", children: [
               "Gallery image URLs ",
               /* @__PURE__ */ jsx("small", { children: "One URL per line" }),
-              /* @__PURE__ */ jsx("textarea", { required: true, value: form.gallery, onChange: (event) => setField("gallery", event.target.value), placeholder: "https://\u2026" })
+              /* @__PURE__ */ jsx(
+                "textarea",
+                {
+                  required: true,
+                  value: form.gallery,
+                  onChange: (event) => setField("gallery", event.target.value),
+                  placeholder: "https://\u2026"
+                }
+              )
             ] }),
             /* @__PURE__ */ jsxs("label", { className: "admin-span-two", children: [
-              "Color variants ",
+              "Color variants",
+              " ",
               /* @__PURE__ */ jsx("small", { children: "One per line: Name | #hex | image URL" }),
-              /* @__PURE__ */ jsx("textarea", { value: form.colors, onChange: (event) => setField("colors", event.target.value), placeholder: "Graphite | #343b3e | https://\u2026" })
+              /* @__PURE__ */ jsx(
+                "textarea",
+                {
+                  value: form.colors,
+                  onChange: (event) => setField("colors", event.target.value),
+                  placeholder: "Graphite | #343b3e | https://\u2026"
+                }
+              )
             ] }),
             /* @__PURE__ */ jsxs("label", { className: "admin-span-two", children: [
               "Description and product details",
-              /* @__PURE__ */ jsx("textarea", { required: true, value: form.description, onChange: (event) => setField("description", event.target.value), placeholder: "Describe the model using confirmed supplier information\u2026" })
+              /* @__PURE__ */ jsx(
+                "textarea",
+                {
+                  required: true,
+                  value: form.description,
+                  onChange: (event) => setField("description", event.target.value),
+                  placeholder: "Describe the model using confirmed supplier information\u2026"
+                }
+              )
             ] }),
             /* @__PURE__ */ jsxs("label", { className: "admin-span-two", children: [
-              "Specifications & highlights ",
+              "Specifications & highlights",
+              " ",
               /* @__PURE__ */ jsx("small", { children: "One detail per line; use confirmed model information only" }),
-              /* @__PURE__ */ jsx("textarea", { required: true, value: form.highlights, onChange: (event) => setField("highlights", event.target.value), placeholder: "Confirm model-specific equipment with supplier" })
+              /* @__PURE__ */ jsx(
+                "textarea",
+                {
+                  required: true,
+                  value: form.highlights,
+                  onChange: (event) => setField("highlights", event.target.value),
+                  placeholder: "Confirm model-specific equipment with supplier"
+                }
+              )
             ] })
           ] }),
           /* @__PURE__ */ jsxs("div", { className: "admin-form__foot", children: [
             /* @__PURE__ */ jsx("p", { children: "Product photos are resized proportionally and compressed before upload. No external image-hosting website is needed." }),
-            /* @__PURE__ */ jsxs("button", { className: "admin-primary", type: "submit", disabled: saving, children: [
-              saving ? "Saving\u2026" : form.id ? "Save product changes" : "Add product",
-              " ",
-              /* @__PURE__ */ jsx(Save, { size: 15 })
-            ] })
+            /* @__PURE__ */ jsxs(
+              "button",
+              {
+                className: "admin-primary",
+                type: "submit",
+                disabled: saving,
+                children: [
+                  saving ? "Saving\u2026" : form.id ? "Save product changes" : "Add product",
+                  " ",
+                  /* @__PURE__ */ jsx(Save, { size: 15 })
+                ]
+              }
+            )
           ] })
         ] })
       ] })

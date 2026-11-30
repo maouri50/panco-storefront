@@ -4,8 +4,8 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import express from "express";
 
 // server/routers.ts
-import { TRPCError as TRPCError2 } from "@trpc/server";
-import { z as z2 } from "zod";
+import { TRPCError as TRPCError3 } from "@trpc/server";
+import { z as z3 } from "zod";
 
 // server/adminAuth.ts
 import crypto2 from "node:crypto";
@@ -428,6 +428,11 @@ var initialCatalogItems = scooterProducts.map((product, index2) => ({
   displayOrder: index2 + 1
 }));
 
+// server/catalogDiscounts.ts
+import { TRPCError } from "@trpc/server";
+import { asc as asc2, eq as eq4 } from "drizzle-orm";
+import { z } from "zod";
+
 // shared/orderMoney.ts
 function isOrderablePrice(price) {
   if (typeof price !== "string") return false;
@@ -472,6 +477,122 @@ function formatOrderTotal(price, quantity) {
   const total = Number(numeric) * quantity;
   if (!Number.isFinite(total)) return `${price} \xD7 ${quantity}`;
   return `${prefix}${total.toFixed(Number.isInteger(total) ? 0 : 2)}${suffix}`;
+}
+
+// shared/catalogDiscount.ts
+var DISCOUNT_PERCENTAGES = [10, 20, 30, 40, 50, 60, 70];
+function parsePrice(price) {
+  if (!isOrderablePrice(price)) return null;
+  const match = price.trim().match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
+  if (!match) return null;
+  const [, prefix, raw, suffix] = match;
+  let numeric = raw.replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric.lastIndexOf(",");
+  const dot = numeric.lastIndexOf(".");
+  if (comma !== -1 && dot !== -1) {
+    const decimal = comma > dot ? "," : ".";
+    numeric = numeric.split(decimal === "," ? "." : ",").join("").replace(decimal, ".");
+  } else if (comma !== -1 || dot !== -1) {
+    const separator = comma !== -1 ? "," : ".";
+    const parts = numeric.split(separator);
+    const grouped = parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
+    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+  }
+  if (!/^\d+(?:\.\d{1,2})?$/.test(numeric)) return null;
+  const [whole, fraction = ""] = numeric.split(".");
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+  if (!Number.isSafeInteger(cents) || cents <= 0 || cents > Number.MAX_SAFE_INTEGER / 100)
+    return null;
+  const currencies = [prefix, suffix].map((value) => value.trim().toUpperCase()).filter(Boolean);
+  const normalized = currencies.map((value) => value === "$" ? "USD" : "MAD");
+  if (new Set(normalized).size > 1) return null;
+  return { cents, prefix, suffix, currency: normalized[0] || "" };
+}
+function originalPrice(item) {
+  const current = parsePrice(item.price);
+  if (!current) return null;
+  const previous = item.was ? parsePrice(item.was) : null;
+  return previous && previous.currency === current.currency && previous.cents > current.cents ? item.was.trim() : item.price.trim();
+}
+function calculateCatalogDiscount(item, percentage) {
+  if (!DISCOUNT_PERCENTAGES.includes(percentage))
+    throw new Error("Choose a discount from 10% to 70% in steps of 10%.");
+  const original = originalPrice(item);
+  if (!original) return null;
+  const parsed = parsePrice(original);
+  const cents = Math.round(parsed.cents * (100 - percentage) / 100);
+  if (cents <= 0 || cents >= parsed.cents) return null;
+  const amount = (cents / 100).toLocaleString("en-US", {
+    minimumFractionDigits: cents % 100 ? 2 : 0,
+    maximumFractionDigits: 2
+  });
+  return { price: `${parsed.prefix}${amount}${parsed.suffix}`, was: original };
+}
+function removeCatalogDiscount(item) {
+  const current = parsePrice(item.price);
+  const previous = item.was ? parsePrice(item.was) : null;
+  if (!current || !previous || current.currency !== previous.currency || previous.cents <= current.cents)
+    return null;
+  return { price: item.was.trim(), was: null };
+}
+
+// server/catalogDiscounts.ts
+var catalogDiscountInput = z.object({
+  target: z.discriminatedUnion("scope", [
+    z.object({ scope: z.literal("one"), id: z.number().int().positive() }),
+    z.object({ scope: z.literal("all") })
+  ]),
+  percentage: z.union([
+    z.literal(0),
+    z.literal(10),
+    z.literal(20),
+    z.literal(30),
+    z.literal(40),
+    z.literal(50),
+    z.literal(60),
+    z.literal(70)
+  ])
+});
+async function applyCatalogDiscount(input) {
+  const { target, percentage } = catalogDiscountInput.parse(input);
+  const db = await getDb();
+  if (!db)
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message: "Catalog database is unavailable. No prices were changed."
+    });
+  return db.transaction(async (tx) => {
+    const items = await tx.select({
+      id: catalogItems.id,
+      name: catalogItems.name,
+      price: catalogItems.price,
+      was: catalogItems.was
+    }).from(catalogItems).where(
+      target.scope === "one" ? eq4(catalogItems.id, target.id) : eq4(catalogItems.published, true)
+    ).orderBy(asc2(catalogItems.id)).for("update");
+    if (target.scope === "one" && items.length === 0)
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "This scooter no longer exists. Refresh the catalog."
+      });
+    const updated = [];
+    const skipped = [];
+    for (const item of items) {
+      const change = percentage === 0 ? removeCatalogDiscount(item) : calculateCatalogDiscount(item, percentage);
+      if (!change) {
+        if (target.scope === "one")
+          throw new TRPCError({
+            code: "PRECONDITION_FAILED",
+            message: percentage === 0 ? "This scooter has no valid discount to remove." : "Confirm this scooter\u2019s numeric price before applying a discount."
+          });
+        skipped.push({ id: item.id, name: item.name });
+        continue;
+      }
+      await tx.update(catalogItems).set(change).where(eq4(catalogItems.id, item.id));
+      updated.push({ id: item.id, name: item.name, ...change });
+    }
+    return { percentage, updated, skipped };
+  });
 }
 
 // server/orderNotifications.ts
@@ -675,16 +796,16 @@ async function sendContactNotifications(inquiry, config = getNotificationConfig(
 }
 
 // server/newsletterStore.ts
-import { desc as desc2, eq as eq4 } from "drizzle-orm";
+import { desc as desc2, eq as eq5 } from "drizzle-orm";
 var normalizeNewsletterEmail = (email) => email.trim().toLowerCase();
 async function subscribeToNewsletter(email) {
   const db = await getDb();
   if (!db) throw new Error("The Interpanco newsletter list is not configured yet.");
   const normalizedEmail = normalizeNewsletterEmail(email);
   const now = /* @__PURE__ */ new Date();
-  const existing = await db.select().from(newsletterSubscribers).where(eq4(newsletterSubscribers.email, normalizedEmail)).limit(1);
+  const existing = await db.select().from(newsletterSubscribers).where(eq5(newsletterSubscribers.email, normalizedEmail)).limit(1);
   if (existing[0]) {
-    await db.update(newsletterSubscribers).set({ status: "subscribed", consentedAt: now, unsubscribedAt: null }).where(eq4(newsletterSubscribers.id, existing[0].id));
+    await db.update(newsletterSubscribers).set({ status: "subscribed", consentedAt: now, unsubscribedAt: null }).where(eq5(newsletterSubscribers.id, existing[0].id));
   } else {
     await db.insert(newsletterSubscribers).values({ email: normalizedEmail, status: "subscribed", consentedAt: now });
   }
@@ -699,18 +820,18 @@ async function unsubscribeNewsletter(email) {
   const db = await getDb();
   if (!db) throw new Error("The Interpanco newsletter list is not configured yet.");
   const normalizedEmail = normalizeNewsletterEmail(email);
-  await db.update(newsletterSubscribers).set({ status: "unsubscribed", unsubscribedAt: /* @__PURE__ */ new Date() }).where(eq4(newsletterSubscribers.email, normalizedEmail));
+  await db.update(newsletterSubscribers).set({ status: "unsubscribed", unsubscribedAt: /* @__PURE__ */ new Date() }).where(eq5(newsletterSubscribers.email, normalizedEmail));
   return { email: normalizedEmail, status: "unsubscribed" };
 }
 
 // server/newsletterValidation.ts
-import { z } from "zod";
-var newsletterSubscribeInput = z.object({
-  email: z.string().trim().email().max(320),
-  consent: z.literal(true)
+import { z as z2 } from "zod";
+var newsletterSubscribeInput = z2.object({
+  email: z2.string().trim().email().max(320),
+  consent: z2.literal(true)
 });
-var newsletterEmailInput = z.object({
-  email: z.string().trim().email().max(320)
+var newsletterEmailInput = z2.object({
+  email: z2.string().trim().email().max(320)
 });
 
 // server/orderReference.ts
@@ -792,7 +913,7 @@ var ONE_YEAR_MS = 1e3 * 60 * 60 * 24 * 365;
 var NOT_ADMIN_ERR_MSG = "You do not have required permission (10002)";
 
 // server/_core/trpc.ts
-import { initTRPC, TRPCError } from "@trpc/server";
+import { initTRPC, TRPCError as TRPCError2 } from "@trpc/server";
 import superjson from "superjson";
 var t = initTRPC.context().create({
   transformer: superjson
@@ -803,48 +924,75 @@ var adminProcedure = t.procedure.use(
   t.middleware(async (opts) => {
     const { ctx, next } = opts;
     if (!ctx.isAdmin) {
-      throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+      throw new TRPCError2({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
     }
     return next({ ctx });
   })
 );
 
 // server/routers.ts
-var catalogInput = z2.object({
-  slug: z2.string().trim().min(2).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and hyphens only."),
-  name: z2.string().trim().min(2).max(160),
-  category: z2.string().trim().min(2).max(120),
-  price: z2.string().trim().min(1).max(32),
-  was: z2.string().trim().max(32).optional(),
-  image: z2.string().trim().min(1).max(2e3),
-  gallery: z2.array(z2.string().trim().min(1).max(2e3)).min(1).max(8),
-  swatches: z2.array(z2.string().trim().max(32)).max(8),
-  colors: z2.array(z2.object({ name: z2.string().trim().min(1).max(80), color: z2.string().trim().min(1).max(32), image: z2.string().trim().min(1).max(2e3) })).max(8),
-  tag: z2.string().trim().max(80).optional(),
-  description: z2.string().trim().min(12).max(2e3),
-  highlights: z2.array(z2.string().trim().min(1).max(240)).min(1).max(12),
-  published: z2.boolean(),
-  displayOrder: z2.number().int().min(0).max(9999)
+var catalogInput = z3.object({
+  slug: z3.string().trim().min(2).max(160).regex(
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    "Use lowercase letters, numbers, and hyphens only."
+  ),
+  name: z3.string().trim().min(2).max(160),
+  category: z3.string().trim().min(2).max(120),
+  price: z3.string().trim().min(1).max(32),
+  was: z3.string().trim().max(32).optional(),
+  image: z3.string().trim().min(1).max(2e3),
+  gallery: z3.array(z3.string().trim().min(1).max(2e3)).min(1).max(8),
+  swatches: z3.array(z3.string().trim().max(32)).max(8),
+  colors: z3.array(
+    z3.object({
+      name: z3.string().trim().min(1).max(80),
+      color: z3.string().trim().min(1).max(32),
+      image: z3.string().trim().min(1).max(2e3)
+    })
+  ).max(8),
+  tag: z3.string().trim().max(80).optional(),
+  description: z3.string().trim().min(12).max(2e3),
+  highlights: z3.array(z3.string().trim().min(1).max(240)).min(1).max(12),
+  published: z3.boolean(),
+  displayOrder: z3.number().int().min(0).max(9999)
 });
-var announcementInput = z2.object({
-  enabled: z2.boolean(),
-  messages: z2.array(z2.string().trim().min(1).max(120)).min(1).max(12),
-  backgroundColor: z2.string().regex(/^#[0-9a-fA-F]{6}$/),
-  textColor: z2.string().regex(/^#[0-9a-fA-F]{6}$/),
-  fontStyle: z2.enum(["mono", "serif", "sans"]),
-  rotationSeconds: z2.number().int().min(2).max(20)
+var announcementInput = z3.object({
+  enabled: z3.boolean(),
+  messages: z3.array(z3.string().trim().min(1).max(120)).min(1).max(12),
+  backgroundColor: z3.string().regex(/^#[0-9a-fA-F]{6}$/),
+  textColor: z3.string().regex(/^#[0-9a-fA-F]{6}$/),
+  fontStyle: z3.enum(["mono", "serif", "sans"]),
+  rotationSeconds: z3.number().int().min(2).max(20)
 });
-var catalogImageUploadInput = z2.object({
-  fileName: z2.string().trim().min(1).max(160),
-  contentType: z2.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]),
-  data: z2.string().min(1).max(36e5)
+var catalogImageUploadInput = z3.object({
+  fileName: z3.string().trim().min(1).max(160),
+  contentType: z3.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]),
+  data: z3.string().min(1).max(36e5)
 });
 var appRouter = router({
   adminAuth: router({
-    status: publicProcedure.query(({ ctx }) => ({ configured: isAdminConfigured(), configuration: getAdminConfigurationStatus(), signedIn: ctx.isAdmin, email: ctx.admin?.email ?? null })),
-    login: publicProcedure.input(z2.object({ email: z2.string().trim().email().max(320), password: z2.string().min(1).max(128) })).mutation(async ({ ctx, input }) => {
-      if (!isAdminConfigured()) throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "Owner sign-in is not configured in Vercel yet." });
-      if (!verifyAdminCredentials(input.email, input.password)) throw new TRPCError2({ code: "UNAUTHORIZED", message: "The email or password is incorrect." });
+    status: publicProcedure.query(({ ctx }) => ({
+      configured: isAdminConfigured(),
+      configuration: getAdminConfigurationStatus(),
+      signedIn: ctx.isAdmin,
+      email: ctx.admin?.email ?? null
+    })),
+    login: publicProcedure.input(
+      z3.object({
+        email: z3.string().trim().email().max(320),
+        password: z3.string().min(1).max(128)
+      })
+    ).mutation(async ({ ctx, input }) => {
+      if (!isAdminConfigured())
+        throw new TRPCError3({
+          code: "PRECONDITION_FAILED",
+          message: "Owner sign-in is not configured in Vercel yet."
+        });
+      if (!verifyAdminCredentials(input.email, input.password))
+        throw new TRPCError3({
+          code: "UNAUTHORIZED",
+          message: "The email or password is incorrect."
+        });
       await setAdminSession(ctx.res, ctx.req, input.email);
       return { success: true };
     }),
@@ -854,34 +1002,92 @@ var appRouter = router({
     })
   }),
   orders: router({
-    submitCashOnDelivery: publicProcedure.input(z2.object({ productSlug: z2.string().trim().min(2).max(160), productName: z2.string().min(1).max(120), productPrice: z2.string().min(1).max(32), productImageUrl: z2.string().url().max(2e3), color: z2.string().min(1).max(80), quantity: z2.number().int().min(1).max(9), customerName: z2.string().trim().min(2).max(120), phone: z2.string().trim().min(6).max(40), address: z2.string().trim().min(6).max(240), city: z2.string().trim().min(2).max(100), note: z2.string().trim().max(500).optional() })).mutation(async ({ input }) => {
-      const product = (await listCatalogItems(true)).find((item) => item.slug === input.productSlug);
-      if (!product) throw new TRPCError2({ code: "NOT_FOUND", message: "This scooter is not available for ordering." });
-      if (!isOrderablePrice(product.price)) throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "This model\u2019s price is not confirmed yet. Please contact Interpanco before placing an order." });
-      if (input.productPrice !== product.price || input.productName !== product.name) throw new TRPCError2({ code: "BAD_REQUEST", message: "The product details changed. Refresh the page and try again." });
+    submitCashOnDelivery: publicProcedure.input(
+      z3.object({
+        productSlug: z3.string().trim().min(2).max(160),
+        productName: z3.string().min(1).max(120),
+        productPrice: z3.string().min(1).max(32),
+        productImageUrl: z3.string().url().max(2e3),
+        color: z3.string().min(1).max(80),
+        quantity: z3.number().int().min(1).max(9),
+        customerName: z3.string().trim().min(2).max(120),
+        phone: z3.string().trim().min(6).max(40),
+        address: z3.string().trim().min(6).max(240),
+        city: z3.string().trim().min(2).max(100),
+        note: z3.string().trim().max(500).optional()
+      })
+    ).mutation(async ({ input }) => {
+      const product = (await listCatalogItems(true)).find(
+        (item) => item.slug === input.productSlug
+      );
+      if (!product)
+        throw new TRPCError3({
+          code: "NOT_FOUND",
+          message: "This scooter is not available for ordering."
+        });
+      if (!isOrderablePrice(product.price))
+        throw new TRPCError3({
+          code: "PRECONDITION_FAILED",
+          message: "This model\u2019s price is not confirmed yet. Please contact Interpanco before placing an order."
+        });
+      if (input.productPrice !== product.price || input.productName !== product.name)
+        throw new TRPCError3({
+          code: "BAD_REQUEST",
+          message: "The product details changed. Refresh the page and try again."
+        });
       const orderReference = createCashOnDeliveryReference();
       try {
         const { productSlug: _productSlug, ...orderInput } = input;
-        const notifications = await sendOrderNotifications({ ...orderInput, productName: product.name, productPrice: product.price, orderReference });
-        if (notifications.email !== "sent") throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "The order desk is not configured yet. Please try again shortly." });
-        return { success: true, orderReference, whatsappSent: notifications.whatsapp === "sent" };
+        const notifications = await sendOrderNotifications({
+          ...orderInput,
+          productName: product.name,
+          productPrice: product.price,
+          orderReference
+        });
+        if (notifications.email !== "sent")
+          throw new TRPCError3({
+            code: "PRECONDITION_FAILED",
+            message: "The order desk is not configured yet. Please try again shortly."
+          });
+        return {
+          success: true,
+          orderReference,
+          whatsappSent: notifications.whatsapp === "sent"
+        };
       } catch (error) {
-        if (error instanceof TRPCError2) throw error;
+        if (error instanceof TRPCError3) throw error;
         console.error("[COD order notification]", error);
-        throw new TRPCError2({ code: "INTERNAL_SERVER_ERROR", message: "We could not send your request. Please try again shortly." });
+        throw new TRPCError3({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "We could not send your request. Please try again shortly."
+        });
       }
     })
   }),
   contact: router({
-    submit: publicProcedure.input(z2.object({ customerName: z2.string().trim().min(2).max(120), email: z2.string().trim().email().max(240), topic: z2.string().trim().min(2).max(120), message: z2.string().trim().min(8).max(3e3) })).mutation(async ({ input }) => {
+    submit: publicProcedure.input(
+      z3.object({
+        customerName: z3.string().trim().min(2).max(120),
+        email: z3.string().trim().email().max(240),
+        topic: z3.string().trim().min(2).max(120),
+        message: z3.string().trim().min(8).max(3e3)
+      })
+    ).mutation(async ({ input }) => {
       try {
         const notifications = await sendContactNotifications(input);
-        if (notifications.email !== "sent" && notifications.telegram !== "sent") throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "The Interpanco contact desk is not configured yet. Please try again shortly." });
+        if (notifications.email !== "sent" && notifications.telegram !== "sent")
+          throw new TRPCError3({
+            code: "PRECONDITION_FAILED",
+            message: "The Interpanco contact desk is not configured yet. Please try again shortly."
+          });
         return { success: true };
       } catch (error) {
-        if (error instanceof TRPCError2) throw error;
+        if (error instanceof TRPCError3) throw error;
         console.error("[Interpanco contact notification]", error);
-        throw new TRPCError2({ code: "INTERNAL_SERVER_ERROR", message: "We could not send your message. Please try again shortly." });
+        throw new TRPCError3({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "We could not send your message. Please try again shortly."
+        });
       }
     })
   }),
@@ -890,27 +1096,50 @@ var appRouter = router({
     adminList: adminProcedure.query(() => listNewsletterSubscribers()),
     adminUnsubscribe: adminProcedure.input(newsletterEmailInput).mutation(({ input }) => unsubscribeNewsletter(input.email))
   }),
-  announcements: router({ publicConfig: publicProcedure.query(() => getAnnouncementConfig()), update: adminProcedure.input(announcementInput).mutation(({ input }) => saveAnnouncementConfig(input)) }),
+  announcements: router({
+    publicConfig: publicProcedure.query(() => getAnnouncementConfig()),
+    update: adminProcedure.input(announcementInput).mutation(({ input }) => saveAnnouncementConfig(input))
+  }),
   catalog: router({
     publicList: publicProcedure.query(() => listCatalogItems(true)),
     adminList: adminProcedure.query(() => listCatalogItems(false)),
+    applyDiscount: adminProcedure.input(catalogDiscountInput).mutation(({ input }) => applyCatalogDiscount(input)),
     uploadImage: adminProcedure.input(catalogImageUploadInput).mutation(async ({ input }) => {
-      const match = input.data.match(/^data:(image\/(?:jpeg|png|webp|avif));base64,(.+)$/);
-      if (!match || match[1] !== input.contentType) throw new TRPCError2({ code: "BAD_REQUEST", message: "Choose a valid JPEG, PNG, WebP, or AVIF image." });
+      const match = input.data.match(
+        /^data:(image\/(?:jpeg|png|webp|avif));base64,(.+)$/
+      );
+      if (!match || match[1] !== input.contentType)
+        throw new TRPCError3({
+          code: "BAD_REQUEST",
+          message: "Choose a valid JPEG, PNG, WebP, or AVIF image."
+        });
       const buffer = Buffer.from(match[2], "base64");
-      if (!buffer.length || buffer.length > 25e5) throw new TRPCError2({ code: "PAYLOAD_TOO_LARGE", message: "Images must be 2.5 MB or smaller." });
+      if (!buffer.length || buffer.length > 25e5)
+        throw new TRPCError3({
+          code: "PAYLOAD_TOO_LARGE",
+          message: "Images must be 2.5 MB or smaller."
+        });
       const safeName = input.fileName.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "product-image";
       try {
-        return await uploadCatalogImage(`panco/catalog/${safeName}`, buffer, input.contentType);
+        return await uploadCatalogImage(
+          `panco/catalog/${safeName}`,
+          buffer,
+          input.contentType
+        );
       } catch (error) {
         console.error("[Interpanco catalog image upload]", error);
-        throw new TRPCError2({ code: "PRECONDITION_FAILED", message: "Image storage is not available yet. You can still paste a public image URL." });
+        throw new TRPCError3({
+          code: "PRECONDITION_FAILED",
+          message: "Image storage is not available yet. You can still paste a public image URL."
+        });
       }
     }),
     create: adminProcedure.input(catalogInput).mutation(({ input }) => createCatalogItem(input)),
-    update: adminProcedure.input(z2.object({ id: z2.number().int().positive(), item: catalogInput })).mutation(({ input }) => updateCatalogItem(input.id, input.item)),
-    remove: adminProcedure.input(z2.object({ id: z2.number().int().positive() })).mutation(({ input }) => deleteCatalogItem(input.id)),
-    importCurrentCatalog: adminProcedure.mutation(() => seedCatalogItems(initialCatalogItems))
+    update: adminProcedure.input(z3.object({ id: z3.number().int().positive(), item: catalogInput })).mutation(({ input }) => updateCatalogItem(input.id, input.item)),
+    remove: adminProcedure.input(z3.object({ id: z3.number().int().positive() })).mutation(({ input }) => deleteCatalogItem(input.id)),
+    importCurrentCatalog: adminProcedure.mutation(
+      () => seedCatalogItems(initialCatalogItems)
+    )
   })
 });
 

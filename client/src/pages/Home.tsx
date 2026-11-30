@@ -23,6 +23,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { localizeProduct, productCopy } from "@/lib/localization";
 import { trpc } from "@/lib/trpc";
 import { PancoLogo } from "@/components/PancoLogo";
+import CatalogPrice from "@/components/CatalogPrice";
 import { nextAnnouncementIndex } from "@/lib/announcementRotation";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { hasCompleteCodOrderFields } from "@/lib/codOrderForm";
@@ -744,8 +745,7 @@ export default function Home() {
                       ))}
                     </div>
                     <div className="scooter-card__prices">
-                      {isDiscountedProduct(product) && <del>{product.was}</del>}
-                      <strong>{product.price}</strong>
+                      <CatalogPrice price={product.price} was={product.was} />
                     </div>
                     {isOrderablePrice(product.price) ? (
                       <button

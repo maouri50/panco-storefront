@@ -60,15 +60,19 @@ export function numericCatalogPrice(price: string): number | null {
   return Number.isFinite(amount) ? amount : null;
 }
 
-export function isDiscountedProduct(product: Product): boolean {
-  if (!product.was) return false;
-  const currentPrice = numericCatalogPrice(product.price);
-  const previousPrice = numericCatalogPrice(product.was);
+export function isDiscountedPrice(price: string, was?: string | null): boolean {
+  if (!was) return false;
+  const currentPrice = numericCatalogPrice(price);
+  const previousPrice = numericCatalogPrice(was);
   return (
     currentPrice !== null &&
     previousPrice !== null &&
     previousPrice > currentPrice
   );
+}
+
+export function isDiscountedProduct(product: Product): boolean {
+  return isDiscountedPrice(product.price, product.was);
 }
 
 function foldText(value: string): string {

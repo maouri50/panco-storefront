@@ -40,7 +40,13 @@ const pricedProduct = {
   image: "https://images.example/scooter.jpg",
   gallery: ["https://images.example/scooter.jpg"],
   swatches: [],
-  colors: [{ name: "Black", color: "#222222", image: "https://images.example/scooter.jpg" }],
+  colors: [
+    {
+      name: "Black",
+      color: "#222222",
+      image: "https://images.example/scooter.jpg",
+    },
+  ],
   description: "A product description for testing the server price check.",
   highlights: ["Product detail"],
   published: true,
@@ -73,7 +79,12 @@ describe("Cash on Delivery catalog validation", () => {
 
   it("rejects a Price to confirm model even if the client claims an arbitrary numeric amount", async () => {
     mocks.listCatalogItems.mockResolvedValue([
-      { ...pricedProduct, slug: "fauve-scandal-pro", name: "FAUVE SCANDAL PRO", price: "Price to confirm" },
+      {
+        ...pricedProduct,
+        slug: "fauve-scandal-pro",
+        name: "FAUVE SCANDAL PRO",
+        price: "Price to confirm",
+      },
     ]);
     const caller = appRouter.createCaller(context());
 
@@ -83,7 +94,7 @@ describe("Cash on Delivery catalog validation", () => {
         productSlug: "fauve-scandal-pro",
         productName: "FAUVE SCANDAL PRO",
         productPrice: "1,000 DH",
-      }),
+      })
     ).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
     expect(mocks.sendOrderNotifications).not.toHaveBeenCalled();
   });
@@ -92,7 +103,7 @@ describe("Cash on Delivery catalog validation", () => {
     const caller = appRouter.createCaller(context());
 
     await expect(
-      caller.orders.submitCashOnDelivery({ ...codInput, productPrice: "1 DH" }),
+      caller.orders.submitCashOnDelivery({ ...codInput, productPrice: "1 DH" })
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
     expect(mocks.sendOrderNotifications).not.toHaveBeenCalled();
   });
@@ -102,7 +113,7 @@ describe("Cash on Delivery catalog validation", () => {
     const caller = appRouter.createCaller(context());
 
     await expect(
-      caller.orders.submitCashOnDelivery(codInput),
+      caller.orders.submitCashOnDelivery(codInput)
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
     expect(mocks.sendOrderNotifications).not.toHaveBeenCalled();
   });
@@ -110,14 +121,38 @@ describe("Cash on Delivery catalog validation", () => {
   it("sends only the canonical catalog name and price for a priced product", async () => {
     const caller = appRouter.createCaller(context());
 
-    await expect(caller.orders.submitCashOnDelivery(codInput)).resolves.toMatchObject({ success: true });
+    await expect(
+      caller.orders.submitCashOnDelivery(codInput)
+    ).resolves.toMatchObject({ success: true });
     expect(mocks.sendOrderNotifications).toHaveBeenCalledWith(
       expect.objectContaining({
         productName: pricedProduct.name,
         productPrice: pricedProduct.price,
         customerName: codInput.customerName,
-      }),
+      })
     );
-    expect(mocks.sendOrderNotifications.mock.calls[0]?.[0]).not.toHaveProperty("productSlug");
+    expect(mocks.sendOrderNotifications.mock.calls[0]?.[0]).not.toHaveProperty(
+      "productSlug"
+    );
+  });
+
+  it("uses the current discounted price and rejects the crossed-out original amount", async () => {
+    mocks.listCatalogItems.mockResolvedValue([
+      { ...pricedProduct, price: "15,120 DH", was: "18,900 DH" },
+    ]);
+    const caller = appRouter.createCaller(context());
+    await expect(
+      caller.orders.submitCashOnDelivery(codInput)
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocks.sendOrderNotifications).not.toHaveBeenCalled();
+    await expect(
+      caller.orders.submitCashOnDelivery({
+        ...codInput,
+        productPrice: "15,120 DH",
+      })
+    ).resolves.toMatchObject({ success: true });
+    expect(mocks.sendOrderNotifications).toHaveBeenCalledWith(
+      expect.objectContaining({ productPrice: "15,120 DH" })
+    );
   });
 });

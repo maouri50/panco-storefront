@@ -1,0 +1,158 @@
+.admin-header .admin-discounts-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  font-size: 10px;
+}
+.admin-discounts {
+  scroll-margin-top: 24px;
+}
+.admin-discounts fieldset {
+  min-width: 0;
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.admin-discounts legend {
+  margin-bottom: 10px;
+}
+.admin-discounts__percentages {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+.admin-discounts__percentages label {
+  position: relative;
+  cursor: pointer;
+}
+.admin-discounts__percentages input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.admin-discounts__percentages span {
+  min-height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--shell);
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+.admin-discounts__percentages .is-selected span {
+  background: var(--order-confirm);
+  color: #fff;
+  border-color: var(--order-confirm);
+}
+.admin-discounts__percentages input:focus-visible + span {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+}
+.admin-discounts__percentages input:disabled + span {
+  opacity: 0.65;
+  cursor: wait;
+}
+.admin-discounts__target {
+  display: grid;
+  gap: 8px;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.admin-discounts__target select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--shell);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  text-transform: none;
+}
+.admin-discounts__preview {
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--bone);
+}
+.admin-discounts__preview > p {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.admin-discounts__preview ul {
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-discounts__preview li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+}
+.admin-discounts__preview li > span {
+  max-width: 55%;
+  overflow-wrap: anywhere;
+}
+.admin-discounts__preview li > div {
+  display: grid;
+  gap: 5px;
+  text-align: end;
+  white-space: nowrap;
+}
+.admin-discounts__preview del {
+  color: var(--muted);
+}
+.admin-discounts__preview strong {
+  color: var(--order-confirm);
+  font-size: 13px;
+}
+.admin-discounts__preview small {
+  max-width: 45%;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.admin-discounts__help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+.admin-discounts .admin-notice,
+.admin-discounts .admin-error {
+  margin: 0;
+}
+.admin-discounts .admin-primary {
+  margin-top: 0;
+}
+@media (max-width: 680px) {
+  .admin-header .admin-discounts-link {
+    font-size: 8px;
+    padding: 8px;
+  }
+  .admin-discounts__percentages {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .admin-discounts .admin-announcement__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .admin-discounts .admin-announcement__actions button {
+    width: 100%;
+    justify-content: center;
+  }
+}
