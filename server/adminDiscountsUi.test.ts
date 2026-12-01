@@ -32,11 +32,13 @@ const render = (props: Partial<Parameters<typeof AdminDiscounts>[0]> = {}) =>
   );
 
 describe("admin automatic discount controls", () => {
-  it("offers seven accessible radio choices and the one/all-scooter selector", () => {
+  it("offers all sixteen accessible radio choices and the one/all-scooter selector", () => {
     const html = render();
-    for (const percentage of [10, 20, 30, 40, 50, 60, 70])
+    for (const percentage of [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70,
+    ])
       expect(html).toContain(`value="${percentage}"`);
-    expect((html.match(/type="radio"/g) || []).length).toBe(7);
+    expect((html.match(/type="radio"/g) || []).length).toBe(16);
     expect(html).toContain('aria-label="Discount target"');
     expect(html).toContain('value="all"');
     expect(html).toContain("drafts excluded");

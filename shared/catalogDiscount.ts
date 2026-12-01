@@ -1,6 +1,8 @@
 import { isOrderablePrice } from "./orderMoney";
 
-export const DISCOUNT_PERCENTAGES = [10, 20, 30, 40, 50, 60, 70] as const;
+export const DISCOUNT_PERCENTAGES = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70,
+] as const;
 export type DiscountPercentage = (typeof DISCOUNT_PERCENTAGES)[number];
 export type DiscountTarget = { scope: "one"; id: number } | { scope: "all" };
 export type DiscountPrice = { price: string; was?: string | null };
@@ -73,7 +75,7 @@ export function calculateCatalogDiscount(
   percentage: number
 ): DiscountChange | null {
   if (!(DISCOUNT_PERCENTAGES as readonly number[]).includes(percentage))
-    throw new Error("Choose a discount from 10% to 70% in steps of 10%.");
+    throw new Error("Choose 1%–10% or 20%–70% in steps of 10%.");
   const original = originalPrice(item);
   if (!original) return null;
   const parsed = parsePrice(original)!;

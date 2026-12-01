@@ -3243,7 +3243,24 @@ async function prepareProductImage(file) {
   }
   throw new Error("This photo is still too large after automatic compression. Please choose a smaller image.");
 }
-var DISCOUNT_PERCENTAGES = [10, 20, 30, 40, 50, 60, 70];
+var DISCOUNT_PERCENTAGES = [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  20,
+  30,
+  40,
+  50,
+  60,
+  70
+];
 function parsePrice(price) {
   if (!isOrderablePrice(price)) return null;
   const match = price.trim().match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
@@ -3279,7 +3296,7 @@ function originalPrice(item) {
 }
 function calculateCatalogDiscount(item, percentage) {
   if (!DISCOUNT_PERCENTAGES.includes(percentage))
-    throw new Error("Choose a discount from 10% to 70% in steps of 10%.");
+    throw new Error("Choose 1%\u201310% or 20%\u201370% in steps of 10%.");
   const original = originalPrice(item);
   if (!original) return null;
   const parsed = parsePrice(original);
@@ -3338,7 +3355,7 @@ function AdminDiscounts({
             /* @__PURE__ */ jsx("br", {}),
             /* @__PURE__ */ jsx("em", { children: "We do the maths." })
           ] }),
-          /* @__PURE__ */ jsx("p", { children: "Choose one scooter or all scooters, then apply 10%\u201370% off. The original price is crossed out beside the new price on your website." })
+          /* @__PURE__ */ jsx("p", { children: "Choose one scooter or all scooters, then apply 1%\u201310% or 20%\u201370% off. The original price is crossed out beside the new price on your website." })
         ] }),
         /* @__PURE__ */ jsxs(
           "form",

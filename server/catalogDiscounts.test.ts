@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MySqlDialect } from "drizzle-orm/mysql-core";
+import { DISCOUNT_PERCENTAGES } from "../shared/catalogDiscount";
 import { applyCatalogDiscount } from "./catalogDiscounts";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
@@ -236,15 +237,20 @@ describe("catalog discount owner-only API", () => {
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect(mocks.getDb).not.toHaveBeenCalled();
   });
-  it("lets an authenticated owner apply a supported discount", async () => {
+  it.each(DISCOUNT_PERCENTAGES)(
+    "lets an authenticated owner apply a %s%% discount",
+    async percentage => {
     const result = await appRouter
       .createCaller(context(true))
       .catalog.applyDiscount({
         target: { scope: "one", id: 1 },
-        percentage: 20,
+        percentage,
       });
-    expect(result.updated[0].price).toBe("4,632 DH");
-  });
+    expect(result.percentage).toBe(percentage);
+    expect(result.updated[0].was).toBe("5,790 DH");
+    expect(result.updated[0].price).toMatch(/^\d+,?\d*(?:\.\d{2})? DH$/);
+    }
+  );
   it.each([
     { target: { scope: "all" }, percentage: 80 },
     { target: { scope: "one" }, percentage: 20 },

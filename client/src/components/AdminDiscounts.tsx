@@ -78,8 +78,8 @@ export default function AdminDiscounts({
           <em>We do the maths.</em>
         </h2>
         <p>
-          Choose one scooter or all scooters, then apply 10%–70% off. The
-          original price is crossed out beside the new price on your website.
+          Choose one scooter or all scooters, then apply 1%–10% or 20%–70% off.
+          The original price is crossed out beside the new price on your website.
         </p>
       </div>
       <form

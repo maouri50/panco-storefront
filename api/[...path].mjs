@@ -480,7 +480,24 @@ function formatOrderTotal(price, quantity) {
 }
 
 // shared/catalogDiscount.ts
-var DISCOUNT_PERCENTAGES = [10, 20, 30, 40, 50, 60, 70];
+var DISCOUNT_PERCENTAGES = [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  20,
+  30,
+  40,
+  50,
+  60,
+  70
+];
 function parsePrice(price) {
   if (!isOrderablePrice(price)) return null;
   const match = price.trim().match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
@@ -516,7 +533,7 @@ function originalPrice(item) {
 }
 function calculateCatalogDiscount(item, percentage) {
   if (!DISCOUNT_PERCENTAGES.includes(percentage))
-    throw new Error("Choose a discount from 10% to 70% in steps of 10%.");
+    throw new Error("Choose 1%\u201310% or 20%\u201370% in steps of 10%.");
   const original = originalPrice(item);
   if (!original) return null;
   const parsed = parsePrice(original);
@@ -544,6 +561,15 @@ var catalogDiscountInput = z.object({
   ]),
   percentage: z.union([
     z.literal(0),
+    z.literal(1),
+    z.literal(2),
+    z.literal(3),
+    z.literal(4),
+    z.literal(5),
+    z.literal(6),
+    z.literal(7),
+    z.literal(8),
+    z.literal(9),
     z.literal(10),
     z.literal(20),
     z.literal(30),

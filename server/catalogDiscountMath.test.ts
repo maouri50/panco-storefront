@@ -7,10 +7,21 @@ import {
 import { isOrderablePrice, formatOrderTotal } from "../shared/orderMoney";
 
 describe("automatic catalog discount maths", () => {
-  it("offers exactly the requested seven percentages", () => {
-    expect(DISCOUNT_PERCENTAGES).toEqual([10, 20, 30, 40, 50, 60, 70]);
+  it("offers the requested 1%–10% and 20%–70% choices", () => {
+    expect(DISCOUNT_PERCENTAGES).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70,
+    ]);
   });
   it.each([
+    [1, "5,732.10 DH"],
+    [2, "5,674.20 DH"],
+    [3, "5,616.30 DH"],
+    [4, "5,558.40 DH"],
+    [5, "5,500.50 DH"],
+    [6, "5,442.60 DH"],
+    [7, "5,384.70 DH"],
+    [8, "5,326.80 DH"],
+    [9, "5,268.90 DH"],
     [10, "5,211 DH"],
     [20, "4,632 DH"],
     [30, "4,053 DH"],
@@ -78,7 +89,7 @@ describe("automatic catalog discount maths", () => {
   ])("skips invalid/unconfirmed price %s", price => {
     expect(calculateCatalogDiscount({ price }, 20)).toBeNull();
   });
-  it.each([0, 5, 15, 80, 100, -10, NaN])(
+  it.each([0, 11, 15, 80, 100, -10, NaN])(
     "rejects unsupported discount %s",
     value => {
       expect(() =>
