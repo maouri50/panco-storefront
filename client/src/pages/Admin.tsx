@@ -4,6 +4,7 @@ import {
   prepareProductImage,
 } from "@/lib/imageCompression";
 import AdminDiscounts from "@/components/AdminDiscounts";
+import AdminPromoCodes from "@/components/AdminPromoCodes";
 import {
   ArrowLeft,
   Check,
@@ -17,6 +18,7 @@ import {
   Percent,
   Plus,
   Save,
+  Tag,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -526,6 +528,9 @@ export default function Admin() {
           <a href="#admin-discounts" className="admin-discounts-link">
             <Percent size={14} /> Discounts
           </a>
+          <a href="#admin-promo-codes" className="admin-discounts-link">
+            <Tag size={14} /> Promo codes
+          </a>
           <button
             type="button"
             onClick={() => logout.mutate()}
@@ -566,6 +571,7 @@ export default function Admin() {
         error={applyDiscount.error?.message}
         onApply={input => applyDiscount.mutate(input)}
       />
+      <AdminPromoCodes items={items} />
       <section className="admin-announcement">
         <div>
           <p className="admin-eyebrow">Announcement bar</p>

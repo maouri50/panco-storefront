@@ -1,0 +1,367 @@
+.admin-promo-codes {
+  scroll-margin-top: 24px;
+}
+.admin-promo-codes__content {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(20px, 4vw, 42px);
+  align-items: start;
+}
+.admin-promo-codes__content h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+}
+.admin-promo-codes__form,
+.admin-promo-codes__list-wrap {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--shell);
+}
+.admin-promo-codes__form-head,
+.admin-promo-codes__list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 19px;
+}
+.admin-promo-codes__form-head .admin-eyebrow,
+.admin-promo-codes__list-heading .admin-eyebrow {
+  margin: 0 0 6px;
+}
+.admin-promo-codes__form fieldset {
+  min-width: 0;
+  display: grid;
+  gap: 15px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.admin-promo-codes__form > fieldset:disabled {
+  opacity: 0.72;
+}
+.admin-promo-codes__field {
+  display: grid;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.admin-promo-codes__field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  outline: none;
+  background: var(--bone);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: normal;
+  text-transform: none;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+.admin-promo-codes__field input:focus-visible {
+  border-color: var(--order-confirm);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--order-confirm), transparent 82%);
+}
+.admin-promo-codes__field input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+.admin-promo-codes__field small,
+.admin-promo-codes__product-picker > small {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.admin-promo-codes__scope {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 9px 16px !important;
+  padding: 12px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--bone);
+}
+.admin-promo-codes__scope legend {
+  padding: 0 5px;
+  color: var(--ink);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.admin-promo-codes__scope label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 10px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.admin-promo-codes__scope input,
+.admin-promo-codes__product input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--order-confirm);
+  flex: 0 0 auto;
+}
+.admin-promo-codes__product-picker {
+  display: grid;
+  gap: 8px;
+}
+.admin-promo-codes__products {
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--bone);
+}
+.admin-promo-codes__product {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.admin-promo-codes__product:last-child {
+  border-bottom: 0;
+}
+.admin-promo-codes__product > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.admin-promo-codes__product b {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+}
+.admin-promo-codes__product small {
+  color: var(--muted);
+  font-size: 9px;
+}
+.admin-promo-codes__empty {
+  margin: 0;
+  padding: 13px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.admin-promo-codes__terms {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.65;
+}
+.admin-promo-codes__form .admin-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 0;
+}
+.admin-promo-codes__form .admin-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.admin-promo-codes__spinner {
+  animation: admin-promo-spin 900ms linear infinite;
+}
+@keyframes admin-promo-spin {
+  to { transform: rotate(360deg); }
+}
+.admin-promo-codes__text-button {
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.admin-promo-codes__list-heading {
+  align-items: center;
+  margin-bottom: 15px;
+}
+.admin-promo-codes__list-heading > span {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+.admin-promo-codes__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-promo-codes__list > li {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--line);
+  background: var(--bone);
+  transition: border-color 150ms ease-out, opacity 150ms ease-out;
+}
+.admin-promo-codes__list > li.is-paused {
+  opacity: 0.72;
+}
+.admin-promo-codes__code-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.admin-promo-codes__code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.admin-promo-codes__code svg {
+  flex: 0 0 auto;
+  color: var(--order-confirm);
+}
+.admin-promo-codes__status {
+  padding: 4px 6px;
+  font-size: 8px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.admin-promo-codes__status.is-active {
+  background: color-mix(in srgb, var(--order-confirm), transparent 88%);
+  color: var(--order-confirm);
+}
+.admin-promo-codes__status.is-paused {
+  background: #ece9e1;
+  color: #68665e;
+}
+.admin-promo-codes__amount {
+  margin: 13px 0 4px;
+  color: var(--order-confirm);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.admin-promo-codes__amount small {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
+}
+.admin-promo-codes__scope,
+.admin-promo-codes__date {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.admin-promo-codes__date {
+  margin-top: 6px;
+  font-size: 8px;
+}
+.admin-promo-codes__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+.admin-promo-codes__actions .admin-secondary,
+.admin-promo-codes__pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 7px 9px;
+  font-size: 9px;
+}
+.admin-promo-codes__actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.admin-promo-codes__pause {
+  border: 1px solid #b96a55;
+  background: transparent;
+  color: #9a4b39;
+  font: inherit;
+  cursor: pointer;
+}
+.admin-promo-codes__pause:hover {
+  background: #fbefea;
+}
+.admin-promo-codes__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+.admin-promo-codes__state p {
+  margin: 0;
+}
+.admin-promo-codes__state--empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-height: 150px;
+  border: 1px dashed var(--line);
+  text-align: center;
+}
+.admin-promo-codes__state--empty svg {
+  color: var(--order-confirm);
+}
+.admin-promo-codes__state--empty small {
+  font-size: 9px;
+}
+.admin-promo-codes .admin-notice,
+.admin-promo-codes .admin-error {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .admin-promo-codes__content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .admin-promo-codes__form,
+  .admin-promo-codes__list-wrap {
+    padding: 15px;
+  }
+  .admin-promo-codes__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-promo-codes__scope {
+    display: grid !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-promo-codes__spinner {
+    animation-duration: 2s;
+  }
+}

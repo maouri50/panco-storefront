@@ -4,8 +4,8 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import express from "express";
 
 // server/routers.ts
-import { TRPCError as TRPCError3 } from "@trpc/server";
-import { z as z3 } from "zod";
+import { TRPCError as TRPCError4 } from "@trpc/server";
+import { z as z4 } from "zod";
 
 // server/adminAuth.ts
 import crypto2 from "node:crypto";
@@ -93,7 +93,7 @@ function clearAdminSession(res, req) {
 import { eq as eq2 } from "drizzle-orm";
 
 // drizzle/schema.ts
-import { boolean, index, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { bigint, boolean, index, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 var users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
   openId: varchar("openId", { length: 64 }).notNull().unique(),
@@ -143,9 +143,19 @@ var newsletterSubscribers = mysqlTable("newsletter_subscribers", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull()
 }, (table) => [uniqueIndex("newsletter_subscribers_email_unique").on(table.email), index("newsletter_subscribers_status").on(table.status, table.consentedAt)]);
+var promoCodes = mysqlTable("promo_codes", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 40 }).notNull(),
+  amountDh: int("amountDh").notNull(),
+  scope: mysqlEnum("scope", ["all", "selected"]).notNull(),
+  productIdsJson: text("productIdsJson").notNull(),
+  active: boolean("active").notNull().default(true),
+  createdAtMs: bigint("createdAtMs", { mode: "number" }).notNull(),
+  updatedAtMs: bigint("updatedAtMs", { mode: "number" }).notNull()
+}, (table) => [uniqueIndex("promo_codes_code_unique").on(table.code)]);
 
 // server/db.ts
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 
 // server/_core/env.ts
@@ -198,6 +208,31 @@ async function getDb() {
   }
   return _db;
 }
+async function requirePromoDb() {
+  const db = await getDb();
+  if (!db) throw new Error("Promo-code database is unavailable.");
+  return db;
+}
+async function listPromoRows() {
+  const db = await requirePromoDb();
+  return db.select().from(promoCodes).orderBy(desc(promoCodes.createdAtMs), desc(promoCodes.id));
+}
+async function findPromoRow(code) {
+  const db = await requirePromoDb();
+  const [row] = await db.select().from(promoCodes).where(eq(promoCodes.code, code)).limit(1);
+  return row;
+}
+async function insertPromoRow(input) {
+  const db = await requirePromoDb();
+  await db.insert(promoCodes).values(input);
+  return findPromoRow(input.code);
+}
+async function updatePromoRow(id, input) {
+  const db = await requirePromoDb();
+  await db.update(promoCodes).set(input).where(eq(promoCodes.id, id));
+  const [row] = await db.select().from(promoCodes).where(eq(promoCodes.id, id)).limit(1);
+  return row;
+}
 
 // server/announcementStore.ts
 var defaultAnnouncementConfig = {
@@ -246,7 +281,7 @@ async function saveAnnouncementConfig(config) {
 }
 
 // server/catalogStore.ts
-import { asc, desc, eq as eq3 } from "drizzle-orm";
+import { asc, desc as desc2, eq as eq3 } from "drizzle-orm";
 
 // shared/scooterCatalog.ts
 var scooterImages = {
@@ -381,7 +416,7 @@ async function listCatalogItems(publicOnly = false, strict = false) {
     return [];
   }
   try {
-    const rows = publicOnly ? await db.select().from(catalogItems).where(eq3(catalogItems.published, true)).orderBy(desc(catalogItems.createdAt), asc(catalogItems.displayOrder)) : await db.select().from(catalogItems).orderBy(asc(catalogItems.displayOrder), desc(catalogItems.createdAt));
+    const rows = publicOnly ? await db.select().from(catalogItems).where(eq3(catalogItems.published, true)).orderBy(desc2(catalogItems.createdAt), asc(catalogItems.displayOrder)) : await db.select().from(catalogItems).orderBy(asc(catalogItems.displayOrder), desc2(catalogItems.createdAt));
     return rows.map(mapCatalogItem);
   } catch (error) {
     if (publicOnly && !strict) {
@@ -624,6 +659,13 @@ async function applyCatalogDiscount(input) {
 // server/orderNotifications.ts
 var escapeHtml = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 function orderTotal(order) {
+  if (order.discountPerUnit) {
+    const price = parsePrice(order.productPrice);
+    const discount = order.discountPerUnit * 100;
+    if (!price || price.currency !== "MAD" || !Number.isSafeInteger(discount) || discount < 0 || discount >= price.cents) throw new Error("Invalid promo order total.");
+    const total = (price.cents - discount) * order.quantity;
+    return `${(total / 100).toLocaleString("en-US", { minimumFractionDigits: total % 100 ? 2 : 0, maximumFractionDigits: 2 })} DH`;
+  }
   return formatOrderTotal(order.productPrice, order.quantity);
 }
 function getNotificationConfig() {
@@ -649,6 +691,11 @@ function orderSummary(order) {
     `Variant: ${order.color}`,
     `Quantity: ${order.quantity}`,
     `Unit price: ${order.productPrice}`,
+    ...order.promoCode && order.discountPerUnit ? [
+      `Subtotal: ${formatOrderTotal(order.productPrice, order.quantity)}`,
+      `Promo code: ${order.promoCode} (\u2212${order.discountPerUnit} DH per scooter)`,
+      `Discount: ${order.discountPerUnit * order.quantity} DH`
+    ] : [],
     `Order total: ${orderTotal(order)}`,
     "",
     `Customer: ${order.customerName}`,
@@ -671,6 +718,10 @@ Note: ${order.note.slice(0, 180)}` : "";
     `Variant: ${order.color}`,
     `Quantity: ${order.quantity}`,
     `Unit price: ${order.productPrice}`,
+    ...order.promoCode && order.discountPerUnit ? [
+      `Promo code: ${order.promoCode} (\u2212${order.discountPerUnit} DH per scooter)`,
+      `Discount: ${order.discountPerUnit * order.quantity} DH`
+    ] : [],
     `Order total: ${orderTotal(order)}`,
     "",
     `Customer: ${order.customerName}`,
@@ -822,7 +873,7 @@ async function sendContactNotifications(inquiry, config = getNotificationConfig(
 }
 
 // server/newsletterStore.ts
-import { desc as desc2, eq as eq5 } from "drizzle-orm";
+import { desc as desc3, eq as eq5 } from "drizzle-orm";
 var normalizeNewsletterEmail = (email) => email.trim().toLowerCase();
 async function subscribeToNewsletter(email) {
   const db = await getDb();
@@ -840,7 +891,7 @@ async function subscribeToNewsletter(email) {
 async function listNewsletterSubscribers() {
   const db = await getDb();
   if (!db) throw new Error("The Interpanco newsletter list is not configured yet.");
-  return db.select().from(newsletterSubscribers).orderBy(desc2(newsletterSubscribers.consentedAt));
+  return db.select().from(newsletterSubscribers).orderBy(desc3(newsletterSubscribers.consentedAt));
 }
 async function unsubscribeNewsletter(email) {
   const db = await getDb();
@@ -956,46 +1007,135 @@ var adminProcedure = t.procedure.use(
   })
 );
 
+// shared/promoMoney.ts
+var MIN_PROMO_AMOUNT_DH = 100;
+var MAX_PROMO_AMOUNT_DH = 600;
+var normalizePromoCode = (code) => code.trim().toUpperCase();
+var dh = (cents) => `${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })} DH`;
+function baseOrderPricing(price, quantity) {
+  return { promoCode: null, discountPerUnit: 0, discountTotal: "0 DH", subtotal: formatOrderTotal(price, quantity), total: formatOrderTotal(price, quantity), unitPrice: price };
+}
+function promoOrderPricing(promo, product, quantity) {
+  if (!promo.active || !product.published || !Number.isInteger(quantity) || quantity < 1 || quantity > 9) return null;
+  if (!Number.isInteger(promo.amountDh) || promo.amountDh < MIN_PROMO_AMOUNT_DH || promo.amountDh > MAX_PROMO_AMOUNT_DH) return null;
+  if (promo.scope !== "all" && (promo.scope !== "selected" || !promo.productIds.includes(product.id))) return null;
+  const parsed = parsePrice(product.price);
+  if (!parsed || parsed.currency !== "MAD") return null;
+  const discount = promo.amountDh * 100;
+  if (discount >= parsed.cents) return null;
+  return {
+    promoCode: promo.code,
+    discountPerUnit: promo.amountDh,
+    discountTotal: dh(discount * quantity),
+    subtotal: dh(parsed.cents * quantity),
+    total: dh((parsed.cents - discount) * quantity),
+    unitPrice: dh(parsed.cents - discount)
+  };
+}
+
+// server/promoCodes.ts
+import { TRPCError as TRPCError3 } from "@trpc/server";
+import { z as z3 } from "zod";
+var promoCodeInput = z3.string().trim().min(2).max(40).transform(normalizePromoCode).pipe(z3.string().regex(/^[A-Z0-9_-]+$/, "Use letters, numbers, hyphens or underscores only."));
+var promoManagementInput = z3.object({
+  code: promoCodeInput,
+  amountDh: z3.number().int().min(MIN_PROMO_AMOUNT_DH).max(MAX_PROMO_AMOUNT_DH),
+  scope: z3.enum(["all", "selected"]),
+  productIds: z3.array(z3.number().int().positive()).max(500),
+  active: z3.boolean()
+}).refine((input) => input.scope !== "selected" || input.productIds.length > 0, "Choose at least one scooter.");
+function mapPromoRow(row) {
+  let productIds = [];
+  try {
+    const ids = JSON.parse(row.productIdsJson);
+    if (Array.isArray(ids)) productIds = ids.filter((id) => Number.isSafeInteger(id) && id > 0);
+  } catch {
+  }
+  return { id: row.id, code: row.code, amountDh: row.amountDh, scope: row.scope, productIds, active: row.active, createdAtMs: row.createdAtMs, updatedAtMs: row.updatedAtMs };
+}
+async function resolvePromoPricing(code, product, quantity) {
+  let row;
+  try {
+    row = await findPromoRow(normalizePromoCode(code));
+  } catch {
+    throw new TRPCError3({ code: "SERVICE_UNAVAILABLE", message: "Promo codes are temporarily unavailable. Remove the code or try again shortly." });
+  }
+  const pricing = row ? promoOrderPricing(mapPromoRow(row), product, quantity) : null;
+  if (!pricing) throw new TRPCError3({ code: "BAD_REQUEST", message: "This promo code is invalid, paused, or not applicable to this scooter\u2019s current price." });
+  return pricing;
+}
+async function savePromo(input, id) {
+  const items = await listCatalogItems();
+  const productIds = input.scope === "all" ? [] : Array.from(new Set(input.productIds));
+  if (productIds.some((productId) => !items.some((item) => item.id === productId))) {
+    throw new TRPCError3({ code: "BAD_REQUEST", message: "A selected scooter no longer exists. Refresh your selection." });
+  }
+  const existing = await findPromoRow(input.code);
+  if (existing && existing.id !== id) throw new TRPCError3({ code: "CONFLICT", message: "That promo code already exists. Edit the existing code or choose another." });
+  const values = { code: input.code, amountDh: input.amountDh, scope: input.scope, productIdsJson: JSON.stringify(productIds), active: input.active, updatedAtMs: Date.now() };
+  let row;
+  try {
+    row = id === void 0 ? await insertPromoRow({ ...values, createdAtMs: values.updatedAtMs }) : await updatePromoRow(id, values);
+  } catch (error) {
+    const dbError = error;
+    if (dbError.code === "ER_DUP_ENTRY" || dbError.cause?.code === "ER_DUP_ENTRY") throw new TRPCError3({ code: "CONFLICT", message: "That promo code already exists." });
+    throw error;
+  }
+  if (!row) throw new TRPCError3({ code: "NOT_FOUND", message: "Promo code no longer exists. Refresh and try again." });
+  return mapPromoRow(row);
+}
+var promoCodesRouter = router({
+  list: adminProcedure.query(async () => (await listPromoRows()).map(mapPromoRow)),
+  create: adminProcedure.input(promoManagementInput).mutation(({ input }) => savePromo(input)),
+  update: adminProcedure.input(promoManagementInput.safeExtend({ id: z3.number().int().positive() })).mutation(({ input }) => savePromo(input, input.id)),
+  quote: publicProcedure.input(z3.object({ code: promoCodeInput, productSlug: z3.string().trim().min(2).max(160), quantity: z3.number().int().min(1).max(9) })).query(async ({ input }) => {
+    const product = (await listCatalogItems(true, true)).find((item) => item.slug === input.productSlug);
+    if (!product) throw new TRPCError3({ code: "NOT_FOUND", message: "This scooter is not available for ordering." });
+    return resolvePromoPricing(input.code, product, input.quantity);
+  })
+});
+
 // server/routers.ts
-var catalogInput = z3.object({
-  slug: z3.string().trim().min(2).max(160).regex(
+var catalogInput = z4.object({
+  slug: z4.string().trim().min(2).max(160).regex(
     /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
     "Use lowercase letters, numbers, and hyphens only."
   ),
-  name: z3.string().trim().min(2).max(160),
-  category: z3.string().trim().min(2).max(120),
-  price: z3.string().trim().min(1).max(32),
-  was: z3.string().trim().max(32).optional(),
-  image: z3.string().trim().min(1).max(2e3),
-  gallery: z3.array(z3.string().trim().min(1).max(2e3)).min(1).max(8),
-  swatches: z3.array(z3.string().trim().max(32)).max(8),
-  colors: z3.array(
-    z3.object({
-      name: z3.string().trim().min(1).max(80),
-      color: z3.string().trim().min(1).max(32),
-      image: z3.string().trim().min(1).max(2e3)
+  name: z4.string().trim().min(2).max(160),
+  category: z4.string().trim().min(2).max(120),
+  price: z4.string().trim().min(1).max(32),
+  was: z4.string().trim().max(32).optional(),
+  image: z4.string().trim().min(1).max(2e3),
+  gallery: z4.array(z4.string().trim().min(1).max(2e3)).min(1).max(8),
+  swatches: z4.array(z4.string().trim().max(32)).max(8),
+  colors: z4.array(
+    z4.object({
+      name: z4.string().trim().min(1).max(80),
+      color: z4.string().trim().min(1).max(32),
+      image: z4.string().trim().min(1).max(2e3)
     })
   ).max(8),
-  tag: z3.string().trim().max(80).optional(),
-  description: z3.string().trim().min(12).max(2e3),
-  highlights: z3.array(z3.string().trim().min(1).max(240)).min(1).max(12),
-  published: z3.boolean(),
-  displayOrder: z3.number().int().min(0).max(9999)
+  tag: z4.string().trim().max(80).optional(),
+  description: z4.string().trim().min(12).max(2e3),
+  highlights: z4.array(z4.string().trim().min(1).max(240)).min(1).max(12),
+  published: z4.boolean(),
+  displayOrder: z4.number().int().min(0).max(9999)
 });
-var announcementInput = z3.object({
-  enabled: z3.boolean(),
-  messages: z3.array(z3.string().trim().min(1).max(120)).min(1).max(12),
-  backgroundColor: z3.string().regex(/^#[0-9a-fA-F]{6}$/),
-  textColor: z3.string().regex(/^#[0-9a-fA-F]{6}$/),
-  fontStyle: z3.enum(["mono", "serif", "sans"]),
-  rotationSeconds: z3.number().int().min(2).max(20)
+var announcementInput = z4.object({
+  enabled: z4.boolean(),
+  messages: z4.array(z4.string().trim().min(1).max(120)).min(1).max(12),
+  backgroundColor: z4.string().regex(/^#[0-9a-fA-F]{6}$/),
+  textColor: z4.string().regex(/^#[0-9a-fA-F]{6}$/),
+  fontStyle: z4.enum(["mono", "serif", "sans"]),
+  rotationSeconds: z4.number().int().min(2).max(20)
 });
-var catalogImageUploadInput = z3.object({
-  fileName: z3.string().trim().min(1).max(160),
-  contentType: z3.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]),
-  data: z3.string().min(1).max(36e5)
+var catalogImageUploadInput = z4.object({
+  fileName: z4.string().trim().min(1).max(160),
+  contentType: z4.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]),
+  data: z4.string().min(1).max(36e5)
 });
 var appRouter = router({
+  promoCodes: promoCodesRouter,
   adminAuth: router({
     status: publicProcedure.query(({ ctx }) => ({
       configured: isAdminConfigured(),
@@ -1004,18 +1144,18 @@ var appRouter = router({
       email: ctx.admin?.email ?? null
     })),
     login: publicProcedure.input(
-      z3.object({
-        email: z3.string().trim().email().max(320),
-        password: z3.string().min(1).max(128)
+      z4.object({
+        email: z4.string().trim().email().max(320),
+        password: z4.string().min(1).max(128)
       })
     ).mutation(async ({ ctx, input }) => {
       if (!isAdminConfigured())
-        throw new TRPCError3({
+        throw new TRPCError4({
           code: "PRECONDITION_FAILED",
           message: "Owner sign-in is not configured in Vercel yet."
         });
       if (!verifyAdminCredentials(input.email, input.password))
-        throw new TRPCError3({
+        throw new TRPCError4({
           code: "UNAUTHORIZED",
           message: "The email or password is incorrect."
         });
@@ -1029,61 +1169,68 @@ var appRouter = router({
   }),
   orders: router({
     submitCashOnDelivery: publicProcedure.input(
-      z3.object({
-        productSlug: z3.string().trim().min(2).max(160),
-        productName: z3.string().min(1).max(120),
-        productPrice: z3.string().min(1).max(32),
-        productImageUrl: z3.string().url().max(2e3),
-        color: z3.string().min(1).max(80),
-        quantity: z3.number().int().min(1).max(9),
-        customerName: z3.string().trim().min(2).max(120),
-        phone: z3.string().trim().min(6).max(40),
-        address: z3.string().trim().min(6).max(240),
-        city: z3.string().trim().min(2).max(100),
-        note: z3.string().trim().max(500).optional()
+      z4.object({
+        productSlug: z4.string().trim().min(2).max(160),
+        productName: z4.string().min(1).max(120),
+        productPrice: z4.string().min(1).max(32),
+        productImageUrl: z4.string().url().max(2e3),
+        color: z4.string().min(1).max(80),
+        quantity: z4.number().int().min(1).max(9),
+        customerName: z4.string().trim().min(2).max(120),
+        phone: z4.string().trim().min(6).max(40),
+        address: z4.string().trim().min(6).max(240),
+        city: z4.string().trim().min(2).max(100),
+        note: z4.string().trim().max(500).optional(),
+        promoCode: promoCodeInput.optional(),
+        expectedPromoTotal: z4.string().trim().min(1).max(64).optional()
       })
     ).mutation(async ({ input }) => {
       const product = (await listCatalogItems(true)).find(
         (item) => item.slug === input.productSlug
       );
       if (!product)
-        throw new TRPCError3({
+        throw new TRPCError4({
           code: "NOT_FOUND",
           message: "This scooter is not available for ordering."
         });
       if (!isOrderablePrice(product.price))
-        throw new TRPCError3({
+        throw new TRPCError4({
           code: "PRECONDITION_FAILED",
           message: "This model\u2019s price is not confirmed yet. Please contact Interpanco before placing an order."
         });
       if (input.productPrice !== product.price || input.productName !== product.name)
-        throw new TRPCError3({
+        throw new TRPCError4({
           code: "BAD_REQUEST",
           message: "The product details changed. Refresh the page and try again."
         });
+      const pricing = input.promoCode ? await resolvePromoPricing(input.promoCode, product, input.quantity) : baseOrderPricing(product.price, input.quantity);
+      if (input.promoCode && input.expectedPromoTotal !== pricing.total)
+        throw new TRPCError4({ code: "BAD_REQUEST", message: "The promo total changed. Apply the code again before confirming your order." });
       const orderReference = createCashOnDeliveryReference();
       try {
-        const { productSlug: _productSlug, ...orderInput } = input;
+        const { productSlug: _productSlug, promoCode: _promoCode, expectedPromoTotal: _expectedTotal, ...orderInput } = input;
         const notifications = await sendOrderNotifications({
           ...orderInput,
           productName: product.name,
           productPrice: product.price,
+          ...pricing.promoCode ? { promoCode: pricing.promoCode, discountPerUnit: pricing.discountPerUnit } : {},
           orderReference
         });
         if (notifications.email !== "sent")
-          throw new TRPCError3({
+          throw new TRPCError4({
             code: "PRECONDITION_FAILED",
             message: "The order desk is not configured yet. Please try again shortly."
           });
         return {
           success: true,
           orderReference,
-          whatsappSent: notifications.whatsapp === "sent"
+          whatsappSent: notifications.whatsapp === "sent",
+          pricing
         };
       } catch (error) {
-        if (error instanceof TRPCError3) throw error;
+        if (error instanceof TRPCError4) throw error;
         console.error("[COD order notification]", error);
-        throw new TRPCError3({
+        throw new TRPCError4({
           code: "INTERNAL_SERVER_ERROR",
           message: "We could not send your request. Please try again shortly."
         });
@@ -1092,25 +1239,25 @@ var appRouter = router({
   }),
   contact: router({
     submit: publicProcedure.input(
-      z3.object({
-        customerName: z3.string().trim().min(2).max(120),
-        email: z3.string().trim().email().max(240),
-        topic: z3.string().trim().min(2).max(120),
-        message: z3.string().trim().min(8).max(3e3)
+      z4.object({
+        customerName: z4.string().trim().min(2).max(120),
+        email: z4.string().trim().email().max(240),
+        topic: z4.string().trim().min(2).max(120),
+        message: z4.string().trim().min(8).max(3e3)
       })
     ).mutation(async ({ input }) => {
       try {
         const notifications = await sendContactNotifications(input);
         if (notifications.email !== "sent" && notifications.telegram !== "sent")
-          throw new TRPCError3({
+          throw new TRPCError4({
             code: "PRECONDITION_FAILED",
             message: "The Interpanco contact desk is not configured yet. Please try again shortly."
           });
         return { success: true };
       } catch (error) {
-        if (error instanceof TRPCError3) throw error;
+        if (error instanceof TRPCError4) throw error;
         console.error("[Interpanco contact notification]", error);
-        throw new TRPCError3({
+        throw new TRPCError4({
           code: "INTERNAL_SERVER_ERROR",
           message: "We could not send your message. Please try again shortly."
         });
@@ -1135,13 +1282,13 @@ var appRouter = router({
         /^data:(image\/(?:jpeg|png|webp|avif));base64,(.+)$/
       );
       if (!match || match[1] !== input.contentType)
-        throw new TRPCError3({
+        throw new TRPCError4({
           code: "BAD_REQUEST",
           message: "Choose a valid JPEG, PNG, WebP, or AVIF image."
         });
       const buffer = Buffer.from(match[2], "base64");
       if (!buffer.length || buffer.length > 25e5)
-        throw new TRPCError3({
+        throw new TRPCError4({
           code: "PAYLOAD_TOO_LARGE",
           message: "Images must be 2.5 MB or smaller."
         });
@@ -1154,15 +1301,15 @@ var appRouter = router({
         );
       } catch (error) {
         console.error("[Interpanco catalog image upload]", error);
-        throw new TRPCError3({
+        throw new TRPCError4({
           code: "PRECONDITION_FAILED",
           message: "Image storage is not available yet. You can still paste a public image URL."
         });
       }
     }),
     create: adminProcedure.input(catalogInput).mutation(({ input }) => createCatalogItem(input)),
-    update: adminProcedure.input(z3.object({ id: z3.number().int().positive(), item: catalogInput })).mutation(({ input }) => updateCatalogItem(input.id, input.item)),
-    remove: adminProcedure.input(z3.object({ id: z3.number().int().positive() })).mutation(({ input }) => deleteCatalogItem(input.id)),
+    update: adminProcedure.input(z4.object({ id: z4.number().int().positive(), item: catalogInput })).mutation(({ input }) => updateCatalogItem(input.id, input.item)),
+    remove: adminProcedure.input(z4.object({ id: z4.number().int().positive() })).mutation(({ input }) => deleteCatalogItem(input.id)),
     importCurrentCatalog: adminProcedure.mutation(
       () => seedCatalogItems(initialCatalogItems)
     )

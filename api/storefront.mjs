@@ -21,7 +21,7 @@ import { clsx } from "clsx";
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
 import { twMerge } from "tailwind-merge";
-import { AlertCircle, Home as Home$1, AlertTriangle, RotateCcw, ArrowRight, XIcon, Menu, Search, Globe2, ShoppingCart, SlidersHorizontal, LayoutGrid, Heart, PackageCheck, Truck, Minus, Plus, Trash2, Check, ArrowLeft, ShoppingBag, ChevronDown, ClipboardCheck, Percent, ChevronRight, LogOut, ClipboardList, Save, Mail, PackagePlus, Pencil, Upload, LockKeyhole, MessageSquareText, Send } from "lucide-react";
+import { AlertCircle, Home as Home$1, AlertTriangle, RotateCcw, ArrowRight, XIcon, Menu, Search, Globe2, ShoppingCart, SlidersHorizontal, LayoutGrid, Heart, PackageCheck, Truck, Minus, Plus, Trash2, Check, ArrowLeft, ShoppingBag, ChevronDown, ClipboardCheck, Percent, LoaderCircle, Tag, Pencil, ChevronRight, LogOut, ClipboardList, Save, Mail, PackagePlus, Upload, LockKeyhole, MessageSquareText, Send } from "lucide-react";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 var trpc = createTRPCReact();
 var Toaster = ({ ...props }) => {
@@ -871,6 +871,337 @@ function formatOrderTotal(price, quantity) {
   if (!Number.isFinite(total)) return `${price} \xD7 ${quantity}`;
   return `${prefix}${total.toFixed(Number.isInteger(total) ? 0 : 2)}${suffix}`;
 }
+var DISCOUNT_PERCENTAGES = [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  20,
+  30,
+  40,
+  50,
+  60,
+  70
+];
+function parsePrice(price) {
+  if (!isOrderablePrice(price)) return null;
+  const match = price.trim().match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
+  if (!match) return null;
+  const [, prefix, raw, suffix] = match;
+  let numeric = raw.replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric.lastIndexOf(",");
+  const dot = numeric.lastIndexOf(".");
+  if (comma !== -1 && dot !== -1) {
+    const decimal = comma > dot ? "," : ".";
+    numeric = numeric.split(decimal === "," ? "." : ",").join("").replace(decimal, ".");
+  } else if (comma !== -1 || dot !== -1) {
+    const separator = comma !== -1 ? "," : ".";
+    const parts = numeric.split(separator);
+    const grouped = parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
+    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+  }
+  if (!/^\d+(?:\.\d{1,2})?$/.test(numeric)) return null;
+  const [whole, fraction = ""] = numeric.split(".");
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+  if (!Number.isSafeInteger(cents) || cents <= 0 || cents > Number.MAX_SAFE_INTEGER / 100)
+    return null;
+  const currencies = [prefix, suffix].map((value) => value.trim().toUpperCase()).filter(Boolean);
+  const normalized = currencies.map((value) => value === "$" ? "USD" : "MAD");
+  if (new Set(normalized).size > 1) return null;
+  return { cents, prefix, suffix, currency: normalized[0] || "" };
+}
+function originalPrice(item) {
+  const current = parsePrice(item.price);
+  if (!current) return null;
+  const previous = item.was ? parsePrice(item.was) : null;
+  return previous && previous.currency === current.currency && previous.cents > current.cents ? item.was.trim() : item.price.trim();
+}
+function calculateCatalogDiscount(item, percentage) {
+  if (!DISCOUNT_PERCENTAGES.includes(percentage))
+    throw new Error("Choose 1%\u201310% or 20%\u201370% in steps of 10%.");
+  const original = originalPrice(item);
+  if (!original) return null;
+  const parsed = parsePrice(original);
+  const cents = Math.round(parsed.cents * (100 - percentage) / 100);
+  if (cents <= 0 || cents >= parsed.cents) return null;
+  const amount = (cents / 100).toLocaleString("en-US", {
+    minimumFractionDigits: cents % 100 ? 2 : 0,
+    maximumFractionDigits: 2
+  });
+  return { price: `${parsed.prefix}${amount}${parsed.suffix}`, was: original };
+}
+function removeCatalogDiscount(item) {
+  const current = parsePrice(item.price);
+  const previous = item.was ? parsePrice(item.was) : null;
+  if (!current || !previous || current.currency !== previous.currency || previous.cents <= current.cents)
+    return null;
+  return { price: item.was.trim(), was: null };
+}
+var normalizePromoCode = (code) => code.trim().toUpperCase();
+function usePromoCheckout({
+  productSlug,
+  price,
+  quantity
+}) {
+  const [draftCode, setDraftCode] = useState("");
+  const [appliedCode, setAppliedCode] = useState("");
+  const [appliedDraft, setAppliedDraft] = useState("");
+  const [validatedContext, setValidatedContext] = useState(null);
+  const [quoteFailure, setQuoteFailure] = useState(null);
+  const [quoteAttempt, setQuoteAttempt] = useState(0);
+  const requestNumber = useRef2(0);
+  const currentContextRef = useRef2("");
+  const lastProductSlug = useRef2(productSlug);
+  const normalizedDraft = normalizePromoCode(draftCode);
+  const activeCode = draftCode === appliedDraft && normalizedDraft && normalizedDraft === appliedCode ? appliedCode : "";
+  const eligible = Boolean(productSlug) && isOrderablePrice(price) && Number.isInteger(quantity) && quantity >= 1 && quantity <= 9;
+  const queryEnabled = Boolean(activeCode) && eligible;
+  const contextKey = JSON.stringify([
+    activeCode,
+    productSlug,
+    quantity,
+    price
+  ]);
+  currentContextRef.current = contextKey;
+  const queryInput = useMemo2(
+    () => ({
+      code: activeCode,
+      productSlug,
+      quantity
+    }),
+    [activeCode, productSlug, quantity]
+  );
+  const quoteQuery = trpc.promoCodes.quote.useQuery(queryInput, {
+    enabled: queryEnabled,
+    retry: false,
+    staleTime: 0,
+    refetchOnWindowFocus: false
+  });
+  const refetchRef = useRef2(quoteQuery.refetch);
+  refetchRef.current = quoteQuery.refetch;
+  useEffect(() => {
+    if (lastProductSlug.current !== productSlug) {
+      lastProductSlug.current = productSlug;
+      requestNumber.current += 1;
+      setDraftCode("");
+      setAppliedDraft("");
+      setAppliedCode("");
+      setValidatedContext(null);
+      setQuoteFailure(null);
+      return;
+    }
+    const requestContext = contextKey;
+    setValidatedContext(null);
+    setQuoteFailure(null);
+    if (!queryEnabled) return;
+    const request = ++requestNumber.current;
+    void refetchRef.current().then((result) => {
+      if (request !== requestNumber.current || currentContextRef.current !== requestContext) {
+        return;
+      }
+      if (result.isSuccess && result.data) {
+        setValidatedContext(requestContext);
+        setQuoteFailure(null);
+      } else if (result.isError) {
+        setQuoteFailure({
+          context: requestContext,
+          message: result.error.message
+        });
+      }
+    });
+    return () => {
+      if (requestNumber.current === request) requestNumber.current += 1;
+    };
+  }, [contextKey, quoteAttempt, queryEnabled]);
+  const quoteIsCurrent = queryEnabled && validatedContext === contextKey && quoteQuery.isSuccess && !quoteQuery.isFetching && !quoteQuery.isError;
+  const quote = quoteIsCurrent ? quoteQuery.data : null;
+  const quoteError = queryEnabled && quoteFailure?.context === contextKey ? quoteFailure.message : null;
+  const isCheckingQuote = queryEnabled && !quoteError && (!quoteIsCurrent || quoteQuery.isFetching);
+  const codeNeedsApply = Boolean(normalizedDraft) && !activeCode;
+  const canSubmit = !normalizedDraft || Boolean(quote);
+  const apply = () => {
+    const code = normalizePromoCode(draftCode);
+    if (!code || !eligible) return;
+    setValidatedContext(null);
+    setQuoteFailure(null);
+    setAppliedDraft(draftCode);
+    setAppliedCode(code);
+    setQuoteAttempt((current) => current + 1);
+  };
+  const remove = () => {
+    setDraftCode("");
+    setAppliedDraft("");
+    setAppliedCode("");
+    setValidatedContext(null);
+    setQuoteFailure(null);
+  };
+  const reset = () => remove();
+  return {
+    draftCode,
+    setDraftCode: (value) => setDraftCode(value),
+    appliedCode,
+    quote,
+    quoteError,
+    isCheckingQuote,
+    isEligible: eligible,
+    codeNeedsApply,
+    canSubmit,
+    promoCodeForSubmit: quote?.promoCode ?? void 0,
+    apply,
+    remove,
+    reset
+  };
+}
+var labels$1 = {
+  en: {
+    code: "Promo code",
+    placeholder: "Enter code",
+    apply: "Apply",
+    remove: "Remove",
+    subtotal: "Subtotal",
+    discount: "Discount",
+    total: "Final total",
+    unit: "Unit price",
+    quantity: "Quantity",
+    loading: "Checking code\u2026",
+    invalid: "This code is invalid or isn\u2019t available for this scooter. Check it or remove it to continue.",
+    applyHint: "Apply this code or remove it to continue."
+  },
+  fr: {
+    code: "Code promo",
+    placeholder: "Saisir le code",
+    apply: "Appliquer",
+    remove: "Retirer",
+    subtotal: "Sous-total",
+    discount: "R\xE9duction",
+    total: "Total final",
+    unit: "Prix unitaire",
+    quantity: "Quantit\xE9",
+    loading: "V\xE9rification du code\u2026",
+    invalid: "Ce code est invalide ou indisponible pour cette trottinette. V\xE9rifiez-le ou retirez-le pour continuer.",
+    applyHint: "Appliquez ce code ou retirez-le pour continuer."
+  },
+  ar: {
+    code: "\u0631\u0645\u0632 \u0627\u0644\u062E\u0635\u0645",
+    placeholder: "\u0623\u062F\u062E\u0644 \u0627\u0644\u0631\u0645\u0632",
+    apply: "\u062A\u0637\u0628\u064A\u0642",
+    remove: "\u0625\u0632\u0627\u0644\u0629",
+    subtotal: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0641\u0631\u0639\u064A",
+    discount: "\u0627\u0644\u062E\u0635\u0645",
+    total: "\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0647\u0627\u0626\u064A",
+    unit: "\u0633\u0639\u0631 \u0627\u0644\u0648\u062D\u062F\u0629",
+    quantity: "\u0627\u0644\u0643\u0645\u064A\u0629",
+    loading: "\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0631\u0645\u0632\u2026",
+    invalid: "\u0647\u0630\u0627 \u0627\u0644\u0631\u0645\u0632 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D \u0623\u0648 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u0644\u0647\u0630\u0627 \u0627\u0644\u0633\u0643\u0648\u062A\u0631. \u062A\u062D\u0642\u0651\u0642 \u0645\u0646\u0647 \u0623\u0648 \u0623\u0632\u0650\u0644\u0647 \u0644\u0644\u0645\u062A\u0627\u0628\u0639\u0629.",
+    applyHint: "\u0637\u0628\u0651\u0642 \u0627\u0644\u0631\u0645\u0632 \u0623\u0648 \u0623\u0632\u0650\u0644\u0647 \u0644\u0644\u0645\u062A\u0627\u0628\u0639\u0629."
+  }
+};
+function PricingLedger({
+  locale,
+  price,
+  quantity,
+  pricing
+}) {
+  const copy2 = labels$1[locale];
+  const subtotal = pricing?.subtotal ?? formatOrderTotal(price, quantity);
+  const total = pricing?.total ?? formatOrderTotal(price, quantity);
+  const unitPrice = pricing?.unitPrice ?? price;
+  const discount = pricing?.discountTotal ?? "0 DH";
+  const hasDiscount = Boolean(pricing?.promoCode && pricing.discountPerUnit > 0);
+  return /* @__PURE__ */ jsxs("dl", { className: "promo-pricing-ledger", "aria-live": "polite", children: [
+    /* @__PURE__ */ jsxs("div", { children: [
+      /* @__PURE__ */ jsx("dt", { children: copy2.unit }),
+      /* @__PURE__ */ jsx("dd", { children: unitPrice })
+    ] }),
+    /* @__PURE__ */ jsxs("div", { children: [
+      /* @__PURE__ */ jsx("dt", { children: copy2.quantity }),
+      /* @__PURE__ */ jsxs("dd", { children: [
+        "\xD7",
+        quantity
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("div", { children: [
+      /* @__PURE__ */ jsx("dt", { children: copy2.subtotal }),
+      /* @__PURE__ */ jsx("dd", { children: subtotal })
+    ] }),
+    /* @__PURE__ */ jsxs("div", { className: hasDiscount ? "promo-pricing-ledger__discount" : "", children: [
+      /* @__PURE__ */ jsxs("dt", { children: [
+        copy2.discount,
+        hasDiscount ? ` \xB7 ${pricing?.promoCode}` : ""
+      ] }),
+      /* @__PURE__ */ jsx("dd", { children: hasDiscount ? `\u2212${discount}` : discount })
+    ] }),
+    /* @__PURE__ */ jsxs("div", { className: "promo-pricing-ledger__total", children: [
+      /* @__PURE__ */ jsx("dt", { children: copy2.total }),
+      /* @__PURE__ */ jsx("dd", { children: total })
+    ] })
+  ] });
+}
+function PromoCodeField({
+  promo,
+  locale,
+  price,
+  quantity
+}) {
+  const copy2 = labels$1[locale];
+  const hasCode = Boolean(promo.draftCode.trim() || promo.appliedCode);
+  const canApply = Boolean(promo.draftCode.trim()) && promo.isEligible && !promo.isCheckingQuote && (!promo.appliedCode || Boolean(promo.quoteError) || promo.codeNeedsApply);
+  const invalid = Boolean(promo.quoteError && promo.appliedCode);
+  return /* @__PURE__ */ jsxs("section", { className: "promo-checkout", "aria-label": copy2.code, children: [
+    /* @__PURE__ */ jsxs("div", { className: "promo-checkout__entry", children: [
+      /* @__PURE__ */ jsx("label", { htmlFor: "checkout-promo-code", children: copy2.code }),
+      /* @__PURE__ */ jsxs("div", { className: "promo-checkout__controls", children: [
+        /* @__PURE__ */ jsx(
+          "input",
+          {
+            id: "checkout-promo-code",
+            type: "text",
+            autoComplete: "off",
+            value: promo.draftCode,
+            placeholder: copy2.placeholder,
+            "aria-invalid": invalid,
+            "aria-describedby": promo.isCheckingQuote ? "checkout-promo-status" : promo.quoteError ? "checkout-promo-status" : promo.codeNeedsApply ? "checkout-promo-status" : void 0,
+            onChange: (event) => promo.setDraftCode(event.target.value)
+          }
+        ),
+        canApply && /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            onClick: promo.apply,
+            disabled: !canApply,
+            children: copy2.apply
+          }
+        ),
+        hasCode && /* @__PURE__ */ jsx("button", { type: "button", onClick: promo.remove, children: copy2.remove })
+      ] }),
+      (promo.isCheckingQuote || promo.quoteError || promo.codeNeedsApply) && /* @__PURE__ */ jsx(
+        "p",
+        {
+          className: invalid ? "promo-checkout__message is-error" : "promo-checkout__message",
+          id: "checkout-promo-status",
+          role: invalid ? "alert" : "status",
+          children: promo.isCheckingQuote ? copy2.loading : invalid ? copy2.invalid : copy2.applyHint
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsx(
+      PricingLedger,
+      {
+        locale,
+        price,
+        quantity,
+        pricing: promo.quote
+      }
+    )
+  ] });
+}
 var SITE_NAME = "Interpanco";
 var SITE_ORIGIN = "https://www.interpanco.com";
 var SEO_LOCALES = ["en", "fr", "ar"];
@@ -1461,6 +1792,11 @@ function Home() {
   );
   const announcement = announcementQuery.data;
   const submitCashOnDelivery = trpc.orders.submitCashOnDelivery.useMutation();
+  const promo = usePromoCheckout({
+    productSlug: checkoutItem?.product.slug ?? "",
+    price: checkoutItem?.product.price ?? "",
+    quantity: checkoutItem?.quantity ?? 1
+  });
   useEffect(() => {
     setCartLines(readCartLines(storedValue("panco-scooter-cart")));
     const saved = storedValue("panco-saved-scooters");
@@ -1549,6 +1885,7 @@ function Home() {
     const canonical = products.find((item) => item.slug === product.slug);
     if (!canonical) return;
     setCheckoutItem({ product: canonical, quantity });
+    promo.reset();
     setCompleted(null);
     submitCashOnDelivery.reset();
     setCartOpen(false);
@@ -1556,7 +1893,7 @@ function Home() {
   };
   const submitCheckout = (event) => {
     event.preventDefault();
-    if (!checkoutItem || submitCashOnDelivery.isPending) return;
+    if (!checkoutItem || submitCashOnDelivery.isPending || !promo.canSubmit || promo.isCheckingQuote) return;
     const form = new FormData(event.currentTarget);
     const fields = {
       customerName: String(form.get("customerName") ?? ""),
@@ -1577,11 +1914,15 @@ function Home() {
       ).toString(),
       color: color?.name || "Standard",
       quantity,
+      ...promo.promoCodeForSubmit ? {
+        promoCode: promo.promoCodeForSubmit,
+        expectedPromoTotal: promo.quote.total
+      } : {},
       ...fields
     };
     submitCashOnDelivery.mutate(payload, {
       onSuccess: (result) => {
-        setCompleted({ ...payload, reference: result.orderReference });
+        setCompleted({ ...payload, reference: result.orderReference, pricing: result.pricing });
         setCartLines(
           (current) => current.filter((line) => line.slug !== product.slug)
         );
@@ -2223,13 +2564,18 @@ function Home() {
                       completed.color,
                       " \xB7 \xD7",
                       completed.quantity
-                    ] }),
-                    /* @__PURE__ */ jsx("b", { children: formatOrderTotal(
-                      completed.productPrice,
-                      completed.quantity
-                    ) })
+                    ] })
                   ] })
                 ] }),
+                /* @__PURE__ */ jsx(
+                  PricingLedger,
+                  {
+                    locale,
+                    price: completed.productPrice,
+                    quantity: completed.quantity,
+                    pricing: completed.pricing
+                  }
+                ),
                 /* @__PURE__ */ jsx(
                   "button",
                   {
@@ -2259,13 +2605,18 @@ function Home() {
                       "\xB7 \xD7",
                       checkoutItem.quantity
                     ] }),
-                    /* @__PURE__ */ jsx("b", { children: formatOrderTotal(
-                      checkoutItem.product.price,
-                      checkoutItem.quantity
-                    ) }),
                     /* @__PURE__ */ jsx(Link, { href: `/products/${checkoutItem.product.slug}`, children: copy2.details })
                   ] })
                 ] }),
+                /* @__PURE__ */ jsx(
+                  PromoCodeField,
+                  {
+                    promo,
+                    locale,
+                    price: checkoutItem.product.price,
+                    quantity: checkoutItem.quantity
+                  }
+                ),
                 /* @__PURE__ */ jsxs(
                   "form",
                   {
@@ -2331,7 +2682,7 @@ function Home() {
                         {
                           className: "catalog-green-button",
                           type: "submit",
-                          disabled: submitCashOnDelivery.isPending,
+                          disabled: submitCashOnDelivery.isPending || !promo.canSubmit || promo.isCheckingQuote,
                           children: [
                             submitCashOnDelivery.isPending ? copy2.sending : orderCopy.confirm,
                             /* @__PURE__ */ jsx(Check, { size: 17 })
@@ -2414,7 +2765,7 @@ function ProductDetail() {
   const requestedProduct = products.find((item) => item.slug === params?.slug);
   const rawProduct = requestedProduct ?? products[0] ?? scooterProducts[0];
   const product = localizeProduct(rawProduct, locale);
-  const priceIsConfirmed = isOrderablePrice(product.price);
+  const priceIsConfirmed = isOrderablePrice(rawProduct.price);
   const localizedProducts = products.map((item) => localizeProduct(item, locale));
   const [selectedImage, setSelectedImage] = useState(product.gallery[0]);
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
@@ -2428,12 +2779,18 @@ function ProductDetail() {
     }
   );
   const [openDetail, setOpenDetail] = useState(0);
+  const promo = usePromoCheckout({
+    productSlug: rawProduct.slug,
+    price: rawProduct.price,
+    quantity
+  });
   const submitCashOnDelivery = trpc.orders.submitCashOnDelivery.useMutation({
     onSuccess: (result, variables) => {
       setRequestSent(true);
       setCompletedOrder({
         ...variables,
-        orderReference: result.orderReference
+        orderReference: result.orderReference,
+        pricing: result.pricing
       });
     }
   });
@@ -2447,6 +2804,13 @@ function ProductDetail() {
     product.colors[0]?.image,
     product.colors[0]?.name
   ]);
+  useEffect(() => {
+    setQuantity(1);
+    promo.reset();
+    setCompletedOrder(null);
+    setRequestSent(false);
+    submitCashOnDelivery.reset();
+  }, [rawProduct.slug]);
   const selectColor = (color) => {
     setSelectedColor(color);
     setSelectedImage(color.image);
@@ -2465,9 +2829,6 @@ function ProductDetail() {
     confirm: "\u062A\u0623\u0643\u064A\u062F \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
     courier: "\u062A\u0633\u0644\u064A\u0645 \u0625\u0644\u0649 \u0627\u0644\u0645\u0646\u062F\u0648\u0628",
     summary: "\u0645\u0644\u062E\u0635 \u0627\u0644\u0637\u0644\u0628",
-    quantity: "\u0627\u0644\u0643\u0645\u064A\u0629",
-    unit: "\u0633\u0639\u0631 \u0627\u0644\u0645\u0646\u062A\u062C",
-    total: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639",
     shipping: "\u0648\u062C\u0647\u0629 \u0627\u0644\u062A\u0648\u0635\u064A\u0644",
     contact: "\u0642\u0646\u0627\u0629 \u0627\u0644\u062A\u0648\u0627\u0635\u0644",
     return: "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u0646\u062A\u062C"
@@ -2480,9 +2841,6 @@ function ProductDetail() {
     confirm: "Confirmation Interpanco",
     courier: "Remise au transporteur",
     summary: "R\xE9capitulatif",
-    quantity: "Quantit\xE9",
-    unit: "Prix du produit",
-    total: "Total",
     shipping: "Destination",
     contact: "Contact",
     return: "Retour au produit"
@@ -2495,9 +2853,6 @@ function ProductDetail() {
     confirm: "Interpanco confirmation",
     courier: "Courier hand-off",
     summary: "Order summary",
-    quantity: "Quantity",
-    unit: "Product price",
-    total: "Total to pay",
     shipping: "Shipping destination",
     contact: "Contact channel",
     return: "Return to product"
@@ -2620,29 +2975,17 @@ function ProductDetail() {
                 " \xB7 \xD7",
                 completedOrder.quantity
               ] })
-            ] }),
-            /* @__PURE__ */ jsx("strong", { children: completedOrder.productPrice })
-          ] }),
-          /* @__PURE__ */ jsxs("dl", { children: [
-            /* @__PURE__ */ jsxs("div", { children: [
-              /* @__PURE__ */ jsx("dt", { children: successCopy.unit }),
-              /* @__PURE__ */ jsx("dd", { children: completedOrder.productPrice })
-            ] }),
-            /* @__PURE__ */ jsxs("div", { children: [
-              /* @__PURE__ */ jsx("dt", { children: successCopy.quantity }),
-              /* @__PURE__ */ jsxs("dd", { children: [
-                "\xD7",
-                completedOrder.quantity
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxs("div", { className: "panco-order-summary__total", children: [
-              /* @__PURE__ */ jsx("dt", { children: successCopy.total }),
-              /* @__PURE__ */ jsx("dd", { children: formatOrderTotal(
-                completedOrder.productPrice,
-                completedOrder.quantity
-              ) })
             ] })
-          ] })
+          ] }),
+          /* @__PURE__ */ jsx(
+            PricingLedger,
+            {
+              locale,
+              price: completedOrder.productPrice,
+              quantity: completedOrder.quantity,
+              pricing: completedOrder.pricing
+            }
+          )
         ] })
       ] })
     ] });
@@ -2833,6 +3176,7 @@ function ProductDetail() {
           {
             onSubmit: (event) => {
               event.preventDefault();
+              if (submitCashOnDelivery.isPending || !promo.canSubmit || promo.isCheckingQuote) return;
               const form = new FormData(event.currentTarget);
               const fields = {
                 customerName: String(form.get("customerName") ?? ""),
@@ -2843,14 +3187,18 @@ function ProductDetail() {
               if (!hasCompleteCodOrderFields(fields)) return;
               submitCashOnDelivery.mutate({
                 productSlug: product.slug,
-                productName: product.name,
-                productPrice: product.price,
+                productName: rawProduct.name,
+                productPrice: rawProduct.price,
                 productImageUrl: new URL(
                   selectedColor.image,
                   window.location.origin
                 ).toString(),
                 color: selectedColor.name,
                 quantity,
+                ...promo.promoCodeForSubmit ? {
+                  promoCode: promo.promoCodeForSubmit,
+                  expectedPromoTotal: promo.quote.total
+                } : {},
                 ...fields
               });
             },
@@ -2906,13 +3254,22 @@ function ProductDetail() {
                   )
                 ] })
               ] }),
+              /* @__PURE__ */ jsx(
+                PromoCodeField,
+                {
+                  promo,
+                  locale,
+                  price: rawProduct.price,
+                  quantity
+                }
+              ),
               submitCashOnDelivery.error && /* @__PURE__ */ jsx("p", { className: "direct-order-error", role: "alert", children: submitCashOnDelivery.error.message }),
               /* @__PURE__ */ jsxs(
                 "button",
                 {
                   className: "direct-order-submit",
                   type: "submit",
-                  disabled: submitCashOnDelivery.isPending,
+                  disabled: submitCashOnDelivery.isPending || !promo.canSubmit || promo.isCheckingQuote,
                   children: [
                     submitCashOnDelivery.isPending ? isArabic ? "\u064A\u062C\u0631\u064A \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u2026" : isFrench ? "Envoi de la demande\u2026" : "Sending request\u2026" : copy2.confirm,
                     " ",
@@ -3243,78 +3600,6 @@ async function prepareProductImage(file) {
   }
   throw new Error("This photo is still too large after automatic compression. Please choose a smaller image.");
 }
-var DISCOUNT_PERCENTAGES = [
-  1,
-  2,
-  3,
-  4,
-  5,
-  6,
-  7,
-  8,
-  9,
-  10,
-  20,
-  30,
-  40,
-  50,
-  60,
-  70
-];
-function parsePrice(price) {
-  if (!isOrderablePrice(price)) return null;
-  const match = price.trim().match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
-  if (!match) return null;
-  const [, prefix, raw, suffix] = match;
-  let numeric = raw.replace(/[\s\u00a0\u202f]/g, "");
-  const comma = numeric.lastIndexOf(",");
-  const dot = numeric.lastIndexOf(".");
-  if (comma !== -1 && dot !== -1) {
-    const decimal = comma > dot ? "," : ".";
-    numeric = numeric.split(decimal === "," ? "." : ",").join("").replace(decimal, ".");
-  } else if (comma !== -1 || dot !== -1) {
-    const separator = comma !== -1 ? "," : ".";
-    const parts = numeric.split(separator);
-    const grouped = parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
-    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
-  }
-  if (!/^\d+(?:\.\d{1,2})?$/.test(numeric)) return null;
-  const [whole, fraction = ""] = numeric.split(".");
-  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-  if (!Number.isSafeInteger(cents) || cents <= 0 || cents > Number.MAX_SAFE_INTEGER / 100)
-    return null;
-  const currencies = [prefix, suffix].map((value) => value.trim().toUpperCase()).filter(Boolean);
-  const normalized = currencies.map((value) => value === "$" ? "USD" : "MAD");
-  if (new Set(normalized).size > 1) return null;
-  return { cents, prefix, suffix, currency: normalized[0] || "" };
-}
-function originalPrice(item) {
-  const current = parsePrice(item.price);
-  if (!current) return null;
-  const previous = item.was ? parsePrice(item.was) : null;
-  return previous && previous.currency === current.currency && previous.cents > current.cents ? item.was.trim() : item.price.trim();
-}
-function calculateCatalogDiscount(item, percentage) {
-  if (!DISCOUNT_PERCENTAGES.includes(percentage))
-    throw new Error("Choose 1%\u201310% or 20%\u201370% in steps of 10%.");
-  const original = originalPrice(item);
-  if (!original) return null;
-  const parsed = parsePrice(original);
-  const cents = Math.round(parsed.cents * (100 - percentage) / 100);
-  if (cents <= 0 || cents >= parsed.cents) return null;
-  const amount = (cents / 100).toLocaleString("en-US", {
-    minimumFractionDigits: cents % 100 ? 2 : 0,
-    maximumFractionDigits: 2
-  });
-  return { price: `${parsed.prefix}${amount}${parsed.suffix}`, was: original };
-}
-function removeCatalogDiscount(item) {
-  const current = parsePrice(item.price);
-  const previous = item.was ? parsePrice(item.was) : null;
-  if (!current || !previous || current.currency !== previous.currency || previous.cents <= current.cents)
-    return null;
-  return { price: item.was.trim(), was: null };
-}
 function AdminDiscounts({
   items,
   selectedId,
@@ -3477,6 +3762,338 @@ function AdminDiscounts({
             ]
           }
         )
+      ]
+    }
+  );
+}
+var EMPTY_FORM = {
+  code: "",
+  amountDh: "",
+  scope: "all",
+  productIds: []
+};
+var normalizeCode = (value) => value.toUpperCase();
+var validCode = (value) => /^[A-Z0-9_-]{2,40}$/.test(value);
+var formatDh = (amount) => `${amount.toLocaleString("fr-MA")} DH`;
+var formatDate = (timestamp2) => new Date(timestamp2).toLocaleDateString(void 0, {
+  year: "numeric",
+  month: "short",
+  day: "numeric"
+});
+function AdminPromoCodes({ items }) {
+  const utils = trpc.useUtils();
+  const query = trpc.promoCodes.list.useQuery(void 0, {
+    retry: false
+  });
+  const createPromo = trpc.promoCodes.create.useMutation({
+    onSuccess: async () => {
+      await utils.promoCodes.list.invalidate();
+      setNotice("Promo code created and active.");
+      clearForm();
+    }
+  });
+  const updatePromo = trpc.promoCodes.update.useMutation({
+    onSuccess: async () => {
+      await utils.promoCodes.list.invalidate();
+      setNotice("Promo code changes saved.");
+      clearForm();
+    }
+  });
+  const [editing, setEditing] = useState(null);
+  const [code, setCode] = useState(EMPTY_FORM.code);
+  const [amountDh, setAmountDh] = useState(EMPTY_FORM.amountDh);
+  const [scope, setScope] = useState(EMPTY_FORM.scope);
+  const [productIds, setProductIds] = useState(EMPTY_FORM.productIds);
+  const [search, setSearch] = useState("");
+  const [notice, setNotice] = useState("");
+  function clearForm() {
+    setEditing(null);
+    setCode(EMPTY_FORM.code);
+    setAmountDh(EMPTY_FORM.amountDh);
+    setScope(EMPTY_FORM.scope);
+    setProductIds(EMPTY_FORM.productIds);
+    setSearch("");
+  }
+  const publishedItems = useMemo2(() => items.filter((item) => item.published), [items]);
+  const filteredItems = useMemo2(() => {
+    const term = search.trim().toLocaleLowerCase();
+    return term ? publishedItems.filter((item) => item.name.toLocaleLowerCase().includes(term)) : publishedItems;
+  }, [publishedItems, search]);
+  const isPending = createPromo.isPending || updatePromo.isPending;
+  const mutationError = createPromo.error ?? updatePromo.error;
+  const errorMessage = query.error?.message ?? mutationError?.message;
+  const canSubmit = validCode(code) && /^\d+$/.test(amountDh) && Number(amountDh) >= 100 && Number(amountDh) <= 600 && (scope === "all" || productIds.length > 0);
+  const startEditing = (promo) => {
+    createPromo.reset();
+    updatePromo.reset();
+    setNotice("");
+    setEditing(promo);
+    setCode(promo.code);
+    setAmountDh(String(promo.amountDh));
+    setScope(promo.scope);
+    setProductIds([...promo.productIds]);
+    setSearch("");
+  };
+  const submit = (event) => {
+    event.preventDefault();
+    if (!canSubmit || isPending) return;
+    createPromo.reset();
+    updatePromo.reset();
+    setNotice("");
+    const input = {
+      code: normalizeCode(code),
+      amountDh: Number(amountDh),
+      scope,
+      productIds: scope === "all" ? [] : Array.from(new Set(productIds)),
+      active: editing?.active ?? true
+    };
+    if (editing) updatePromo.mutate({ id: editing.id, ...input });
+    else createPromo.mutate(input);
+  };
+  const toggleActive = (promo) => {
+    createPromo.reset();
+    updatePromo.reset();
+    setNotice("");
+    updatePromo.mutate({
+      id: promo.id,
+      code: promo.code,
+      amountDh: promo.amountDh,
+      scope: promo.scope,
+      productIds: promo.productIds,
+      active: !promo.active
+    });
+  };
+  const catalogById = new Map(items.map((item) => [item.id, item]));
+  return /* @__PURE__ */ jsxs(
+    "section",
+    {
+      id: "admin-promo-codes",
+      className: "admin-announcement admin-promo-codes",
+      "aria-labelledby": "admin-promo-codes-title",
+      children: [
+        /* @__PURE__ */ jsxs("div", { className: "admin-promo-codes__intro", children: [
+          /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Customer promo codes" }),
+          /* @__PURE__ */ jsxs("h2", { id: "admin-promo-codes-title", children: [
+            "A little extra",
+            /* @__PURE__ */ jsx("br", {}),
+            /* @__PURE__ */ jsx("em", { children: "off the ride." })
+          ] }),
+          /* @__PURE__ */ jsx("p", { children: "Create fixed-amount codes for all published scooters or a hand-picked set. Codes stay active until paused." })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "admin-promo-codes__content", children: [
+          /* @__PURE__ */ jsxs("form", { className: "admin-promo-codes__form", onSubmit: submit, children: [
+            /* @__PURE__ */ jsxs("div", { className: "admin-promo-codes__form-head", children: [
+              /* @__PURE__ */ jsxs("div", { children: [
+                /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: editing ? "Edit code" : "New code" }),
+                /* @__PURE__ */ jsx("h3", { children: editing ? editing.code : "Set up an offer" })
+              ] }),
+              editing && /* @__PURE__ */ jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "admin-promo-codes__text-button",
+                  onClick: () => {
+                    clearForm();
+                    setNotice("");
+                  },
+                  children: "Cancel edit"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxs("fieldset", { disabled: isPending, children: [
+              /* @__PURE__ */ jsxs("label", { className: "admin-promo-codes__field", children: [
+                "Promo code",
+                /* @__PURE__ */ jsx(
+                  "input",
+                  {
+                    required: true,
+                    minLength: 2,
+                    maxLength: 40,
+                    pattern: "[A-Z0-9_-]{2,40}",
+                    autoCapitalize: "characters",
+                    autoComplete: "off",
+                    spellCheck: false,
+                    value: code,
+                    onChange: (event) => setCode(normalizeCode(event.target.value)),
+                    placeholder: "RIDE-50",
+                    "aria-describedby": "promo-code-hint"
+                  }
+                ),
+                /* @__PURE__ */ jsx("small", { id: "promo-code-hint", children: "2\u201340 characters: A\u2013Z, 0\u20139, hyphen, underscore." })
+              ] }),
+              /* @__PURE__ */ jsxs("label", { className: "admin-promo-codes__field", children: [
+                "Amount off per scooter (DH)",
+                /* @__PURE__ */ jsx(
+                  "input",
+                  {
+                    required: true,
+                    type: "number",
+                    inputMode: "numeric",
+                    min: "100",
+                    max: "600",
+                    step: "1",
+                    value: amountDh,
+                    onChange: (event) => setAmountDh(event.target.value),
+                    placeholder: "150"
+                  }
+                ),
+                /* @__PURE__ */ jsx("small", { children: "Any whole-DH amount from 100 to 600." })
+              ] }),
+              /* @__PURE__ */ jsxs("fieldset", { className: "admin-promo-codes__scope", children: [
+                /* @__PURE__ */ jsx("legend", { children: "Applies to" }),
+                /* @__PURE__ */ jsxs("label", { children: [
+                  /* @__PURE__ */ jsx(
+                    "input",
+                    {
+                      type: "radio",
+                      name: "promoScope",
+                      value: "all",
+                      checked: scope === "all",
+                      onChange: () => setScope("all")
+                    }
+                  ),
+                  /* @__PURE__ */ jsx("span", { children: "All published scooters" })
+                ] }),
+                /* @__PURE__ */ jsxs("label", { children: [
+                  /* @__PURE__ */ jsx(
+                    "input",
+                    {
+                      type: "radio",
+                      name: "promoScope",
+                      value: "selected",
+                      checked: scope === "selected",
+                      onChange: () => setScope("selected")
+                    }
+                  ),
+                  /* @__PURE__ */ jsx("span", { children: "Selected scooters" })
+                ] })
+              ] }),
+              scope === "selected" && /* @__PURE__ */ jsxs("div", { className: "admin-promo-codes__product-picker", children: [
+                /* @__PURE__ */ jsxs("label", { className: "admin-promo-codes__field", htmlFor: "promo-product-search", children: [
+                  "Find a scooter",
+                  /* @__PURE__ */ jsx(
+                    "input",
+                    {
+                      id: "promo-product-search",
+                      type: "search",
+                      value: search,
+                      onChange: (event) => setSearch(event.target.value),
+                      placeholder: "Search catalog"
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsx("div", { className: "admin-promo-codes__products", role: "group", "aria-label": "Selected scooters", children: filteredItems.length ? filteredItems.map((item) => /* @__PURE__ */ jsxs("label", { className: "admin-promo-codes__product", children: [
+                  /* @__PURE__ */ jsx(
+                    "input",
+                    {
+                      type: "checkbox",
+                      checked: productIds.includes(item.id),
+                      onChange: (event) => setProductIds(
+                        (current) => event.target.checked ? Array.from(/* @__PURE__ */ new Set([...current, item.id])) : current.filter((id) => id !== item.id)
+                      )
+                    }
+                  ),
+                  /* @__PURE__ */ jsxs("span", { children: [
+                    /* @__PURE__ */ jsx("b", { children: item.name }),
+                    /* @__PURE__ */ jsx("small", { children: item.published ? item.price : `${item.price} \xB7 draft` })
+                  ] })
+                ] }, item.id)) : /* @__PURE__ */ jsx("p", { className: "admin-promo-codes__empty", children: "No scooters match that search." }) }),
+                /* @__PURE__ */ jsxs("small", { children: [
+                  productIds.length,
+                  " scooter",
+                  productIds.length === 1 ? "" : "s",
+                  " selected"
+                ] })
+              ] }),
+              /* @__PURE__ */ jsx("p", { className: "admin-promo-codes__terms", children: "The discount is a fixed amount per eligible scooter, multiplied by quantity, and is an additional reduction from its current listed price. Only one code can be used per order. At checkout, the amount must be below the current listed price of every eligible scooter." }),
+              /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  type: "submit",
+                  className: "admin-primary",
+                  disabled: !canSubmit || isPending,
+                  children: [
+                    isPending ? /* @__PURE__ */ jsx(LoaderCircle, { size: 15, className: "admin-promo-codes__spinner" }) : editing ? /* @__PURE__ */ jsx(Check, { size: 15 }) : /* @__PURE__ */ jsx(Plus, { size: 15 }),
+                    isPending ? "Saving code\u2026" : editing ? "Save code" : "Create promo code"
+                  ]
+                }
+              )
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "admin-promo-codes__list-wrap", children: [
+            /* @__PURE__ */ jsxs("div", { className: "admin-promo-codes__list-heading", children: [
+              /* @__PURE__ */ jsxs("div", { children: [
+                /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Promo register" }),
+                /* @__PURE__ */ jsx("h3", { children: "Current codes" })
+              ] }),
+              /* @__PURE__ */ jsxs("span", { children: [
+                query.data?.length ?? 0,
+                " total"
+              ] })
+            ] }),
+            notice && /* @__PURE__ */ jsx("p", { className: "admin-notice", role: "status", children: notice }),
+            errorMessage && /* @__PURE__ */ jsx("p", { className: "admin-error", role: "alert", children: errorMessage }),
+            query.isLoading ? /* @__PURE__ */ jsxs("p", { className: "admin-promo-codes__state", children: [
+              /* @__PURE__ */ jsx(LoaderCircle, { size: 16, className: "admin-promo-codes__spinner" }),
+              " Loading promo codes\u2026"
+            ] }) : query.error ? /* @__PURE__ */ jsxs("div", { className: "admin-promo-codes__state", children: [
+              /* @__PURE__ */ jsx("p", { children: "Promo codes could not be loaded." }),
+              /* @__PURE__ */ jsx("button", { type: "button", className: "admin-secondary", onClick: () => query.refetch(), disabled: query.isFetching, children: query.isFetching ? "Trying again\u2026" : "Try again" })
+            ] }) : query.data?.length ? /* @__PURE__ */ jsx("ul", { className: "admin-promo-codes__list", children: query.data.map((promo) => {
+              const scopeDescription = promo.scope === "all" ? "All published scooters" : promo.productIds.map((id) => catalogById.get(id)?.name ?? `Scooter #${id}`).join(", ") || "No scooters selected";
+              return /* @__PURE__ */ jsxs("li", { className: !promo.active ? "is-paused" : "", children: [
+                /* @__PURE__ */ jsxs("div", { className: "admin-promo-codes__code-row", children: [
+                  /* @__PURE__ */ jsxs("span", { className: "admin-promo-codes__code", children: [
+                    /* @__PURE__ */ jsx(Tag, { size: 14 }),
+                    " ",
+                    promo.code
+                  ] }),
+                  /* @__PURE__ */ jsx("span", { className: `admin-promo-codes__status ${promo.active ? "is-active" : "is-paused"}`, children: promo.active ? "Active" : "Paused" })
+                ] }),
+                /* @__PURE__ */ jsxs("p", { className: "admin-promo-codes__amount", children: [
+                  formatDh(promo.amountDh),
+                  " ",
+                  /* @__PURE__ */ jsx("small", { children: "off each" })
+                ] }),
+                /* @__PURE__ */ jsx("p", { className: "admin-promo-codes__scope", children: scopeDescription }),
+                /* @__PURE__ */ jsxs("p", { className: "admin-promo-codes__date", children: [
+                  "Updated ",
+                  formatDate(promo.updatedAtMs)
+                ] }),
+                /* @__PURE__ */ jsxs("div", { className: "admin-promo-codes__actions", children: [
+                  /* @__PURE__ */ jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      className: "admin-secondary",
+                      onClick: () => startEditing(promo),
+                      disabled: isPending,
+                      children: [
+                        /* @__PURE__ */ jsx(Pencil, { size: 14 }),
+                        " Edit"
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsx(
+                    "button",
+                    {
+                      type: "button",
+                      className: promo.active ? "admin-promo-codes__pause" : "admin-secondary",
+                      onClick: () => toggleActive(promo),
+                      disabled: isPending,
+                      "aria-label": `${promo.active ? "Pause" : "Reactivate"} ${promo.code}`,
+                      children: updatePromo.isPending && updatePromo.variables?.id === promo.id ? "Saving\u2026" : promo.active ? "Pause code" : "Reactivate"
+                    }
+                  )
+                ] })
+              ] }, promo.id);
+            }) }) : /* @__PURE__ */ jsxs("div", { className: "admin-promo-codes__state admin-promo-codes__state--empty", children: [
+              /* @__PURE__ */ jsx(Tag, { size: 21 }),
+              /* @__PURE__ */ jsx("p", { children: "No promo codes yet." }),
+              /* @__PURE__ */ jsx("small", { children: "Create one here; it will not affect catalog prices." })
+            ] })
+          ] })
+        ] })
       ]
     }
   );
@@ -3891,6 +4508,10 @@ function Admin() {
           /* @__PURE__ */ jsx(Percent, { size: 14 }),
           " Discounts"
         ] }),
+        /* @__PURE__ */ jsxs("a", { href: "#admin-promo-codes", className: "admin-discounts-link", children: [
+          /* @__PURE__ */ jsx(Tag, { size: 14 }),
+          " Promo codes"
+        ] }),
         /* @__PURE__ */ jsx(
           "button",
           {
@@ -3937,6 +4558,7 @@ function Admin() {
         onApply: (input) => applyDiscount.mutate(input)
       }
     ),
+    /* @__PURE__ */ jsx(AdminPromoCodes, { items }),
     /* @__PURE__ */ jsxs("section", { className: "admin-announcement", children: [
       /* @__PURE__ */ jsxs("div", { children: [
         /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Announcement bar" }),
@@ -4735,10 +5357,10 @@ async function render(url, prefetch) {
 }
 
 // server/catalogStore.ts
-import { asc, desc, eq as eq2 } from "drizzle-orm";
+import { asc, desc as desc2, eq as eq2 } from "drizzle-orm";
 
 // drizzle/schema.ts
-import { boolean, index, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { bigint, boolean, index, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 var users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
   openId: varchar("openId", { length: 64 }).notNull().unique(),
@@ -4788,9 +5410,19 @@ var newsletterSubscribers = mysqlTable("newsletter_subscribers", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull()
 }, (table) => [uniqueIndex("newsletter_subscribers_email_unique").on(table.email), index("newsletter_subscribers_status").on(table.status, table.consentedAt)]);
+var promoCodes = mysqlTable("promo_codes", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 40 }).notNull(),
+  amountDh: int("amountDh").notNull(),
+  scope: mysqlEnum("scope", ["all", "selected"]).notNull(),
+  productIdsJson: text("productIdsJson").notNull(),
+  active: boolean("active").notNull().default(true),
+  createdAtMs: bigint("createdAtMs", { mode: "number" }).notNull(),
+  updatedAtMs: bigint("updatedAtMs", { mode: "number" }).notNull()
+}, (table) => [uniqueIndex("promo_codes_code_unique").on(table.code)]);
 
 // server/db.ts
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 
 // server/_core/env.ts
@@ -4961,7 +5593,7 @@ async function listCatalogItems(publicOnly = false, strict = false) {
     return [];
   }
   try {
-    const rows = publicOnly ? await db.select().from(catalogItems).where(eq2(catalogItems.published, true)).orderBy(desc(catalogItems.createdAt), asc(catalogItems.displayOrder)) : await db.select().from(catalogItems).orderBy(asc(catalogItems.displayOrder), desc(catalogItems.createdAt));
+    const rows = publicOnly ? await db.select().from(catalogItems).where(eq2(catalogItems.published, true)).orderBy(desc2(catalogItems.createdAt), asc(catalogItems.displayOrder)) : await db.select().from(catalogItems).orderBy(asc(catalogItems.displayOrder), desc2(catalogItems.createdAt));
     return rows.map(mapCatalogItem);
   } catch (error) {
     if (publicOnly && !strict) {

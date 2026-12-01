@@ -21,7 +21,7 @@
 .whatsapp-float:focus-visible { outline: 3px solid #075e54; outline-offset: 4px; }
 
 /* Radix dialogs/sheets and the existing product checkout own the screen while open. */
-body:has([role="dialog"][data-state="open"], .direct-order-modal, .detail-bag-modal, .checkout-overlay, .bag-drawer--open, .mobile-menu, .search-overlay) .whatsapp-float {
+body:has([role="dialog"][data-state="open"], .direct-order-modal, .detail-bag-modal, .checkout-overlay, .bag-drawer--open, .mobile-menu, .search-overlay, .inline-order-card) .whatsapp-float {
   visibility: hidden;
   pointer-events: none;
 }

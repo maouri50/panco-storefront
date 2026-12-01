@@ -1,4 +1,5 @@
 import { formatOrderTotal } from "../shared/orderMoney";
+import { parsePrice } from "../shared/catalogDiscount";
 
 export type CashOnDeliveryOrder = {
   orderReference: string;
@@ -7,6 +8,8 @@ export type CashOnDeliveryOrder = {
   productImageUrl: string;
   color: string;
   quantity: number;
+  promoCode?: string;
+  discountPerUnit?: number;
   customerName: string;
   phone: string;
   address: string;
@@ -37,7 +40,14 @@ export type NotificationResult = {
 const escapeHtml = (value: string) =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-export function orderTotal(order: Pick<CashOnDeliveryOrder, "productPrice" | "quantity">): string {
+export function orderTotal(order: Pick<CashOnDeliveryOrder, "productPrice" | "quantity" | "discountPerUnit">): string {
+  if (order.discountPerUnit) {
+    const price = parsePrice(order.productPrice);
+    const discount = order.discountPerUnit * 100;
+    if (!price || price.currency !== "MAD" || !Number.isSafeInteger(discount) || discount < 0 || discount >= price.cents) throw new Error("Invalid promo order total.");
+    const total = (price.cents - discount) * order.quantity;
+    return `${(total / 100).toLocaleString("en-US", { minimumFractionDigits: total % 100 ? 2 : 0, maximumFractionDigits: 2 })} DH`;
+  }
   return formatOrderTotal(order.productPrice, order.quantity);
 }
 
@@ -65,6 +75,11 @@ export function orderSummary(order: CashOnDeliveryOrder): string {
     `Variant: ${order.color}`,
     `Quantity: ${order.quantity}`,
     `Unit price: ${order.productPrice}`,
+    ...(order.promoCode && order.discountPerUnit ? [
+      `Subtotal: ${formatOrderTotal(order.productPrice, order.quantity)}`,
+      `Promo code: ${order.promoCode} (−${order.discountPerUnit} DH per scooter)`,
+      `Discount: ${order.discountPerUnit * order.quantity} DH`,
+    ] : []),
     `Order total: ${orderTotal(order)}`,
     "",
     `Customer: ${order.customerName}`,
@@ -90,6 +105,10 @@ export function telegramOrderCaption(order: CashOnDeliveryOrder): string {
     `Variant: ${order.color}`,
     `Quantity: ${order.quantity}`,
     `Unit price: ${order.productPrice}`,
+    ...(order.promoCode && order.discountPerUnit ? [
+      `Promo code: ${order.promoCode} (−${order.discountPerUnit} DH per scooter)`,
+      `Discount: ${order.discountPerUnit * order.quantity} DH`,
+    ] : []),
     `Order total: ${orderTotal(order)}`,
     "",
     `Customer: ${order.customerName}`,

@@ -1,0 +1,46 @@
+.promo-checkout {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #e5e9e3;
+  background: #fbfcfa;
+}
+.promo-checkout__entry { display: grid; gap: 7px; min-width: 0; }
+.promo-checkout__entry > label { color: #42483f; font-size: 11px; font-weight: 650; }
+.promo-checkout__controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+.promo-checkout__controls input { width: 100%; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid #dfe5dc; border-radius: 2px; background: #fff; color: #20251f; font-size: 13px; text-transform: uppercase; }
+.promo-checkout__controls input:focus-visible { outline: 2px solid #318400; outline-offset: 2px; }
+.promo-checkout__controls input[aria-invalid="true"] { border-color: #a42c2c; }
+.promo-checkout__controls button { min-width: 76px; min-height: 40px; padding: 8px 12px; border: 1px solid #318400; border-radius: 2px; background: #fff; color: #286d05; font-size: 11px; font-weight: 650; cursor: pointer; }
+.promo-checkout__controls button:hover:not(:disabled) { background: #f0f6ed; }
+.promo-checkout__controls button:disabled { cursor: wait; opacity: .62; }
+.promo-checkout__message { margin: 0; color: #62695f; font-size: 11px; line-height: 1.45; }
+.promo-checkout__message.is-error { color: #a42c2c; }
+.promo-pricing-ledger { display: grid; gap: 0; margin: 0; }
+.promo-pricing-ledger > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; color: #667064; font-size: 11px; }
+.promo-pricing-ledger dt, .promo-pricing-ledger dd { margin: 0; }
+.promo-pricing-ledger dd { text-align: end; font-variant-numeric: tabular-nums; }
+.promo-pricing-ledger .promo-pricing-ledger__discount { color: #286d05; }
+.promo-pricing-ledger .promo-pricing-ledger__total { margin-top: 4px; padding-top: 10px; border-top: 1px solid #dfe5dc; color: #20251f; font-size: 13px; font-weight: 700; }
+
+.inline-order-card .promo-checkout { margin-top: 19px; border-radius: 13px; background: #fff; }
+.inline-order-card .promo-checkout__entry > label { color: var(--ink); font-size: 7px; letter-spacing: .11em; text-transform: uppercase; }
+.inline-order-card .promo-checkout__controls input { min-height: 42px; border-radius: 9px; font-family: "DM Mono", ui-monospace, monospace; font-size: 11px; }
+.inline-order-card .promo-checkout__controls button { border-radius: 9px; font-size: 9px; text-transform: uppercase; }
+.inline-order-card .promo-pricing-ledger > div { font-size: 8px; letter-spacing: .06em; text-transform: uppercase; }
+.inline-order-card .promo-pricing-ledger .promo-pricing-ledger__total { font-size: 10px; }
+
+.panco-order-summary .promo-pricing-ledger { padding: 0 27px 27px; }
+.panco-order-summary .promo-pricing-ledger > div { padding: 10px 0; color: var(--muted); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
+.panco-order-summary .promo-pricing-ledger .promo-pricing-ledger__discount { color: #286d05; }
+.panco-order-summary .promo-pricing-ledger .promo-pricing-ledger__total { margin-top: 7px; padding-top: 19px; border-top: 1px solid var(--line); color: var(--ink); font-size: 10px; }
+.panco-order-summary .promo-pricing-ledger__total dd { font-family: "Playfair Display", Georgia, serif; font-size: 31px; letter-spacing: -.05em; text-transform: none; }
+
+.catalog-dialog .promo-checkout { grid-column: 1 / -1; }
+.catalog-dialog .catalog-order-success .promo-checkout { width: 100%; text-align: start; }
+.catalog-dialog .promo-checkout__entry > label { color: #42483f; }
+
+@media (max-width: 680px) {
+  .panco-order-summary .promo-pricing-ledger { padding: 0 20px 20px; }
+}

@@ -25,6 +25,9 @@ import { useLocale } from "@/contexts/LocaleContext";
 import CatalogPrice from "@/components/CatalogPrice";
 import { localizeProduct, productCopy } from "@/lib/localization";
 import { hasCompleteCodOrderFields } from "@/lib/codOrderForm";
+import { usePromoCheckout } from "@/hooks/usePromoCheckout";
+import { PricingLedger, PromoCodeField } from "@/components/PromoCodeField";
+import type { OrderPricing } from "@shared/promoMoney";
 import { scooterProducts } from "@shared/scooterCatalog";
 import { formatOrderTotal, isOrderablePrice } from "@shared/orderMoney";
 import { PancoLogo } from "@/components/PancoLogo";
@@ -99,6 +102,7 @@ type CompletedOrder = {
   phone: string;
   address: string;
   city: string;
+  pricing: OrderPricing;
 };
 
 export default function ProductDetail() {
@@ -112,7 +116,7 @@ export default function ProductDetail() {
   const requestedProduct = products.find(item => item.slug === params?.slug);
   const rawProduct = requestedProduct ?? products[0] ?? scooterProducts[0];
   const product = localizeProduct(rawProduct, locale);
-  const priceIsConfirmed = isOrderablePrice(product.price);
+  const priceIsConfirmed = isOrderablePrice(rawProduct.price);
   const localizedProducts = products.map(item => localizeProduct(item, locale));
   const [selectedImage, setSelectedImage] = useState(product.gallery[0]);
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
@@ -138,16 +142,30 @@ export default function ProductDetail() {
         phone: "+212 600 000 000",
         address: "Interpanco preview address",
         city: "Marrakech",
+        pricing: {
+          promoCode: null,
+          discountPerUnit: 0,
+          discountTotal: "0 DH",
+          subtotal: formatOrderTotal(rawProduct.price, 1),
+          total: formatOrderTotal(rawProduct.price, 1),
+          unitPrice: rawProduct.price,
+        },
       };
     }
   );
   const [openDetail, setOpenDetail] = useState<number | null>(0);
+  const promo = usePromoCheckout({
+    productSlug: rawProduct.slug,
+    price: rawProduct.price,
+    quantity,
+  });
   const submitCashOnDelivery = trpc.orders.submitCashOnDelivery.useMutation({
     onSuccess: (result, variables) => {
       setRequestSent(true);
       setCompletedOrder({
         ...variables,
         orderReference: result.orderReference,
+        pricing: result.pricing,
       });
     },
   });
@@ -162,6 +180,14 @@ export default function ProductDetail() {
     product.colors[0]?.image,
     product.colors[0]?.name,
   ]);
+
+  useEffect(() => {
+    setQuantity(1);
+    promo.reset();
+    setCompletedOrder(null);
+    setRequestSent(false);
+    submitCashOnDelivery.reset();
+  }, [rawProduct.slug]);
 
   const selectColor = (color: (typeof product.colors)[number]) => {
     setSelectedColor(color);
@@ -188,6 +214,8 @@ export default function ProductDetail() {
         variant: "اللون",
         quantity: "الكمية",
         unit: "سعر المنتج",
+        subtotal: "المجموع الفرعي",
+        discount: "الخصم",
         total: "المجموع",
         shipping: "وجهة التوصيل",
         contact: "قناة التواصل",
@@ -207,6 +235,8 @@ export default function ProductDetail() {
           variant: "Variante",
           quantity: "Quantité",
           unit: "Prix du produit",
+          subtotal: "Sous-total",
+          discount: "Réduction",
           total: "Total",
           shipping: "Destination",
           contact: "Contact",
@@ -225,6 +255,8 @@ export default function ProductDetail() {
           variant: "Variant",
           quantity: "Quantity",
           unit: "Product price",
+          subtotal: "Subtotal",
+          discount: "Discount",
           total: "Total to pay",
           shipping: "Shipping destination",
           contact: "Contact channel",
@@ -364,27 +396,13 @@ export default function ProductDetail() {
                   {completedOrder.color} · ×{completedOrder.quantity}
                 </span>
               </div>
-              <strong>{completedOrder.productPrice}</strong>
             </div>
-            <dl>
-              <div>
-                <dt>{successCopy.unit}</dt>
-                <dd>{completedOrder.productPrice}</dd>
-              </div>
-              <div>
-                <dt>{successCopy.quantity}</dt>
-                <dd>×{completedOrder.quantity}</dd>
-              </div>
-              <div className="panco-order-summary__total">
-                <dt>{successCopy.total}</dt>
-                <dd>
-                  {formatOrderTotal(
-                    completedOrder.productPrice,
-                    completedOrder.quantity
-                  )}
-                </dd>
-              </div>
-            </dl>
+            <PricingLedger
+              locale={locale}
+              price={completedOrder.productPrice}
+              quantity={completedOrder.quantity}
+              pricing={completedOrder.pricing}
+            />
           </aside>
         </main>
       </div>
@@ -585,6 +603,11 @@ export default function ProductDetail() {
               <form
                 onSubmit={event => {
                   event.preventDefault();
+                  if (
+                    submitCashOnDelivery.isPending ||
+                    !promo.canSubmit ||
+                    promo.isCheckingQuote
+                  ) return;
                   const form = new FormData(event.currentTarget);
                   const fields = {
                     customerName: String(form.get("customerName") ?? ""),
@@ -595,14 +618,20 @@ export default function ProductDetail() {
                   if (!hasCompleteCodOrderFields(fields)) return;
                   submitCashOnDelivery.mutate({
                     productSlug: product.slug,
-                    productName: product.name,
-                    productPrice: product.price,
+                    productName: rawProduct.name,
+                    productPrice: rawProduct.price,
                     productImageUrl: new URL(
                       selectedColor.image,
                       window.location.origin
                     ).toString(),
                     color: selectedColor.name,
                     quantity,
+                    ...(promo.promoCodeForSubmit
+                      ? {
+                          promoCode: promo.promoCodeForSubmit,
+                          expectedPromoTotal: promo.quote!.total,
+                        }
+                      : {}),
                     ...fields,
                   });
                 }}
@@ -666,6 +695,12 @@ export default function ProductDetail() {
                     />
                   </label>
                 </div>
+                <PromoCodeField
+                  promo={promo}
+                  locale={locale}
+                  price={rawProduct.price}
+                  quantity={quantity}
+                />
                 {submitCashOnDelivery.error && (
                   <p className="direct-order-error" role="alert">
                     {submitCashOnDelivery.error.message}
@@ -674,7 +709,11 @@ export default function ProductDetail() {
                 <button
                   className="direct-order-submit"
                   type="submit"
-                  disabled={submitCashOnDelivery.isPending}
+                  disabled={
+                    submitCashOnDelivery.isPending ||
+                    !promo.canSubmit ||
+                    promo.isCheckingQuote
+                  }
                 >
                   {submitCashOnDelivery.isPending
                     ? isArabic

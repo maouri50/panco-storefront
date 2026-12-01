@@ -35,6 +35,8 @@ import { createCashOnDeliveryReference } from "./orderReference";
 import { uploadCatalogImage } from "./imageStorage";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 import { isOrderablePrice } from "../shared/orderMoney";
+import { baseOrderPricing } from "../shared/promoMoney";
+import { promoCodeInput, promoCodesRouter, resolvePromoPricing } from "./promoCodes";
 
 const catalogInput = z.object({
   slug: z
@@ -85,6 +87,7 @@ const catalogImageUploadInput = z.object({
 });
 
 export const appRouter = router({
+  promoCodes: promoCodesRouter,
   adminAuth: router({
     status: publicProcedure.query(({ ctx }) => ({
       configured: isAdminConfigured(),
@@ -133,6 +136,8 @@ export const appRouter = router({
           address: z.string().trim().min(6).max(240),
           city: z.string().trim().min(2).max(100),
           note: z.string().trim().max(500).optional(),
+          promoCode: promoCodeInput.optional(),
+          expectedPromoTotal: z.string().trim().min(1).max(64).optional(),
         })
       )
       .mutation(async ({ input }) => {
@@ -159,13 +164,19 @@ export const appRouter = router({
             message:
               "The product details changed. Refresh the page and try again.",
           });
+        const pricing = input.promoCode
+          ? await resolvePromoPricing(input.promoCode, product, input.quantity)
+          : baseOrderPricing(product.price, input.quantity);
+        if (input.promoCode && input.expectedPromoTotal !== pricing.total)
+          throw new TRPCError({ code: "BAD_REQUEST", message: "The promo total changed. Apply the code again before confirming your order." });
         const orderReference = createCashOnDeliveryReference();
         try {
-          const { productSlug: _productSlug, ...orderInput } = input;
+          const { productSlug: _productSlug, promoCode: _promoCode, expectedPromoTotal: _expectedTotal, ...orderInput } = input;
           const notifications = await sendOrderNotifications({
             ...orderInput,
             productName: product.name,
             productPrice: product.price,
+            ...(pricing.promoCode ? { promoCode: pricing.promoCode, discountPerUnit: pricing.discountPerUnit } : {}),
             orderReference,
           });
           if (notifications.email !== "sent")
@@ -178,6 +189,7 @@ export const appRouter = router({
             success: true,
             orderReference,
             whatsappSent: notifications.whatsapp === "sent",
+            pricing,
           };
         } catch (error) {
           if (error instanceof TRPCError) throw error;

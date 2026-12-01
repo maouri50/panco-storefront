@@ -14,7 +14,7 @@ type ParsedPrice = {
   suffix: string;
   currency: string;
 };
-function parsePrice(price: string): ParsedPrice | null {
+export function parsePrice(price: string): ParsedPrice | null {
   if (!isOrderablePrice(price)) return null;
   const match = price
     .trim()

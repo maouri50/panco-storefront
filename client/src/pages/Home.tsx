@@ -27,6 +27,9 @@ import CatalogPrice from "@/components/CatalogPrice";
 import { nextAnnouncementIndex } from "@/lib/announcementRotation";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { hasCompleteCodOrderFields } from "@/lib/codOrderForm";
+import { usePromoCheckout } from "@/hooks/usePromoCheckout";
+import { PricingLedger, PromoCodeField } from "@/components/PromoCodeField";
+import type { OrderPricing } from "@shared/promoMoney";
 import {
   addCartLine,
   filterAndSortCatalog,
@@ -283,6 +286,7 @@ type CompletedRequest = {
   productImageUrl: string;
   color: string;
   quantity: number;
+  pricing: OrderPricing;
 };
 
 export default function Home() {
@@ -320,6 +324,11 @@ export default function Home() {
   );
   const announcement = announcementQuery.data;
   const submitCashOnDelivery = trpc.orders.submitCashOnDelivery.useMutation();
+  const promo = usePromoCheckout({
+    productSlug: checkoutItem?.product.slug ?? "",
+    price: checkoutItem?.product.price ?? "",
+    quantity: checkoutItem?.quantity ?? 1,
+  });
 
   useEffect(() => {
     setCartLines(readCartLines(storedValue("panco-scooter-cart")));
@@ -425,6 +434,7 @@ export default function Home() {
     const canonical = products.find(item => item.slug === product.slug);
     if (!canonical) return;
     setCheckoutItem({ product: canonical, quantity });
+    promo.reset();
     setCompleted(null);
     submitCashOnDelivery.reset();
     setCartOpen(false);
@@ -432,7 +442,12 @@ export default function Home() {
   };
   const submitCheckout = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!checkoutItem || submitCashOnDelivery.isPending) return;
+    if (
+      !checkoutItem ||
+      submitCashOnDelivery.isPending ||
+      !promo.canSubmit ||
+      promo.isCheckingQuote
+    ) return;
     const form = new FormData(event.currentTarget);
     const fields = {
       customerName: String(form.get("customerName") ?? ""),
@@ -453,11 +468,17 @@ export default function Home() {
       ).toString(),
       color: color?.name || "Standard",
       quantity,
+      ...(promo.promoCodeForSubmit
+        ? {
+            promoCode: promo.promoCodeForSubmit,
+            expectedPromoTotal: promo.quote!.total,
+          }
+        : {}),
       ...fields,
     };
     submitCashOnDelivery.mutate(payload, {
       onSuccess: result => {
-        setCompleted({ ...payload, reference: result.orderReference });
+        setCompleted({ ...payload, reference: result.orderReference, pricing: result.pricing });
         setCartLines(current =>
           current.filter(line => line.slug !== product.slug)
         );
@@ -1069,14 +1090,14 @@ export default function Home() {
                   <p>
                     {completed.color} · ×{completed.quantity}
                   </p>
-                  <b>
-                    {formatOrderTotal(
-                      completed.productPrice,
-                      completed.quantity
-                    )}
-                  </b>
                 </div>
               </div>
+              <PricingLedger
+                locale={locale}
+                price={completed.productPrice}
+                quantity={completed.quantity}
+                pricing={completed.pricing}
+              />
               <button
                 type="button"
                 className="catalog-green-button"
@@ -1104,17 +1125,17 @@ export default function Home() {
                         ?.name ?? "Standard"}{" "}
                       · ×{checkoutItem.quantity}
                     </p>
-                    <b>
-                      {formatOrderTotal(
-                        checkoutItem.product.price,
-                        checkoutItem.quantity
-                      )}
-                    </b>
                     <Link href={`/products/${checkoutItem.product.slug}`}>
                       {copy.details}
                     </Link>
                   </div>
                 </div>
+                <PromoCodeField
+                  promo={promo}
+                  locale={locale}
+                  price={checkoutItem.product.price}
+                  quantity={checkoutItem.quantity}
+                />
                 <form
                   className="catalog-checkout-form"
                   onSubmit={submitCheckout}
@@ -1168,7 +1189,11 @@ export default function Home() {
                   <button
                     className="catalog-green-button"
                     type="submit"
-                    disabled={submitCashOnDelivery.isPending}
+                    disabled={
+                      submitCashOnDelivery.isPending ||
+                      !promo.canSubmit ||
+                      promo.isCheckingQuote
+                    }
                   >
                     {submitCashOnDelivery.isPending
                       ? copy.sending

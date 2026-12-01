@@ -1,4 +1,4 @@
-import { boolean, index, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { bigint, boolean, index, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
@@ -62,3 +62,17 @@ export const newsletterSubscribers = mysqlTable("newsletter_subscribers", {
 }, table => [uniqueIndex("newsletter_subscribers_email_unique").on(table.email), index("newsletter_subscribers_status").on(table.status, table.consentedAt)]);
 
 export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
+
+export const promoCodes = mysqlTable("promo_codes", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 40 }).notNull(),
+  amountDh: int("amountDh").notNull(),
+  scope: mysqlEnum("scope", ["all", "selected"]).notNull(),
+  productIdsJson: text("productIdsJson").notNull(),
+  active: boolean("active").notNull().default(true),
+  createdAtMs: bigint("createdAtMs", { mode: "number" }).notNull(),
+  updatedAtMs: bigint("updatedAtMs", { mode: "number" }).notNull(),
+}, table => [uniqueIndex("promo_codes_code_unique").on(table.code)]);
+
+export type PromoCodeRow = typeof promoCodes.$inferSelect;
+export type InsertPromoCode = typeof promoCodes.$inferInsert;

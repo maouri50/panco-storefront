@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { orderTotal, sendOrderNotifications, type CashOnDeliveryOrder, type NotificationConfig } from "./orderNotifications";
+import { orderEmailHtml, orderSummary, telegramOrderCaption, orderTotal, sendOrderNotifications, type CashOnDeliveryOrder, type NotificationConfig } from "./orderNotifications";
 
 const order: CashOnDeliveryOrder = {
   orderReference: "PA-TEST-01",
@@ -31,6 +31,17 @@ const emailOnlyConfig: NotificationConfig = {
 describe("sendOrderNotifications", () => {
   it("calculates the visible order total from the actual price and quantity", () => {
     expect(orderTotal({ productPrice: "$78", quantity: 2 })).toBe("$156");
+  });
+
+  it("includes the verified promo savings and final total in Telegram and email", () => {
+    const discounted = { ...order, productPrice: "5,790 DH", quantity: 2, promoCode: "ROAD150", discountPerUnit: 150 };
+    expect(orderTotal(discounted)).toBe("11,280 DH");
+    for (const summary of [orderSummary(discounted), telegramOrderCaption(discounted), orderEmailHtml(discounted)]) {
+      expect(summary).toContain("ROAD150");
+      expect(summary).toContain("300 DH");
+      expect(summary).toContain("11,280 DH");
+    }
+    expect(() => orderTotal({ ...discounted, discountPerUnit: 6000 })).toThrow();
   });
 
   it("sends a structured Resend email and leaves Telegram and WhatsApp inactive without credentials", async () => {

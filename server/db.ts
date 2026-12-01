@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, promoCodes, type InsertPromoCode } from "../drizzle/schema";
 import { ENV } from './_core/env';
 import { normalizeDatabaseUrl } from "./databaseUrl";
 
@@ -111,4 +111,32 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+async function requirePromoDb() {
+  const db = await getDb();
+  if (!db) throw new Error("Promo-code database is unavailable.");
+  return db;
+}
+
+export async function listPromoRows() {
+  const db = await requirePromoDb();
+  return db.select().from(promoCodes).orderBy(desc(promoCodes.createdAtMs), desc(promoCodes.id));
+}
+
+export async function findPromoRow(code: string) {
+  const db = await requirePromoDb();
+  const [row] = await db.select().from(promoCodes).where(eq(promoCodes.code, code)).limit(1);
+  return row;
+}
+
+export async function insertPromoRow(input: InsertPromoCode) {
+  const db = await requirePromoDb();
+  await db.insert(promoCodes).values(input);
+  return findPromoRow(input.code);
+}
+
+export async function updatePromoRow(id: number, input: Omit<InsertPromoCode, "id" | "createdAtMs">) {
+  const db = await requirePromoDb();
+  await db.update(promoCodes).set(input).where(eq(promoCodes.id, id));
+  const [row] = await db.select().from(promoCodes).where(eq(promoCodes.id, id)).limit(1);
+  return row;
+}
