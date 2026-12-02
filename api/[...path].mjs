@@ -533,6 +533,8 @@ var DISCOUNT_PERCENTAGES = [
   60,
   70
 ];
+var FIXED_DISCOUNT_MIN_DH = 50;
+var FIXED_DISCOUNT_MAX_DH = 500;
 function parsePrice(price) {
   if (!isOrderablePrice(price)) return null;
   const match = price.trim().match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
@@ -580,6 +582,21 @@ function calculateCatalogDiscount(item, percentage) {
   });
   return { price: `${parsed.prefix}${amount}${parsed.suffix}`, was: original };
 }
+function calculateCatalogFixedDiscount(item, amountDh) {
+  if (!Number.isInteger(amountDh) || amountDh < FIXED_DISCOUNT_MIN_DH || amountDh > FIXED_DISCOUNT_MAX_DH)
+    return null;
+  const original = originalPrice(item);
+  if (!original) return null;
+  const parsed = parsePrice(original);
+  if (parsed.currency !== "MAD") return null;
+  const cents = parsed.cents - amountDh * 100;
+  if (cents <= 0) return null;
+  const amount = (cents / 100).toLocaleString("en-US", {
+    minimumFractionDigits: cents % 100 ? 2 : 0,
+    maximumFractionDigits: 2
+  });
+  return { price: `${parsed.prefix}${amount}${parsed.suffix}`, was: original };
+}
 function removeCatalogDiscount(item) {
   const current = parsePrice(item.price);
   const previous = item.was ? parsePrice(item.was) : null;
@@ -612,10 +629,13 @@ var catalogDiscountInput = z.object({
     z.literal(50),
     z.literal(60),
     z.literal(70)
-  ])
+  ]).optional(),
+  amountDh: z.number().int().min(FIXED_DISCOUNT_MIN_DH).max(FIXED_DISCOUNT_MAX_DH).optional()
+}).refine((input) => input.percentage === void 0 !== (input.amountDh === void 0), {
+  message: "Choose exactly one percentage or fixed-DH discount."
 });
 async function applyCatalogDiscount(input) {
-  const { target, percentage } = catalogDiscountInput.parse(input);
+  const { target, percentage, amountDh } = catalogDiscountInput.parse(input);
   const db = await getDb();
   if (!db)
     throw new TRPCError({
@@ -639,12 +659,12 @@ async function applyCatalogDiscount(input) {
     const updated = [];
     const skipped = [];
     for (const item of items) {
-      const change = percentage === 0 ? removeCatalogDiscount(item) : calculateCatalogDiscount(item, percentage);
+      const change = percentage === 0 ? removeCatalogDiscount(item) : amountDh !== void 0 ? calculateCatalogFixedDiscount(item, amountDh) : calculateCatalogDiscount(item, percentage);
       if (!change) {
         if (target.scope === "one")
           throw new TRPCError({
             code: "PRECONDITION_FAILED",
-            message: percentage === 0 ? "This scooter has no valid discount to remove." : "Confirm this scooter\u2019s numeric price before applying a discount."
+            message: percentage === 0 ? "This scooter has no valid discount to remove." : "Confirm this scooter\u2019s numeric price and ensure it exceeds the discount amount."
           });
         skipped.push({ id: item.id, name: item.name });
         continue;
@@ -652,7 +672,7 @@ async function applyCatalogDiscount(input) {
       await tx.update(catalogItems).set(change).where(eq4(catalogItems.id, item.id));
       updated.push({ id: item.id, name: item.name, ...change });
     }
-    return { percentage, updated, skipped };
+    return { percentage: percentage ?? null, amountDh: amountDh ?? null, updated, skipped };
   });
 }
 

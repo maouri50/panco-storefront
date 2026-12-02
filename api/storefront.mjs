@@ -21,7 +21,7 @@ import { clsx } from "clsx";
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
 import { twMerge } from "tailwind-merge";
-import { AlertCircle, Home as Home$1, AlertTriangle, RotateCcw, ArrowRight, XIcon, Menu, Search, Globe2, ShoppingCart, SlidersHorizontal, LayoutGrid, Heart, PackageCheck, Truck, Minus, Plus, Trash2, Check, ArrowLeft, ShoppingBag, ChevronDown, ClipboardCheck, Percent, LoaderCircle, Tag, Pencil, ChevronRight, LogOut, ClipboardList, Save, Mail, PackagePlus, Upload, LockKeyhole, MessageSquareText, Send } from "lucide-react";
+import { AlertCircle, Home as Home$1, AlertTriangle, RotateCcw, ArrowRight, XIcon, Menu, Search, Globe2, ShoppingCart, SlidersHorizontal, LayoutGrid, Heart, PackageCheck, Truck, Minus, Plus, Trash2, Check, ArrowLeft, ShoppingBag, ChevronDown, ClipboardCheck, Percent, Tag, LoaderCircle, Pencil, ChevronRight, LogOut, ClipboardList, Save, Mail, PackagePlus, Upload, LockKeyhole, MessageSquareText, Send } from "lucide-react";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 var trpc = createTRPCReact();
 var Toaster = ({ ...props }) => {
@@ -889,6 +889,8 @@ var DISCOUNT_PERCENTAGES = [
   60,
   70
 ];
+var FIXED_DISCOUNT_MIN_DH = 50;
+var FIXED_DISCOUNT_MAX_DH = 500;
 function parsePrice(price) {
   if (!isOrderablePrice(price)) return null;
   const match = price.trim().match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
@@ -930,6 +932,21 @@ function calculateCatalogDiscount(item, percentage) {
   const parsed = parsePrice(original);
   const cents = Math.round(parsed.cents * (100 - percentage) / 100);
   if (cents <= 0 || cents >= parsed.cents) return null;
+  const amount = (cents / 100).toLocaleString("en-US", {
+    minimumFractionDigits: cents % 100 ? 2 : 0,
+    maximumFractionDigits: 2
+  });
+  return { price: `${parsed.prefix}${amount}${parsed.suffix}`, was: original };
+}
+function calculateCatalogFixedDiscount(item, amountDh) {
+  if (!Number.isInteger(amountDh) || amountDh < FIXED_DISCOUNT_MIN_DH || amountDh > FIXED_DISCOUNT_MAX_DH)
+    return null;
+  const original = originalPrice(item);
+  if (!original) return null;
+  const parsed = parsePrice(original);
+  if (parsed.currency !== "MAD") return null;
+  const cents = parsed.cents - amountDh * 100;
+  if (cents <= 0) return null;
   const amount = (cents / 100).toLocaleString("en-US", {
     minimumFractionDigits: cents % 100 ? 2 : 0,
     maximumFractionDigits: 2
@@ -3609,7 +3626,9 @@ function AdminDiscounts({
   error,
   onApply
 }) {
+  const [mode, setMode] = useState("percentage");
   const [percentage, setPercentage] = useState(10);
+  const [amountDh, setAmountDh] = useState("");
   const [targetValue, setTargetValue] = useState(
     selectedId ? String(selectedId) : ""
   );
@@ -3617,9 +3636,10 @@ function AdminDiscounts({
     if (selectedId) setTargetValue(String(selectedId));
   }, [selectedId]);
   const selected = targetValue === "all" ? items.filter((item) => item.published) : items.filter((item) => String(item.id) === targetValue);
+  const amountIsValid = /^\d+$/.test(amountDh) && Number(amountDh) >= FIXED_DISCOUNT_MIN_DH && Number(amountDh) <= FIXED_DISCOUNT_MAX_DH;
   const preview = selected.map((item) => ({
     item,
-    change: calculateCatalogDiscount(item, percentage)
+    change: mode === "percentage" ? calculateCatalogDiscount(item, percentage) : amountIsValid ? calculateCatalogFixedDiscount(item, Number(amountDh)) : null
   }));
   const eligible = preview.filter((row) => row.change !== null);
   const removable = selected.filter(
@@ -3640,49 +3660,106 @@ function AdminDiscounts({
             /* @__PURE__ */ jsx("br", {}),
             /* @__PURE__ */ jsx("em", { children: "We do the maths." })
           ] }),
-          /* @__PURE__ */ jsx("p", { children: "Choose one scooter or all scooters, then apply 1%\u201310% or 20%\u201370% off. The original price is crossed out beside the new price on your website." })
+          /* @__PURE__ */ jsx("p", { children: "Choose one scooter or all scooters, then apply 1%\u201310% or 20%\u201370% off, or enter a fixed discount from 50 to 500 DH. The original price is crossed out beside the new price on your website." })
         ] }),
         /* @__PURE__ */ jsxs(
           "form",
           {
             onSubmit: (event) => {
               event.preventDefault();
-              if (target && eligible.length) onApply({ target, percentage });
+              if (!target || !eligible.length) return;
+              if (mode === "percentage") onApply({ target, percentage });
+              else if (amountIsValid) onApply({ target, amountDh: Number(amountDh) });
             },
             children: [
               /* @__PURE__ */ jsxs("fieldset", { disabled: busy, children: [
-                /* @__PURE__ */ jsx("legend", { className: "admin-eyebrow", children: "Discount percentage" }),
-                /* @__PURE__ */ jsx(
-                  "div",
-                  {
-                    className: "admin-discounts__percentages",
-                    role: "radiogroup",
-                    "aria-label": "Discount percentage",
-                    children: DISCOUNT_PERCENTAGES.map((value) => /* @__PURE__ */ jsxs(
-                      "label",
+                /* @__PURE__ */ jsx("legend", { className: "admin-eyebrow", children: "Choose a discount type" }),
+                /* @__PURE__ */ jsxs("div", { className: "admin-discounts__modes", role: "radiogroup", "aria-label": "Discount type", children: [
+                  /* @__PURE__ */ jsxs("label", { className: mode === "percentage" ? "is-selected" : "", children: [
+                    /* @__PURE__ */ jsx(
+                      "input",
                       {
-                        className: percentage === value ? "is-selected" : "",
-                        children: [
-                          /* @__PURE__ */ jsx(
-                            "input",
-                            {
-                              type: "radio",
-                              name: "discountPercentage",
+                        type: "radio",
+                        name: "discountMode",
+                        value: "percentage",
+                        checked: mode === "percentage",
+                        onChange: () => setMode("percentage")
+                      }
+                    ),
+                    /* @__PURE__ */ jsxs("span", { children: [
+                      /* @__PURE__ */ jsx(Percent, { size: 14 }),
+                      " Percentage"
+                    ] })
+                  ] }),
+                  /* @__PURE__ */ jsxs("label", { className: mode === "fixed" ? "is-selected" : "", children: [
+                    /* @__PURE__ */ jsx(
+                      "input",
+                      {
+                        type: "radio",
+                        name: "discountMode",
+                        value: "fixed",
+                        checked: mode === "fixed",
+                        onChange: () => setMode("fixed")
+                      }
+                    ),
+                    /* @__PURE__ */ jsxs("span", { children: [
+                      /* @__PURE__ */ jsx(Tag, { size: 14 }),
+                      " Fixed DH"
+                    ] })
+                  ] })
+                ] }),
+                mode === "percentage" ? /* @__PURE__ */ jsxs(Fragment, { children: [
+                  /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Discount percentage" }),
+                  /* @__PURE__ */ jsx(
+                    "div",
+                    {
+                      className: "admin-discounts__percentages",
+                      role: "radiogroup",
+                      "aria-label": "Discount percentage",
+                      children: DISCOUNT_PERCENTAGES.map((value) => /* @__PURE__ */ jsxs(
+                        "label",
+                        {
+                          className: percentage === value ? "is-selected" : "",
+                          children: [
+                            /* @__PURE__ */ jsx(
+                              "input",
+                              {
+                                type: "radio",
+                                name: "discountPercentage",
+                                value,
+                                checked: percentage === value,
+                                onChange: () => setPercentage(value)
+                              }
+                            ),
+                            /* @__PURE__ */ jsxs("span", { children: [
                               value,
-                              checked: percentage === value,
-                              onChange: () => setPercentage(value)
-                            }
-                          ),
-                          /* @__PURE__ */ jsxs("span", { children: [
-                            value,
-                            "%"
-                          ] })
-                        ]
-                      },
-                      value
-                    ))
-                  }
-                ),
+                              "%"
+                            ] })
+                          ]
+                        },
+                        value
+                      ))
+                    }
+                  )
+                ] }) : /* @__PURE__ */ jsxs("label", { className: "admin-discounts__target", children: [
+                  "Fixed discount per scooter (DH)",
+                  /* @__PURE__ */ jsx(
+                    "input",
+                    {
+                      type: "number",
+                      inputMode: "numeric",
+                      min: FIXED_DISCOUNT_MIN_DH,
+                      max: FIXED_DISCOUNT_MAX_DH,
+                      step: "1",
+                      value: amountDh,
+                      onChange: (event) => setAmountDh(event.target.value),
+                      placeholder: "150",
+                      "aria-label": "Fixed discount amount in DH",
+                      required: true
+                    }
+                  ),
+                  /* @__PURE__ */ jsx("small", { children: "Enter any whole-DH amount from 50 through 500." })
+                ] }),
                 /* @__PURE__ */ jsxs("label", { className: "admin-discounts__target", children: [
                   "Apply to",
                   /* @__PURE__ */ jsxs(
@@ -3712,8 +3789,8 @@ function AdminDiscounts({
                 selected.length > 0 && /* @__PURE__ */ jsxs("div", { className: "admin-discounts__preview", "aria-live": "polite", children: [
                   /* @__PURE__ */ jsxs("p", { children: [
                     "Preview: ",
-                    percentage,
-                    "% off \xB7 ",
+                    mode === "percentage" ? `${percentage}% off` : `${amountDh || "\u2014"} DH off each`,
+                    " \xB7 ",
                     eligible.length,
                     " scooter",
                     eligible.length === 1 ? "" : "s"
@@ -3726,17 +3803,17 @@ function AdminDiscounts({
                     ] }) : /* @__PURE__ */ jsx("small", { children: "Skipped \u2014 price not confirmed or unsupported" })
                   ] }, item.id)) })
                 ] }),
-                /* @__PURE__ */ jsx("p", { className: "admin-discounts__help", children: "Unconfirmed prices are skipped. Changing the percentage replaces the discount from the original price; it does not stack discounts. Remove discount restores the original price." }),
+                /* @__PURE__ */ jsx("p", { className: "admin-discounts__help", children: "Unconfirmed or too-low prices are skipped. Changing the type or amount replaces the discount from the original price; discounts do not stack. Remove discount restores the original price." }),
                 /* @__PURE__ */ jsxs("div", { className: "admin-announcement__actions", children: [
                   /* @__PURE__ */ jsxs(
                     "button",
                     {
                       className: "admin-primary",
                       type: "submit",
-                      disabled: busy || !target || eligible.length === 0,
+                      disabled: busy || !target || eligible.length === 0 || mode === "fixed" && !amountIsValid,
                       children: [
-                        /* @__PURE__ */ jsx(Percent, { size: 15 }),
-                        pending ? "Saving prices\u2026" : targetValue === "all" ? `Apply ${percentage}% to all eligible scooters` : `Apply ${percentage}% discount`
+                        mode === "percentage" ? /* @__PURE__ */ jsx(Percent, { size: 15 }) : /* @__PURE__ */ jsx(Tag, { size: 15 }),
+                        pending ? "Saving prices\u2026" : mode === "percentage" ? targetValue === "all" ? `Apply ${percentage}% to all eligible scooters` : `Apply ${percentage}% discount` : targetValue === "all" ? `Apply ${amountDh || "\u2014"} DH to all eligible scooters` : `Apply ${amountDh || "\u2014"} DH discount`
                       ]
                     }
                   ),
@@ -4325,7 +4402,9 @@ function Admin() {
         const changed = result.updated.find((item) => item.id === current.id);
         return changed ? { ...current, price: changed.price, was: changed.was ?? "" } : current;
       });
-      const summary = `${result.percentage === 0 ? "Discount removed from" : `${result.percentage}% discount applied to`} ${result.updated.length} scooter${result.updated.length === 1 ? "" : "s"}.${result.skipped.length ? ` ${result.skipped.length} skipped (${result.percentage === 0 ? "no valid discount" : "unconfirmed or unsupported price"}).` : ""}`;
+      const action = result.percentage === 0 ? "Discount removed from" : result.amountDh !== null ? `${result.amountDh} DH fixed discount applied to` : `${result.percentage}% discount applied to`;
+      const skippedReason = result.percentage === 0 ? "no valid discount" : result.amountDh !== null ? "unconfirmed price or discount is too high" : "unconfirmed or unsupported price";
+      const summary = `${action} ${result.updated.length} scooter${result.updated.length === 1 ? "" : "s"}.${result.skipped.length ? ` ${result.skipped.length} skipped (${skippedReason}).` : ""}`;
       setDiscountNotice(summary);
       await Promise.all([refresh(), utils.catalog.publicList.invalidate()]);
     }
