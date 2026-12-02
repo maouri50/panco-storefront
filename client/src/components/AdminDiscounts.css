@@ -20,6 +20,47 @@
 .admin-discounts legend {
   margin-bottom: 10px;
 }
+.admin-discounts__modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.admin-discounts__modes label {
+  position: relative;
+  cursor: pointer;
+}
+.admin-discounts__modes input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.admin-discounts__modes span {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: var(--shell);
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+.admin-discounts__modes .is-selected span {
+  background: var(--order-confirm);
+  color: #fff;
+  border-color: var(--order-confirm);
+}
+.admin-discounts__modes input:focus-visible + span {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+}
+.admin-discounts__modes input:disabled + span {
+  opacity: 0.65;
+  cursor: wait;
+}
 .admin-discounts__percentages {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -66,7 +107,8 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-.admin-discounts__target select {
+.admin-discounts__target select,
+.admin-discounts__target input {
   width: 100%;
   min-width: 0;
   min-height: 46px;

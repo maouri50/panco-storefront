@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   calculateCatalogDiscount,
+  calculateCatalogFixedDiscount,
   DISCOUNT_PERCENTAGES,
+  FIXED_DISCOUNT_MAX_DH,
+  FIXED_DISCOUNT_MIN_DH,
   removeCatalogDiscount,
 } from "../shared/catalogDiscount";
 import { isOrderablePrice, formatOrderTotal } from "../shared/orderMoney";
@@ -11,6 +14,28 @@ describe("automatic catalog discount maths", () => {
     expect(DISCOUNT_PERCENTAGES).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70,
     ]);
+  });
+  it("accepts every whole-DH automatic discount from 50 through 500", () => {
+    expect(FIXED_DISCOUNT_MIN_DH).toBe(50);
+    expect(FIXED_DISCOUNT_MAX_DH).toBe(500);
+    for (let amountDh = FIXED_DISCOUNT_MIN_DH; amountDh <= FIXED_DISCOUNT_MAX_DH; amountDh++) {
+      expect(calculateCatalogFixedDiscount({ price: "5,790 DH" }, amountDh)).toEqual({
+        price: `${(5790 - amountDh).toLocaleString("en-US")} DH`,
+        was: "5,790 DH",
+      });
+    }
+    expect(calculateCatalogFixedDiscount({ price: "5,790 DH" }, 49)).toBeNull();
+    expect(calculateCatalogFixedDiscount({ price: "5,790 DH" }, 501)).toBeNull();
+    expect(calculateCatalogFixedDiscount({ price: "5,790 DH" }, 150.5)).toBeNull();
+  });
+  it("subtracts fixed DH from the original sale price without stacking or exceeding the price", () => {
+    expect(calculateCatalogFixedDiscount({ price: "4,632 DH", was: "5,790 DH" }, 500)).toEqual({
+      price: "5,290 DH",
+      was: "5,790 DH",
+    });
+    expect(calculateCatalogFixedDiscount({ price: "300 DH" }, 500)).toBeNull();
+    expect(calculateCatalogFixedDiscount({ price: "$999.99" }, 100)).toBeNull();
+    expect(calculateCatalogFixedDiscount({ price: "Price to confirm" }, 100)).toBeNull();
   });
   it.each([
     [1, "5,732.10 DH"],

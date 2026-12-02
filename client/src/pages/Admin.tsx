@@ -302,7 +302,17 @@ export default function Admin() {
           ? { ...current, price: changed.price, was: changed.was ?? "" }
           : current;
       });
-      const summary = `${result.percentage === 0 ? "Discount removed from" : `${result.percentage}% discount applied to`} ${result.updated.length} scooter${result.updated.length === 1 ? "" : "s"}.${result.skipped.length ? ` ${result.skipped.length} skipped (${result.percentage === 0 ? "no valid discount" : "unconfirmed or unsupported price"}).` : ""}`;
+      const action = result.percentage === 0
+        ? "Discount removed from"
+        : result.amountDh !== null
+          ? `${result.amountDh} DH fixed discount applied to`
+          : `${result.percentage}% discount applied to`;
+      const skippedReason = result.percentage === 0
+        ? "no valid discount"
+        : result.amountDh !== null
+          ? "unconfirmed price or discount is too high"
+          : "unconfirmed or unsupported price";
+      const summary = `${action} ${result.updated.length} scooter${result.updated.length === 1 ? "" : "s"}.${result.skipped.length ? ` ${result.skipped.length} skipped (${skippedReason}).` : ""}`;
       setDiscountNotice(summary);
       await Promise.all([refresh(), utils.catalog.publicList.invalidate()]);
     },

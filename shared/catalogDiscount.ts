@@ -4,6 +4,8 @@ export const DISCOUNT_PERCENTAGES = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70,
 ] as const;
 export type DiscountPercentage = (typeof DISCOUNT_PERCENTAGES)[number];
+export const FIXED_DISCOUNT_MIN_DH = 50;
+export const FIXED_DISCOUNT_MAX_DH = 500;
 export type DiscountTarget = { scope: "one"; id: number } | { scope: "all" };
 export type DiscountPrice = { price: string; was?: string | null };
 export type DiscountChange = { price: string; was: string | null };
@@ -81,6 +83,30 @@ export function calculateCatalogDiscount(
   const parsed = parsePrice(original)!;
   const cents = Math.round((parsed.cents * (100 - percentage)) / 100);
   if (cents <= 0 || cents >= parsed.cents) return null;
+  const amount = (cents / 100).toLocaleString("en-US", {
+    minimumFractionDigits: cents % 100 ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
+  return { price: `${parsed.prefix}${amount}${parsed.suffix}`, was: original };
+}
+
+/** Apply a fixed whole-DH reduction to the original price without stacking. */
+export function calculateCatalogFixedDiscount(
+  item: DiscountPrice,
+  amountDh: number
+): DiscountChange | null {
+  if (
+    !Number.isInteger(amountDh) ||
+    amountDh < FIXED_DISCOUNT_MIN_DH ||
+    amountDh > FIXED_DISCOUNT_MAX_DH
+  )
+    return null;
+  const original = originalPrice(item);
+  if (!original) return null;
+  const parsed = parsePrice(original)!;
+  if (parsed.currency !== "MAD") return null;
+  const cents = parsed.cents - amountDh * 100;
+  if (cents <= 0) return null;
   const amount = (cents / 100).toLocaleString("en-US", {
     minimumFractionDigits: cents % 100 ? 2 : 0,
     maximumFractionDigits: 2,

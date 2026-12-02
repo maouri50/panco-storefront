@@ -4,6 +4,9 @@ import { z } from "zod";
 import { catalogItems } from "../drizzle/schema";
 import {
   calculateCatalogDiscount,
+  calculateCatalogFixedDiscount,
+  FIXED_DISCOUNT_MAX_DH,
+  FIXED_DISCOUNT_MIN_DH,
   removeCatalogDiscount,
 } from "../shared/catalogDiscount";
 import { getDb } from "./db";
@@ -31,14 +34,17 @@ export const catalogDiscountInput = z.object({
     z.literal(50),
     z.literal(60),
     z.literal(70),
-  ]),
+  ]).optional(),
+  amountDh: z.number().int().min(FIXED_DISCOUNT_MIN_DH).max(FIXED_DISCOUNT_MAX_DH).optional(),
+}).refine(input => (input.percentage === undefined) !== (input.amountDh === undefined), {
+  message: "Choose exactly one percentage or fixed-DH discount.",
 });
 
 export type CatalogDiscountRequest = z.infer<typeof catalogDiscountInput>;
 
 export async function applyCatalogDiscount(input: CatalogDiscountRequest) {
   // Validate here too so direct server callers cannot accidentally apply unsupported discounts.
-  const { target, percentage } = catalogDiscountInput.parse(input);
+  const { target, percentage, amountDh } = catalogDiscountInput.parse(input);
   const db = await getDb();
   if (!db)
     throw new TRPCError({
@@ -76,10 +82,11 @@ export async function applyCatalogDiscount(input: CatalogDiscountRequest) {
     }[] = [];
     const skipped: { id: number; name: string }[] = [];
     for (const item of items) {
-      const change =
-        percentage === 0
-          ? removeCatalogDiscount(item)
-          : calculateCatalogDiscount(item, percentage);
+      const change = percentage === 0
+        ? removeCatalogDiscount(item)
+        : amountDh !== undefined
+          ? calculateCatalogFixedDiscount(item, amountDh)
+          : calculateCatalogDiscount(item, percentage!);
       if (!change) {
         if (target.scope === "one")
           throw new TRPCError({
@@ -87,7 +94,7 @@ export async function applyCatalogDiscount(input: CatalogDiscountRequest) {
             message:
               percentage === 0
                 ? "This scooter has no valid discount to remove."
-                : "Confirm this scooter’s numeric price before applying a discount.",
+                : "Confirm this scooter’s numeric price and ensure it exceeds the discount amount.",
           });
         skipped.push({ id: item.id, name: item.name });
         continue;
@@ -98,6 +105,6 @@ export async function applyCatalogDiscount(input: CatalogDiscountRequest) {
         .where(eq(catalogItems.id, item.id));
       updated.push({ id: item.id, name: item.name, ...change });
     }
-    return { percentage, updated, skipped };
+    return { percentage: percentage ?? null, amountDh: amountDh ?? null, updated, skipped };
   });
 }

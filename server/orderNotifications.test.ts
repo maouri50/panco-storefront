@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { orderEmailHtml, orderSummary, telegramOrderCaption, orderTotal, sendOrderNotifications, type CashOnDeliveryOrder, type NotificationConfig } from "./orderNotifications";
 
 const order: CashOnDeliveryOrder = {
@@ -29,6 +29,8 @@ const emailOnlyConfig: NotificationConfig = {
 };
 
 describe("sendOrderNotifications", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it("calculates the visible order total from the actual price and quantity", () => {
     expect(orderTotal({ productPrice: "$78", quantity: 2 })).toBe("$156");
   });

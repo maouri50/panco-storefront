@@ -150,6 +150,30 @@ describe("atomic catalog discount storage", () => {
     expect(locks).toEqual(["update"]);
     expect(transactionCalls).toBe(1);
   });
+  it("applies an exact fixed-DH amount to one scooter using its original price", async () => {
+    rows[0]!.price = "4,632 DH";
+    rows[0]!.was = "5,790 DH";
+    const result = await applyCatalogDiscount({
+      target: { scope: "one", id: 1 },
+      amountDh: 150,
+    });
+    expect(result.amountDh).toBe(150);
+    expect(result.percentage).toBeNull();
+    expect(result.updated).toEqual([
+      { id: 1, name: "KUKIRIN G2 PRO", price: "5,640 DH", was: "5,790 DH" },
+    ]);
+    expect(writes).toEqual([{ price: "5,640 DH", was: "5,790 DH" }]);
+  });
+  it("applies a fixed-DH amount to all published scooters and skips unpriced ones", async () => {
+    const result = await applyCatalogDiscount({
+      target: { scope: "all" },
+      amountDh: 500,
+    });
+    expect(result.updated.map(row => row.id)).toEqual([1]);
+    expect(result.updated[0].price).toBe("5,290 DH");
+    expect(result.skipped).toEqual([{ id: 3, name: "FAUVE SCANDAL PRO" }]);
+    expect(rows[1].price).toBe("2,890 DH");
+  });
   it("discounts all published priced scooters and explicitly skips unpriced models while leaving drafts alone", async () => {
     const result = await applyCatalogDiscount({
       target: { scope: "all" },
@@ -253,11 +277,15 @@ describe("catalog discount owner-only API", () => {
   );
   it.each([
     { target: { scope: "all" }, percentage: 80 },
+    { target: { scope: "all" }, amountDh: 49 },
+    { target: { scope: "all" }, amountDh: 501 },
+    { target: { scope: "all" }, percentage: 20, amountDh: 100 },
+    { target: { scope: "all" } },
     { target: { scope: "one" }, percentage: 20 },
     { target: { scope: "one", id: -1 }, percentage: 20 },
     { target: {}, percentage: 20 },
   ])(
-    "rejects invalid percent/target inputs before touching the database",
+    "rejects invalid percentage/fixed-DH/target inputs before touching the database",
     async input => {
       await expect(
         appRouter
