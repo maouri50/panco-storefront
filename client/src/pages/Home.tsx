@@ -42,6 +42,7 @@ import {
 } from "@/lib/storefrontCatalog";
 import { formatOrderTotal, isOrderablePrice } from "@shared/orderMoney";
 import { seoCopy } from "@shared/seo";
+import { BISON_MODEL_REFERENCES } from "@shared/partsFinderModels";
 import {
   Sheet,
   SheetContent,
@@ -273,6 +274,45 @@ const catalogCopy = {
   },
 } as const;
 
+const homepagePartsCopy = {
+  en: {
+    eyebrow: "PARTS · COMPATIBILITY · INTERPANCO",
+    title: "The right part.",
+    titleAccent: "For your scooter.",
+    intro: "Choose your Bison model, explore the scooter by zone, and ask our team to confirm the right part.",
+    find: "Find my parts",
+    browse: "Shop scooters",
+    models: "Bison models",
+    zones: "search zones",
+    chooseModel: "Choose a Bison model",
+    photo: "Product photo",
+  },
+  fr: {
+    eyebrow: "PIÈCES · COMPATIBILITÉ · INTERPANCO",
+    title: "La bonne pièce.",
+    titleAccent: "Pour votre trottinette.",
+    intro: "Choisissez votre Bison, explorez les zones de la trottinette et demandez à notre équipe de confirmer la pièce.",
+    find: "Trouver mes pièces",
+    browse: "Voir les trottinettes",
+    models: "modèles Bison",
+    zones: "zones de recherche",
+    chooseModel: "Choisir un modèle Bison",
+    photo: "Photo du produit",
+  },
+  ar: {
+    eyebrow: "قطع الغيار · التوافق · إنتر بانكو",
+    title: "القطعة المناسبة.",
+    titleAccent: "لسكوترك.",
+    intro: "اختر طراز Bison، واستكشف مناطق السكوتر، ثم اطلب من فريقنا تأكيد القطعة المناسبة.",
+    find: "اعثر على قطعتي",
+    browse: "تسوّق السكوترات",
+    models: "طرازات Bison",
+    zones: "مناطق البحث",
+    chooseModel: "اختر طراز Bison",
+    photo: "صورة المنتج",
+  },
+} as const;
+
 function storedValue(key: string): unknown {
   try {
     return JSON.parse(localStorage.getItem(key) ?? "null");
@@ -300,6 +340,23 @@ export default function Home() {
   const localizedProducts = products.map(product =>
     localizeProduct(product, locale)
   );
+  const homepageParts = homepagePartsCopy[locale];
+  const catalogBisonModels = products
+    .filter(product => /bison/i.test(`${product.name} ${product.slug}`) && /(?:800|1000)\s*w?/i.test(`${product.name} ${product.slug}`) && !/accessor|accessoire|ملحق/i.test(product.category))
+    .map(({ slug, name, image, gallery }) => ({ slug, name, image, gallery }));
+  const bisonModels = catalogBisonModels.length ? catalogBisonModels : BISON_MODEL_REFERENCES;
+  const [homepageBisonSlug, setHomepageBisonSlug] = useState("");
+  const [homepagePhotoIndex, setHomepagePhotoIndex] = useState(0);
+  const homepageBison = bisonModels.find(model => model.slug === homepageBisonSlug)
+    ?? bisonModels.find(model => /800/i.test(`${model.slug} ${model.name}`))
+    ?? bisonModels[0];
+  const homepagePhotos = homepageBison
+    ? Array.from(new Set([homepageBison.image, ...("gallery" in homepageBison ? homepageBison.gallery : [])].filter(Boolean))).slice(0, 3)
+    : [];
+  const homepagePhoto = homepagePhotos[homepagePhotoIndex] ?? homepageBison?.image ?? "";
+  const homepageFinderHref = homepageBison
+    ? `/trouver-mes-pieces/${encodeURIComponent(homepageBison.slug)}?lang=${locale}`
+    : "/trouver-mes-pieces";
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [minPrice, setMinPrice] = useState("");
@@ -652,6 +709,52 @@ export default function Home() {
         </div>
       </header>
       <main id="top">
+        {homepageBison && (
+          <section className="catalog-parts-hero" aria-labelledby="catalog-parts-hero-title">
+            <div className="catalog-parts-hero__copy">
+              <p className="catalog-parts-hero__eyebrow"><span />{homepageParts.eyebrow}</p>
+              <h2 id="catalog-parts-hero-title">{homepageParts.title}<em>{homepageParts.titleAccent}</em></h2>
+              <p className="catalog-parts-hero__intro">{homepageParts.intro}</p>
+              <div className="catalog-parts-hero__actions">
+                <Link className="catalog-parts-hero__primary" href={homepageFinderHref}>{homepageParts.find}<ArrowRight size={17} /></Link>
+                <a className="catalog-parts-hero__secondary" href="#shop">{homepageParts.browse}</a>
+              </div>
+              <div className="catalog-parts-hero__proof">
+                <span><b>{String(bisonModels.length).padStart(2, "0")}</b><small>{homepageParts.models}</small></span>
+                <i />
+                <span><b>06</b><small>{homepageParts.zones}</small></span>
+              </div>
+            </div>
+            <div className="catalog-parts-hero__visual">
+              <div className="catalog-parts-hero__disc" aria-hidden="true" />
+              <div className="catalog-parts-hero__photo-stage">
+                <img src={homepagePhoto} alt={homepageBison.name} fetchPriority="high" />
+              </div>
+              <Link className="catalog-parts-orbit" href={homepageFinderHref} aria-label={`${homepageParts.find} — ${homepageBison.name}`}>
+                <span className="catalog-parts-orbit__ring" aria-hidden="true" />
+                <span className="catalog-parts-orbit__center"><small>{homepageParts.find}</small><ArrowRight size={19} /></span>
+              </Link>
+              <div className="catalog-parts-hero__models" role="group" aria-label={homepageParts.chooseModel}>
+                {bisonModels.map(model => (
+                  <button key={model.slug} type="button" aria-pressed={homepageBison.slug === model.slug} onClick={() => { setHomepageBisonSlug(model.slug); setHomepagePhotoIndex(0); }}>
+                    <img src={model.image} alt="" loading="lazy" />
+                    <span>{model.name}</span>
+                    <ArrowRight size={14} />
+                  </button>
+                ))}
+              </div>
+              {homepagePhotos.length > 1 && (
+                <div className="catalog-parts-hero__gallery" role="group" aria-label={`${homepageBison.name} · ${homepageParts.photo}`}>
+                  {homepagePhotos.map((photo, index) => (
+                    <button key={photo} type="button" aria-label={`${homepageParts.photo} ${index + 1}`} aria-pressed={homepagePhotoIndex === index} onClick={() => setHomepagePhotoIndex(index)}>
+                      <img src={photo} alt="" loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
         <section className="catalog-heading">
           <nav aria-label="Breadcrumb">
             <Link href="/">{copy.home}</Link>

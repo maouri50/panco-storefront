@@ -1804,6 +1804,44 @@ var catalogCopy = {
     unit: "\u0633\u0639\u0631 \u0627\u0644\u0648\u062D\u062F\u0629"
   }
 };
+var homepagePartsCopy = {
+  en: {
+    eyebrow: "PARTS \xB7 COMPATIBILITY \xB7 INTERPANCO",
+    title: "The right part.",
+    titleAccent: "For your scooter.",
+    intro: "Choose your Bison model, explore the scooter by zone, and ask our team to confirm the right part.",
+    find: "Find my parts",
+    browse: "Shop scooters",
+    models: "Bison models",
+    zones: "search zones",
+    chooseModel: "Choose a Bison model",
+    photo: "Product photo"
+  },
+  fr: {
+    eyebrow: "PI\xC8CES \xB7 COMPATIBILIT\xC9 \xB7 INTERPANCO",
+    title: "La bonne pi\xE8ce.",
+    titleAccent: "Pour votre trottinette.",
+    intro: "Choisissez votre Bison, explorez les zones de la trottinette et demandez \xE0 notre \xE9quipe de confirmer la pi\xE8ce.",
+    find: "Trouver mes pi\xE8ces",
+    browse: "Voir les trottinettes",
+    models: "mod\xE8les Bison",
+    zones: "zones de recherche",
+    chooseModel: "Choisir un mod\xE8le Bison",
+    photo: "Photo du produit"
+  },
+  ar: {
+    eyebrow: "\u0642\u0637\u0639 \u0627\u0644\u063A\u064A\u0627\u0631 \xB7 \u0627\u0644\u062A\u0648\u0627\u0641\u0642 \xB7 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
+    title: "\u0627\u0644\u0642\u0637\u0639\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629.",
+    titleAccent: "\u0644\u0633\u0643\u0648\u062A\u0631\u0643.",
+    intro: "\u0627\u062E\u062A\u0631 \u0637\u0631\u0627\u0632 Bison\u060C \u0648\u0627\u0633\u062A\u0643\u0634\u0641 \u0645\u0646\u0627\u0637\u0642 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u060C \u062B\u0645 \u0627\u0637\u0644\u0628 \u0645\u0646 \u0641\u0631\u064A\u0642\u0646\u0627 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0642\u0637\u0639\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629.",
+    find: "\u0627\u0639\u062B\u0631 \u0639\u0644\u0649 \u0642\u0637\u0639\u062A\u064A",
+    browse: "\u062A\u0633\u0648\u0651\u0642 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A",
+    models: "\u0637\u0631\u0627\u0632\u0627\u062A Bison",
+    zones: "\u0645\u0646\u0627\u0637\u0642 \u0627\u0644\u0628\u062D\u062B",
+    chooseModel: "\u0627\u062E\u062A\u0631 \u0637\u0631\u0627\u0632 Bison",
+    photo: "\u0635\u0648\u0631\u0629 \u0627\u0644\u0645\u0646\u062A\u062C"
+  }
+};
 function storedValue(key) {
   try {
     return JSON.parse(localStorage.getItem(key) ?? "null");
@@ -1819,6 +1857,15 @@ function Home() {
   const localizedProducts = products.map(
     (product) => localizeProduct(product, locale)
   );
+  const homepageParts = homepagePartsCopy[locale];
+  const catalogBisonModels = products.filter((product) => /bison/i.test(`${product.name} ${product.slug}`) && /(?:800|1000)\s*w?/i.test(`${product.name} ${product.slug}`) && !/accessor|accessoire|ملحق/i.test(product.category)).map(({ slug, name, image, gallery }) => ({ slug, name, image, gallery }));
+  const bisonModels = catalogBisonModels.length ? catalogBisonModels : BISON_MODEL_REFERENCES;
+  const [homepageBisonSlug, setHomepageBisonSlug] = useState("");
+  const [homepagePhotoIndex, setHomepagePhotoIndex] = useState(0);
+  const homepageBison = bisonModels.find((model) => model.slug === homepageBisonSlug) ?? bisonModels.find((model) => /800/i.test(`${model.slug} ${model.name}`)) ?? bisonModels[0];
+  const homepagePhotos = homepageBison ? Array.from(new Set([homepageBison.image, ..."gallery" in homepageBison ? homepageBison.gallery : []].filter(Boolean))).slice(0, 3) : [];
+  const homepagePhoto = homepagePhotos[homepagePhotoIndex] ?? homepageBison?.image ?? "";
+  const homepageFinderHref = homepageBison ? `/trouver-mes-pieces/${encodeURIComponent(homepageBison.slug)}?lang=${locale}` : "/trouver-mes-pieces";
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [minPrice, setMinPrice] = useState("");
@@ -2163,6 +2210,57 @@ function Home() {
       ] })
     ] }),
     /* @__PURE__ */ jsxs("main", { id: "top", children: [
+      homepageBison && /* @__PURE__ */ jsxs("section", { className: "catalog-parts-hero", "aria-labelledby": "catalog-parts-hero-title", children: [
+        /* @__PURE__ */ jsxs("div", { className: "catalog-parts-hero__copy", children: [
+          /* @__PURE__ */ jsxs("p", { className: "catalog-parts-hero__eyebrow", children: [
+            /* @__PURE__ */ jsx("span", {}),
+            homepageParts.eyebrow
+          ] }),
+          /* @__PURE__ */ jsxs("h2", { id: "catalog-parts-hero-title", children: [
+            homepageParts.title,
+            /* @__PURE__ */ jsx("em", { children: homepageParts.titleAccent })
+          ] }),
+          /* @__PURE__ */ jsx("p", { className: "catalog-parts-hero__intro", children: homepageParts.intro }),
+          /* @__PURE__ */ jsxs("div", { className: "catalog-parts-hero__actions", children: [
+            /* @__PURE__ */ jsxs(Link, { className: "catalog-parts-hero__primary", href: homepageFinderHref, children: [
+              homepageParts.find,
+              /* @__PURE__ */ jsx(ArrowRight, { size: 17 })
+            ] }),
+            /* @__PURE__ */ jsx("a", { className: "catalog-parts-hero__secondary", href: "#shop", children: homepageParts.browse })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "catalog-parts-hero__proof", children: [
+            /* @__PURE__ */ jsxs("span", { children: [
+              /* @__PURE__ */ jsx("b", { children: String(bisonModels.length).padStart(2, "0") }),
+              /* @__PURE__ */ jsx("small", { children: homepageParts.models })
+            ] }),
+            /* @__PURE__ */ jsx("i", {}),
+            /* @__PURE__ */ jsxs("span", { children: [
+              /* @__PURE__ */ jsx("b", { children: "06" }),
+              /* @__PURE__ */ jsx("small", { children: homepageParts.zones })
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "catalog-parts-hero__visual", children: [
+          /* @__PURE__ */ jsx("div", { className: "catalog-parts-hero__disc", "aria-hidden": "true" }),
+          /* @__PURE__ */ jsx("div", { className: "catalog-parts-hero__photo-stage", children: /* @__PURE__ */ jsx("img", { src: homepagePhoto, alt: homepageBison.name, fetchPriority: "high" }) }),
+          /* @__PURE__ */ jsxs(Link, { className: "catalog-parts-orbit", href: homepageFinderHref, "aria-label": `${homepageParts.find} \u2014 ${homepageBison.name}`, children: [
+            /* @__PURE__ */ jsx("span", { className: "catalog-parts-orbit__ring", "aria-hidden": "true" }),
+            /* @__PURE__ */ jsxs("span", { className: "catalog-parts-orbit__center", children: [
+              /* @__PURE__ */ jsx("small", { children: homepageParts.find }),
+              /* @__PURE__ */ jsx(ArrowRight, { size: 19 })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx("div", { className: "catalog-parts-hero__models", role: "group", "aria-label": homepageParts.chooseModel, children: bisonModels.map((model) => /* @__PURE__ */ jsxs("button", { type: "button", "aria-pressed": homepageBison.slug === model.slug, onClick: () => {
+            setHomepageBisonSlug(model.slug);
+            setHomepagePhotoIndex(0);
+          }, children: [
+            /* @__PURE__ */ jsx("img", { src: model.image, alt: "", loading: "lazy" }),
+            /* @__PURE__ */ jsx("span", { children: model.name }),
+            /* @__PURE__ */ jsx(ArrowRight, { size: 14 })
+          ] }, model.slug)) }),
+          homepagePhotos.length > 1 && /* @__PURE__ */ jsx("div", { className: "catalog-parts-hero__gallery", role: "group", "aria-label": `${homepageBison.name} \xB7 ${homepageParts.photo}`, children: homepagePhotos.map((photo, index2) => /* @__PURE__ */ jsx("button", { type: "button", "aria-label": `${homepageParts.photo} ${index2 + 1}`, "aria-pressed": homepagePhotoIndex === index2, onClick: () => setHomepagePhotoIndex(index2), children: /* @__PURE__ */ jsx("img", { src: photo, alt: "", loading: "lazy" }) }, photo)) })
+        ] })
+      ] }),
       /* @__PURE__ */ jsxs("section", { className: "catalog-heading", children: [
         /* @__PURE__ */ jsxs("nav", { "aria-label": "Breadcrumb", children: [
           /* @__PURE__ */ jsx(Link, { href: "/", children: copy2.home }),
