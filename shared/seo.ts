@@ -1,6 +1,7 @@
 import type { Product } from "../client/src/lib/catalog";
 import { numericCatalogPrice } from "../client/src/lib/storefrontCatalog";
 import { isOrderablePrice } from "./orderMoney";
+import { partsFinderModels } from "./partsFinderModels";
 
 // Explicit production identity: never use a preview host or a client-supplied Host header.
 export const SITE_NAME = "Interpanco";
@@ -25,6 +26,8 @@ export const seoCopy = {
     description: "Explore electric scooters (trottinettes électriques) at Interpanco in Morocco. Compare model photos and prices in DH, with Cash on Delivery requests.",
     contact: "Contact Interpanco | Scooter prices & model information",
     contactDescription: "Contact Interpanco in Morocco about electric scooter prices, specifications, availability and Cash on Delivery requests.",
+    parts: "Find spare parts for your electric scooter | Interpanco",
+    partsDescription: "Choose your scooter and ask Interpanco to confirm replacement-part compatibility and current availability before ordering.",
     heading: "Electric scooters and electric mobility in Morocco",
     intro: "Explore electric scooters — trottinettes électriques — for your everyday journeys. Compare the models, product photos and prices in Moroccan dirhams (DH) in the Interpanco catalog.",
     orderHeading: "How can I order a scooter?",
@@ -40,6 +43,8 @@ export const seoCopy = {
     description: "Découvrez les trottinettes électriques Interpanco au Maroc. Comparez les photos, modèles et prix en DH, et envoyez une demande avec paiement à la livraison.",
     contact: "Contact Interpanco | Prix et modèles de trottinettes",
     contactDescription: "Contactez Interpanco au Maroc pour connaître les prix, les caractéristiques et la disponibilité des trottinettes électriques et les modalités de livraison.",
+    parts: "Trouver mes pièces pour trottinette | Interpanco",
+    partsDescription: "Choisissez votre trottinette et demandez à Interpanco de confirmer la compatibilité et la disponibilité des pièces avant toute commande.",
     heading: "Trottinettes électriques et mobilité électrique au Maroc",
     intro: "Découvrez nos trottinettes électriques pour vos trajets quotidiens. Comparez les modèles, leurs photos et leurs prix en dirhams marocains (DH) dans le catalogue Interpanco.",
     orderHeading: "Comment commander une trottinette ?",
@@ -55,6 +60,8 @@ export const seoCopy = {
     description: "اكتشف السكوترات الكهربائية لدى إنتر بانكو في المغرب. قارن صور الطرازات وأسعارها بالدرهم وأرسل طلباً للدفع عند الاستلام.",
     contact: "تواصل مع إنتر بانكو | أسعار السكوترات ومعلومات الطرازات",
     contactDescription: "تواصل مع إنتر بانكو في المغرب للاستفسار عن أسعار السكوترات الكهربائية ومواصفاتها وتوفرها والتوصيل والدفع عند الاستلام.",
+    parts: "قطع غيار السكوترات الكهربائية | Interpanco",
+    partsDescription: "اختر سكوترك واطلب من إنتر بانكو تأكيد توافق القطعة وتوفرها قبل الطلب.",
     heading: "السكوترات والتنقل الكهربائي في المغرب",
     intro: "اكتشف السكوترات الكهربائية لمشاويرك اليومية. قارن الطرازات وصورها وأسعارها بالدرهم المغربي في كتالوج إنتر بانكو.",
     orderHeading: "كيف أطلب سكوتر؟",
@@ -110,6 +117,16 @@ export function buildPageSeo(url: string, locale: SeoLocale, products: Product[]
     ] };
   }
   if (path.toLowerCase() === "/contact") return { ...base, title: copy.contact, description: copy.contactDescription, canonicalPath: localizedPath("/contact", locale) };
+  if (path.toLowerCase() === "/trouver-mes-pieces") return { ...base, title: copy.parts, description: copy.partsDescription, canonicalPath: localizedPath("/trouver-mes-pieces", locale) };
+  const partsMatch = path.match(/^\/trouver-mes-pieces\/([^/]+)$/i);
+  if (partsMatch) {
+    const product = partsFinderModels(products).find(item => item.slug === partsMatch[1]);
+    if (!product) return { ...base, title: copy.notFound, notFound: true, noindex: true };
+    const basePath = `/trouver-mes-pieces/${encodeURIComponent(product.slug)}`;
+    const title = locale === "fr" ? `Pièces détachées ${product.name} | Interpanco` : locale === "ar" ? `قطع غيار ${product.name} | Interpanco` : `${product.name} spare parts | Interpanco`;
+    const description = locale === "fr" ? `Demandez à Interpanco de vérifier la compatibilité et la disponibilité des pièces détachées pour ${product.name}.` : locale === "ar" ? `اطلب من إنتر بانكو التحقق من توافق قطع الغيار وتوفرها لطراز ${product.name}.` : `Ask Interpanco to check replacement-part compatibility and availability for ${product.name}.`;
+    return { ...base, title, description, canonicalPath: localizedPath(basePath, locale), ogImage: absoluteSeoImage(product.image), ogImageAlt: product.name };
+  }
   if (path.toLowerCase() === "/admin") return { ...base, title: "Private product management | Interpanco", noindex: true };
   const match = path.match(/^\/products\/([^/]+)$/i);
   if (match) {

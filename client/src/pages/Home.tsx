@@ -63,6 +63,7 @@ const catalogCopy = {
     title: "Electric scooters",
     home: "Home",
     shop: "Shop scooters",
+    parts: "Find spare parts",
     contact: "Contact",
     language: "Language",
     filters: "Filters",
@@ -133,6 +134,7 @@ const catalogCopy = {
     title: "Trottinettes électriques",
     home: "Accueil",
     shop: "Voir les trottinettes",
+    parts: "Trouver mes pièces",
     contact: "Contact",
     language: "Langue",
     filters: "Filtres",
@@ -204,6 +206,7 @@ const catalogCopy = {
     title: "سكوترات كهربائية",
     home: "الرئيسية",
     shop: "تسوّق السكوترات",
+    parts: "العثور على القطع",
     contact: "تواصل معنا",
     language: "اللغة",
     filters: "الفلاتر",
@@ -614,6 +617,7 @@ export default function Home() {
           </Link>
           <nav className="catalog-nav-links" aria-label={copy.navigation}>
             <a href="#shop">{copy.shop}</a>
+            <Link href="/trouver-mes-pieces">{copy.parts}</Link>
             <Link href="/contact">{copy.contact}</Link>
           </nav>
           <div className="catalog-nav-actions">
@@ -907,6 +911,10 @@ export default function Home() {
               {copy.shop}
               <ArrowRight size={18} />
             </a>
+            <Link href="/trouver-mes-pieces" onClick={() => setMenuOpen(false)}>
+              {copy.parts}
+              <ArrowRight size={18} />
+            </Link>
             <Link href="/contact">
               {copy.contact}
               <ArrowRight size={18} />

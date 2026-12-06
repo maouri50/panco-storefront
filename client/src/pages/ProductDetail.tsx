@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Truck,
+  Wrench,
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useManagedCatalog } from "@/hooks/useManagedCatalog";
@@ -766,6 +767,15 @@ export default function ProductDetail() {
               </li>
             ))}
           </ul>
+
+          {!/accessor|accessoire|ملحق/i.test(product.category) && !/preview\s+model|illustrative/i.test(product.tag ?? "") && <Link className="parts-product-cta" href={`/trouver-mes-pieces/${encodeURIComponent(product.slug)}`}>
+            <Wrench size={17} />
+            <span>
+              <b>{isArabic ? "ابحث عن قطع الغيار" : isFrench ? "Trouver mes pièces" : "Find spare parts"}</b>
+              <small>{isArabic ? "اسأل عن التوافق والتوفر" : isFrench ? "Vérifiez la compatibilité et la disponibilité" : "Check compatibility and availability"}</small>
+            </span>
+            <ArrowRight size={16} />
+          </Link>}
 
           <div id="product-details" className="detail-accordions">
             {(isArabic

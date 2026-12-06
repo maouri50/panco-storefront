@@ -963,3 +963,13 @@ html[dir="rtl"] .review-contact svg { transform: scaleX(-1); }
   .panco-order-summary dl { padding: 0 20px 20px; }
   .panco-order-summary dl div { gap: 12px; }
 }
+
+/* Model-specific entry into Interpanco's spare-parts finder. */
+.parts-product-cta { display: grid; grid-template-columns: 22px minmax(0, 1fr) 18px; align-items: center; gap: 12px; margin: 25px 0 30px; padding: 17px 18px; border: 1px solid #c9e1d5; background: #f0f8f4; color: #123b30; transition: background 160ms ease, border-color 160ms ease; }
+.parts-product-cta:hover { border-color: #007c75; background: #e6f5ef; }
+.parts-product-cta > svg:first-child { color: #007c75; }
+.parts-product-cta > svg:last-child { justify-self: end; color: #007c75; }
+.parts-product-cta span { display: grid; gap: 4px; }
+.parts-product-cta b { font-size: 11px; font-weight: 600; }
+.parts-product-cta small { color: #718078; font-size: 9px; line-height: 1.45; }
+html[dir="rtl"] .parts-product-cta > svg:last-child { transform: rotate(180deg); }

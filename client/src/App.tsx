@@ -10,7 +10,8 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import ProductDetail from "./pages/ProductDetail";
 import Admin from "./pages/Admin";
-import Contact from "./pages/Contact";
+import Contact from "@/pages/Contact";
+import PartsFinder from "@/pages/PartsFinder";
 import { Head } from "./components/Head";
 import WhatsAppButton from "./components/WhatsAppButton";
 import type { SeoLocale } from "@shared/seo";
@@ -35,6 +36,8 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/products/:slug" component={ProductDetail} />
+      <Route path="/trouver-mes-pieces/:slug" component={PartsFinder} />
+      <Route path="/trouver-mes-pieces" component={PartsFinder} />
       <Route path="/contact" component={Contact} />
       <Route path="/admin" component={Admin} />
       <Route path="/404" component={NotFound} />

@@ -14,7 +14,7 @@ export function normalizeSeoPath(req: Request, res: Response, next: NextFunction
     const target = (req.path.replace(/\/+$/, "") || "/").replace(/^\/\/+/, "/");
     return res.redirect(301, target + query);
   }
-  const normalized = req.path.replace(/^\/(products|contact|admin)(?=\/|$)/i, (_, segment: string) => "/" + segment.toLowerCase());
+  const normalized = req.path.replace(/^\/(products|contact|admin|trouver-mes-pieces)(?=\/|$)/i, (_, segment: string) => "/" + segment.toLowerCase());
   if (normalized !== req.path) return res.redirect(301, normalized + query);
   next();
 }
@@ -22,10 +22,13 @@ export function normalizeSeoPath(req: Request, res: Response, next: NextFunction
 export function buildSitemap(records: Awaited<ReturnType<typeof listCatalogItems>>): string {
   // No fake timestamps or starter products. The live database is the source of truth.
   const products = records.filter(product => product.published && !isIllustrativeProduct(product)).map(normalizeProductMedia);
-  const pages = [{ path: "/", images: [] as string[] }, { path: "/contact", images: [] as string[] }, ...products.map(product => ({
+  const pages = [{ path: "/", images: [] as string[] }, { path: "/contact", images: [] as string[] }, { path: "/trouver-mes-pieces", images: [] as string[] }, ...products.flatMap(product => [{
     path: `/products/${encodeURIComponent(product.slug)}`,
     images: Array.from(new Set([product.image, ...product.gallery].map(absoluteSeoImage).filter((image): image is string => Boolean(image)))),
-  }))];
+  }, ...(!/accessor|accessoire|ملحق/i.test(product.category) ? [{
+    path: `/trouver-mes-pieces/${encodeURIComponent(product.slug)}`,
+    images: [absoluteSeoImage(product.image)].filter((image): image is string => Boolean(image)),
+  }] : [])])];
   const entries = pages.flatMap(page => SEO_LOCALES.map(locale => {
     const alternatives = SEO_LOCALES.map(language => `<xhtml:link rel="alternate" hreflang="${language}" href="${escapeHtml(SITE_ORIGIN + localizedPath(page.path, language))}"/>`).join("");
     const images = page.images.map(image => `<image:image><image:loc>${escapeHtml(image)}</image:loc></image:image>`).join("");

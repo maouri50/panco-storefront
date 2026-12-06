@@ -5,33 +5,40 @@ import { trpc } from "@/lib/trpc";
 import { useLocale } from "@/contexts/LocaleContext";
 import { PancoLogo } from "@/components/PancoLogo";
 import { useManagedCatalog } from "@/hooks/useManagedCatalog";
+import { partsFinderModels } from "@shared/partsFinderModels";
 
 const contactCopy = {
-  en: { eyebrow: "Interpanco customer care", title: "Let’s make the\nright ride simple.", intro: "For a scooter question, model details, or an order inquiry, write to the Interpanco team directly.", formTitle: "Send a note", name: "Full name", email: "Email address", topic: "Topic", message: "Your message", submit: "Send to Interpanco", sent: "Message received.", sentNote: "Your note has reached the Interpanco team. We’ll help confirm the model and details you asked about.", back: "Back to scooters", priceInquiry: "Price and availability", priceMessage: (name: string) => `Please confirm the current price and availability of ${name}.`, topics: ["Order question", "Price and availability", "Model specifications", "Battery and riding care", "General inquiry"] },
-  fr: { eyebrow: "Service client Interpanco", title: "Choisissons\nle bon trajet.", intro: "Pour une question sur une trottinette, les détails d’un modèle ou une commande, écrivez directement à l’équipe Interpanco.", formTitle: "Envoyer un message", name: "Nom complet", email: "Adresse e-mail", topic: "Sujet", message: "Votre message", submit: "Envoyer à Interpanco", sent: "Message reçu.", sentNote: "Votre message est arrivé chez Interpanco. Nous vous aiderons à confirmer le modèle et les détails demandés.", back: "Retour aux trottinettes", priceInquiry: "Prix et disponibilité", priceMessage: (name: string) => `Veuillez confirmer le prix actuel et la disponibilité de ${name}.`, topics: ["Question de commande", "Prix et disponibilité", "Spécifications du modèle", "Batterie et conduite", "Demande générale"] },
-  ar: { eyebrow: "خدمة عملاء إنتر بانكو", title: "لنجعل اختيار\nالمشوار أسهل.", intro: "لسؤال عن سكوتر أو تفاصيل طراز أو طلب، اكتب مباشرة إلى فريق إنتر بانكو.", formTitle: "أرسل رسالة", name: "الاسم الكامل", email: "البريد الإلكتروني", topic: "الموضوع", message: "رسالتك", submit: "إرسال إلى إنتر بانكو", sent: "تم استلام رسالتك.", sentNote: "وصلت رسالتك إلى فريق إنتر بانكو. سنساعدك في تأكيد الطراز والتفاصيل التي تسأل عنها.", back: "العودة إلى السكوترات", priceInquiry: "السعر والتوفر", priceMessage: (name: string) => `يرجى تأكيد السعر الحالي ومدى توفر ${name}.`, topics: ["سؤال عن طلب", "السعر والتوفر", "مواصفات الطراز", "البطارية والقيادة", "استفسار عام"] },
+  en: { eyebrow: "Interpanco customer care", title: "Let’s make the\nright ride simple.", intro: "For a scooter question, model details, or an order inquiry, write to the Interpanco team directly.", formTitle: "Send a note", name: "Full name", email: "Email address", topic: "Topic", message: "Your message", submit: "Send to Interpanco", sent: "Message received.", sentNote: "Your note has reached the Interpanco team. We’ll help confirm the model and details you asked about.", back: "Back to scooters", priceInquiry: "Price and availability", priceMessage: (name: string) => `Please confirm the current price and availability of ${name}.`, partInquiry: "Spare parts and compatibility", partMessage: (part: string, name?: string) => `Please confirm whether the ${part} fits my ${name ?? "scooter"} and whether it is currently available.`, topics: ["Order question", "Price and availability", "Model specifications", "Battery and riding care", "General inquiry", "Spare parts and compatibility"] },
+  fr: { eyebrow: "Service client Interpanco", title: "Choisissons\nle bon trajet.", intro: "Pour une question sur une trottinette, les détails d’un modèle ou une commande, écrivez directement à l’équipe Interpanco.", formTitle: "Envoyer un message", name: "Nom complet", email: "Adresse e-mail", topic: "Sujet", message: "Votre message", submit: "Envoyer à Interpanco", sent: "Message reçu.", sentNote: "Votre message est arrivé chez Interpanco. Nous vous aiderons à confirmer le modèle et les détails demandés.", back: "Retour aux trottinettes", priceInquiry: "Prix et disponibilité", priceMessage: (name: string) => `Veuillez confirmer le prix actuel et la disponibilité de ${name}.`, partInquiry: "Pièces détachées et compatibilité", partMessage: (part: string, name?: string) => `Veuillez confirmer si la pièce ${part} est compatible avec ma trottinette ${name ?? ""} et si elle est actuellement disponible.`, topics: ["Question de commande", "Prix et disponibilité", "Spécifications du modèle", "Batterie et conduite", "Demande générale", "Pièces détachées et compatibilité"] },
+  ar: { eyebrow: "خدمة عملاء إنتر بانكو", title: "لنجعل اختيار\nالمشوار أسهل.", intro: "لسؤال عن سكوتر أو تفاصيل طراز أو طلب، اكتب مباشرة إلى فريق إنتر بانكو.", formTitle: "أرسل رسالة", name: "الاسم الكامل", email: "البريد الإلكتروني", topic: "الموضوع", message: "رسالتك", submit: "إرسال إلى إنتر بانكو", sent: "تم استلام رسالتك.", sentNote: "وصلت رسالتك إلى فريق إنتر بانكو. سنساعدك في تأكيد الطراز والتفاصيل التي تسأل عنها.", back: "العودة إلى السكوترات", priceInquiry: "السعر والتوفر", priceMessage: (name: string) => `يرجى تأكيد السعر الحالي ومدى توفر ${name}.`, partInquiry: "قطع الغيار والتوافق", partMessage: (part: string, name?: string) => `يرجى تأكيد توافق قطعة ${part} مع ${name ?? "السكوتر"} ومدى توفرها حالياً.`, topics: ["سؤال عن طلب", "السعر والتوفر", "مواصفات الطراز", "البطارية والقيادة", "استفسار عام", "قطع الغيار والتوافق"] },
 } as const;
 
 export default function Contact() {
   const { locale, direction } = useLocale();
   const copy = contactCopy[locale];
   const { products } = useManagedCatalog();
-  const productSlug = new URLSearchParams(useSearch()).get("product");
-  const inquiryProduct = productSlug ? products.find(product => product.slug === productSlug) : undefined;
+  const search = useSearch();
+  const query = new URLSearchParams(search);
+  const productSlug = query.get("product");
+  const partFamily = query.get("part");
+  const inquiryProduct = productSlug ? (partFamily ? partsFinderModels(products) : products).find(product => product.slug === productSlug) : undefined;
   const [sent, setSent] = useState(false);
   const [topic, setTopic] = useState<string>(copy.topics[0]);
   const [message, setMessage] = useState("");
   const submit = trpc.contact.submit.useMutation({ onSuccess: () => setSent(true) });
 
   useEffect(() => {
-    if (inquiryProduct) {
+    if (partFamily) {
+      setTopic(copy.partInquiry);
+      setMessage(copy.partMessage(partFamily, inquiryProduct?.name));
+    } else if (inquiryProduct) {
       setTopic(copy.priceInquiry);
       setMessage(copy.priceMessage(inquiryProduct.name));
     } else {
       setTopic(current => copy.topics.includes(current as never) ? current : copy.topics[0]);
       setMessage("");
     }
-  }, [copy, inquiryProduct?.slug, inquiryProduct?.name]);
+  }, [copy, inquiryProduct?.slug, inquiryProduct?.name, partFamily]);
 
   return <div className="contact-page" dir={direction}>
     <div className="contact-page__bar"><Link href="/"><ArrowLeft size={14} /> {copy.back}</Link><span>{locale === "ar" ? "الدفع عند الاستلام متاح" : locale === "fr" ? "Paiement à la livraison disponible" : "Cash on Delivery available"}</span><span>Interpanco / Contact</span></div>

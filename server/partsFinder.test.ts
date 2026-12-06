@@ -1,0 +1,137 @@
+import { describe, expect, it, vi } from "vitest";
+import { render } from "../client/src/entry-server";
+import type { SsrPrefetch } from "../client/src/ssr/prefetch";
+import { buildSitemap } from "./seoRoutes";
+import { partsFinderModels } from "../shared/partsFinderModels";
+
+function product(
+  id: number,
+  slug: string,
+  name: string,
+  category: string,
+  overrides: Record<string, unknown> = {},
+) {
+  const image = `https://images.example.com/${slug}.jpg`;
+  return {
+    id,
+    slug,
+    name,
+    category,
+    price: "Price to confirm",
+    image,
+    gallery: [image],
+    swatches: ["#222222"],
+    colors: [{ name: "Black", color: "#222222", image }],
+    description: `${name} catalog record.`,
+    highlights: ["Confirm compatibility before ordering"],
+    published: true,
+    displayOrder: id,
+    ...overrides,
+  };
+}
+
+// Deliberately place 1000W first: the root finder should choose the named 800W
+// default rather than whichever eligible product happens to be first.
+const bison1000 = product(1, "bison-gt-1000w", "BISON GT 1000W", "Electric scooter");
+const preview = product(2, "bison-gt-preview", "BISON GT Preview", "Electric scooter", {
+  tag: "Preview model",
+});
+const accessory = product(3, "charger-800w", "Bison 800W Charger", "Accessories");
+const bison800 = product(4, "bison-gt-800w", "BISON GT 800W", "Electric scooter");
+const records = [bison1000, preview, accessory, bison800];
+const announcement = {
+  enabled: true,
+  messages: ["Welcome"],
+  backgroundColor: "#18362a",
+  textColor: "#ffffff",
+  fontStyle: "mono" as const,
+  rotationSeconds: 4,
+};
+const prefetch = (): SsrPrefetch => ({
+  catalog: vi.fn(async () => records),
+  announcement: vi.fn(async () => announcement),
+});
+
+function options(html: string) {
+  return Array.from(html.matchAll(/<option\b([^>]*)>(.*?)<\/option>/g), match => ({
+    attributes: match[1] ?? "",
+    label: (match[2] ?? "").replace(/&amp;/g, "&"),
+  }));
+}
+
+describe("Parts Finder server rendering", () => {
+  it("defaults the root to BISON GT 800W when both real 800W and 1000W models exist", async () => {
+    const result = await render("/trouver-mes-pieces", prefetch());
+    const selectedOption = options(result.html).find(option => /\bselected(?:=|\s|$)/.test(option.attributes));
+
+    expect(selectedOption).toMatchObject({
+      attributes: expect.stringContaining('value="bison-gt-800w"'),
+      label: "BISON GT 800W",
+    });
+    expect(result.html).toContain("BISON GT 800W");
+    expect(result.head.notFound).not.toBe(true);
+  });
+
+  it("renders an unknown model URL as not found instead of silently showing another scooter", async () => {
+    const result = await render("/trouver-mes-pieces/not-a-catalog-model", prefetch());
+
+    expect(result.head).toMatchObject({ notFound: true, noindex: true });
+    expect(result.html).toContain("No scooter models are available right now.");
+    expect(options(result.html)).toHaveLength(0);
+    expect(result.html).not.toContain("BISON GT 800W");
+    expect(result.html).not.toContain("BISON GT 1000W");
+  });
+
+  it("offers only real scooter models, excluding preview records and catalog accessories", async () => {
+    const result = await render("/trouver-mes-pieces", prefetch());
+    const renderedOptions = options(result.html);
+
+    expect(renderedOptions.map(option => option.attributes.match(/value="([^"]*)"/)?.[1])).toEqual([
+      "bison-gt-1000w",
+      "bison-gt-800w",
+    ]);
+    expect(result.html).not.toContain("BISON GT Preview");
+    expect(result.html).not.toContain("Bison 800W Charger");
+    expect(result.html).toContain("02</b>");
+    expect(result.html).toContain("models in the Interpanco catalog");
+  });
+
+  it("renders the finder copy in the requested French and Arabic locales", async () => {
+    const french = await render("/trouver-mes-pieces?lang=fr", prefetch());
+    expect(french.html).toContain("Quelle pièce voulez-vous remplacer ?");
+    expect(french.html).toContain("Votre modèle de trottinette");
+    expect(french.html).toContain('dir="ltr"');
+    expect(french.head.locale).toBe("fr");
+
+    const arabic = await render("/trouver-mes-pieces?lang=ar", prefetch());
+    expect(arabic.html).toContain("أين تحتاج إلى قطعة؟");
+    expect(arabic.html).toContain('dir="rtl"');
+    expect(arabic.head.locale).toBe("ar");
+  });
+  it("keeps no-database previews useful with verified model/photos but no stock or prices", async () => {
+    const models = partsFinderModels([preview]);
+    expect(models.map(model => model.slug)).toEqual(["bison-gt-800w", "bison-gt-1000w"]);
+    expect(models[0]).not.toHaveProperty("price");
+    const result = await render("/trouver-mes-pieces/bison-gt-800w?lang=fr", { ...prefetch(), catalog: async () => [] });
+    expect(result.html).toContain("Bison GT 800W");
+    expect(result.html).toContain("bison800-maroc");
+    expect(result.head.notFound).not.toBe(true);
+  });
+  it("keeps accessory products in the sitemap but never generates accessory finder URLs", () => {
+    const sitemap = buildSitemap(records);
+    expect(sitemap).toContain("/products/charger-800w");
+    expect(sitemap).not.toContain("/trouver-mes-pieces/charger-800w");
+    expect(sitemap).toContain("/trouver-mes-pieces/bison-gt-800w");
+  });
+  it("shows a product finder entry only for real scooters", async () => {
+    const scooter = await render("/products/bison-gt-800w", prefetch());
+    const accessoryPage = await render("/products/charger-800w", prefetch());
+    expect(scooter.html).toContain('class="parts-product-cta"');
+    expect(accessoryPage.html).not.toContain('class="parts-product-cta"');
+  });
+  it("does not crash on an unknown percent-containing URL", async () => {
+    const result = await render("/trouver-mes-pieces/%25", prefetch());
+    expect(result.head.notFound).toBe(true);
+    expect(options(result.html)).toHaveLength(0);
+  });
+});
