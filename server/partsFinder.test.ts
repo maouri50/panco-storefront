@@ -3,6 +3,7 @@ import { render } from "../client/src/entry-server";
 import type { SsrPrefetch } from "../client/src/ssr/prefetch";
 import { buildSitemap } from "./seoRoutes";
 import { partsFinderModels } from "../shared/partsFinderModels";
+import { BISON_REFERENCE_PARTS, BISON_REFERENCE_PHOTO } from "../shared/bisonReferenceParts";
 
 function product(
   id: number,
@@ -91,7 +92,7 @@ describe("Parts Finder server rendering", () => {
       "bison-gt-800w",
     ]);
     expect(result.html).not.toContain("BISON GT Preview");
-    expect(result.html).not.toContain("Bison 800W Charger");
+    expect(renderedOptions.some(option => option.label.includes("Charger"))).toBe(false);
     expect(result.html).toContain("02</b>");
     expect(result.html).toContain("models in the Interpanco catalog");
   });
@@ -114,8 +115,22 @@ describe("Parts Finder server rendering", () => {
     expect(models[0]).not.toHaveProperty("price");
     const result = await render("/trouver-mes-pieces/bison-gt-800w?lang=fr", { ...prefetch(), catalog: async () => [] });
     expect(result.html).toContain("Bison GT 800W");
-    expect(result.html).toContain("bison800-maroc");
+    expect(result.html).toContain(BISON_REFERENCE_PHOTO);
     expect(result.head.notFound).not.toBe(true);
+  });
+  it("renders 30 labelled visual reference cards only on the 800W Bison page without inventory claims", async () => {
+    const result = await render("/trouver-mes-pieces/bison-gt-800w", prefetch());
+    expect(BISON_REFERENCE_PARTS).toHaveLength(30);
+    expect((result.html.match(/class="parts-reference-card"/g) ?? [])).toHaveLength(30);
+    expect(result.html).toContain("Reference photo catalogue, not Interpanco stock.");
+    expect(result.html).toContain("Ask about this part");
+    expect(result.html).not.toContain("In stock");
+  });
+  it("does not assign the 800W visual-reference catalogue to the 1000W model", async () => {
+    const result = await render("/trouver-mes-pieces/bison-gt-1000w", prefetch());
+    expect(result.html).toContain("BISON GT 1000W");
+    expect(result.html).not.toContain("parts-reference-card");
+    expect(result.html).not.toContain(BISON_REFERENCE_PHOTO);
   });
   it("keeps accessory products in the sitemap but never generates accessory finder URLs", () => {
     const sitemap = buildSitemap(records);

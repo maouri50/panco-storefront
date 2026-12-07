@@ -1804,44 +1804,6 @@ var catalogCopy = {
     unit: "\u0633\u0639\u0631 \u0627\u0644\u0648\u062D\u062F\u0629"
   }
 };
-var homepagePartsCopy = {
-  en: {
-    eyebrow: "PARTS \xB7 COMPATIBILITY \xB7 INTERPANCO",
-    title: "The right part.",
-    titleAccent: "For your scooter.",
-    intro: "Choose your Bison model, explore the scooter by zone, and ask our team to confirm the right part.",
-    find: "Find my parts",
-    browse: "Shop scooters",
-    models: "Bison models",
-    zones: "search zones",
-    chooseModel: "Choose a Bison model",
-    photo: "Product photo"
-  },
-  fr: {
-    eyebrow: "PI\xC8CES \xB7 COMPATIBILIT\xC9 \xB7 INTERPANCO",
-    title: "La bonne pi\xE8ce.",
-    titleAccent: "Pour votre trottinette.",
-    intro: "Choisissez votre Bison, explorez les zones de la trottinette et demandez \xE0 notre \xE9quipe de confirmer la pi\xE8ce.",
-    find: "Trouver mes pi\xE8ces",
-    browse: "Voir les trottinettes",
-    models: "mod\xE8les Bison",
-    zones: "zones de recherche",
-    chooseModel: "Choisir un mod\xE8le Bison",
-    photo: "Photo du produit"
-  },
-  ar: {
-    eyebrow: "\u0642\u0637\u0639 \u0627\u0644\u063A\u064A\u0627\u0631 \xB7 \u0627\u0644\u062A\u0648\u0627\u0641\u0642 \xB7 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
-    title: "\u0627\u0644\u0642\u0637\u0639\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629.",
-    titleAccent: "\u0644\u0633\u0643\u0648\u062A\u0631\u0643.",
-    intro: "\u0627\u062E\u062A\u0631 \u0637\u0631\u0627\u0632 Bison\u060C \u0648\u0627\u0633\u062A\u0643\u0634\u0641 \u0645\u0646\u0627\u0637\u0642 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u060C \u062B\u0645 \u0627\u0637\u0644\u0628 \u0645\u0646 \u0641\u0631\u064A\u0642\u0646\u0627 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0642\u0637\u0639\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629.",
-    find: "\u0627\u0639\u062B\u0631 \u0639\u0644\u0649 \u0642\u0637\u0639\u062A\u064A",
-    browse: "\u062A\u0633\u0648\u0651\u0642 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A",
-    models: "\u0637\u0631\u0627\u0632\u0627\u062A Bison",
-    zones: "\u0645\u0646\u0627\u0637\u0642 \u0627\u0644\u0628\u062D\u062B",
-    chooseModel: "\u0627\u062E\u062A\u0631 \u0637\u0631\u0627\u0632 Bison",
-    photo: "\u0635\u0648\u0631\u0629 \u0627\u0644\u0645\u0646\u062A\u062C"
-  }
-};
 function storedValue(key) {
   try {
     return JSON.parse(localStorage.getItem(key) ?? "null");
@@ -1857,15 +1819,6 @@ function Home() {
   const localizedProducts = products.map(
     (product) => localizeProduct(product, locale)
   );
-  const homepageParts = homepagePartsCopy[locale];
-  const catalogBisonModels = products.filter((product) => /bison/i.test(`${product.name} ${product.slug}`) && /(?:800|1000)\s*w?/i.test(`${product.name} ${product.slug}`) && !/accessor|accessoire|ملحق/i.test(product.category)).map(({ slug, name, image, gallery }) => ({ slug, name, image, gallery }));
-  const bisonModels = catalogBisonModels.length ? catalogBisonModels : BISON_MODEL_REFERENCES;
-  const [homepageBisonSlug, setHomepageBisonSlug] = useState("");
-  const [homepagePhotoIndex, setHomepagePhotoIndex] = useState(0);
-  const homepageBison = bisonModels.find((model) => model.slug === homepageBisonSlug) ?? bisonModels.find((model) => /800/i.test(`${model.slug} ${model.name}`)) ?? bisonModels[0];
-  const homepagePhotos = homepageBison ? Array.from(new Set([homepageBison.image, ..."gallery" in homepageBison ? homepageBison.gallery : []].filter(Boolean))).slice(0, 3) : [];
-  const homepagePhoto = homepagePhotos[homepagePhotoIndex] ?? homepageBison?.image ?? "";
-  const homepageFinderHref = homepageBison ? `/trouver-mes-pieces/${encodeURIComponent(homepageBison.slug)}?lang=${locale}` : "/trouver-mes-pieces";
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [minPrice, setMinPrice] = useState("");
@@ -2210,57 +2163,6 @@ function Home() {
       ] })
     ] }),
     /* @__PURE__ */ jsxs("main", { id: "top", children: [
-      homepageBison && /* @__PURE__ */ jsxs("section", { className: "catalog-parts-hero", "aria-labelledby": "catalog-parts-hero-title", children: [
-        /* @__PURE__ */ jsxs("div", { className: "catalog-parts-hero__copy", children: [
-          /* @__PURE__ */ jsxs("p", { className: "catalog-parts-hero__eyebrow", children: [
-            /* @__PURE__ */ jsx("span", {}),
-            homepageParts.eyebrow
-          ] }),
-          /* @__PURE__ */ jsxs("h2", { id: "catalog-parts-hero-title", children: [
-            homepageParts.title,
-            /* @__PURE__ */ jsx("em", { children: homepageParts.titleAccent })
-          ] }),
-          /* @__PURE__ */ jsx("p", { className: "catalog-parts-hero__intro", children: homepageParts.intro }),
-          /* @__PURE__ */ jsxs("div", { className: "catalog-parts-hero__actions", children: [
-            /* @__PURE__ */ jsxs(Link, { className: "catalog-parts-hero__primary", href: homepageFinderHref, children: [
-              homepageParts.find,
-              /* @__PURE__ */ jsx(ArrowRight, { size: 17 })
-            ] }),
-            /* @__PURE__ */ jsx("a", { className: "catalog-parts-hero__secondary", href: "#shop", children: homepageParts.browse })
-          ] }),
-          /* @__PURE__ */ jsxs("div", { className: "catalog-parts-hero__proof", children: [
-            /* @__PURE__ */ jsxs("span", { children: [
-              /* @__PURE__ */ jsx("b", { children: String(bisonModels.length).padStart(2, "0") }),
-              /* @__PURE__ */ jsx("small", { children: homepageParts.models })
-            ] }),
-            /* @__PURE__ */ jsx("i", {}),
-            /* @__PURE__ */ jsxs("span", { children: [
-              /* @__PURE__ */ jsx("b", { children: "06" }),
-              /* @__PURE__ */ jsx("small", { children: homepageParts.zones })
-            ] })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxs("div", { className: "catalog-parts-hero__visual", children: [
-          /* @__PURE__ */ jsx("div", { className: "catalog-parts-hero__disc", "aria-hidden": "true" }),
-          /* @__PURE__ */ jsx("div", { className: "catalog-parts-hero__photo-stage", children: /* @__PURE__ */ jsx("img", { src: homepagePhoto, alt: homepageBison.name, fetchPriority: "high" }) }),
-          /* @__PURE__ */ jsxs(Link, { className: "catalog-parts-orbit", href: homepageFinderHref, "aria-label": `${homepageParts.find} \u2014 ${homepageBison.name}`, children: [
-            /* @__PURE__ */ jsx("span", { className: "catalog-parts-orbit__ring", "aria-hidden": "true" }),
-            /* @__PURE__ */ jsxs("span", { className: "catalog-parts-orbit__center", children: [
-              /* @__PURE__ */ jsx("small", { children: homepageParts.find }),
-              /* @__PURE__ */ jsx(ArrowRight, { size: 19 })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsx("div", { className: "catalog-parts-hero__models", role: "group", "aria-label": homepageParts.chooseModel, children: bisonModels.map((model) => /* @__PURE__ */ jsxs("button", { type: "button", "aria-pressed": homepageBison.slug === model.slug, onClick: () => {
-            setHomepageBisonSlug(model.slug);
-            setHomepagePhotoIndex(0);
-          }, children: [
-            /* @__PURE__ */ jsx("img", { src: model.image, alt: "", loading: "lazy" }),
-            /* @__PURE__ */ jsx("span", { children: model.name }),
-            /* @__PURE__ */ jsx(ArrowRight, { size: 14 })
-          ] }, model.slug)) }),
-          homepagePhotos.length > 1 && /* @__PURE__ */ jsx("div", { className: "catalog-parts-hero__gallery", role: "group", "aria-label": `${homepageBison.name} \xB7 ${homepageParts.photo}`, children: homepagePhotos.map((photo, index2) => /* @__PURE__ */ jsx("button", { type: "button", "aria-label": `${homepageParts.photo} ${index2 + 1}`, "aria-pressed": homepagePhotoIndex === index2, onClick: () => setHomepagePhotoIndex(index2), children: /* @__PURE__ */ jsx("img", { src: photo, alt: "", loading: "lazy" }) }, photo)) })
-        ] })
-      ] }),
       /* @__PURE__ */ jsxs("section", { className: "catalog-heading", children: [
         /* @__PURE__ */ jsxs("nav", { "aria-label": "Breadcrumb", children: [
           /* @__PURE__ */ jsx(Link, { href: "/", children: copy2.home }),
@@ -5464,24 +5366,237 @@ function WhatsAppButton() {
     }
   );
 }
+var BISON_REFERENCE_PHOTO = "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/EJkqsUGYtPuAxksd.jpg";
+var BISON_REFERENCE_PARTS = [
+  {
+    "id": "roue-avant-complete-ecoxtrem-bison",
+    "name": "Roue avant compl\xE8te Ecoxtrem Bison \u2014 jante 3 branches, pneu 85/65-6,5 mont\xE9",
+    "family": "wheels",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/uAYqamVIKQlerCSO.webp",
+    "sourceUrl": "https://lupeo.fr/produit/roue-avant-complete-ecoxtrem-bison/"
+  },
+  {
+    "id": "levier-de-frein-sonnette-ecoxtrem-bison",
+    "name": "Levier de frein \xE0 sonnette Ecoxtrem Bison \u2014 161 mm, connecteur plat 2 broches",
+    "family": "brakes",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/jpVKDnJIPrFCxoHZ.webp",
+    "sourceUrl": "https://lupeo.fr/produit/levier-de-frein-sonnette-ecoxtrem-bison/"
+  },
+  {
+    "id": "levier-de-frein-ecoxtrem-bison",
+    "name": "Levier de frein Ecoxtrem Bison \u2014 175 mm, tendeur et capteur, connecteur rond \xE9tanche",
+    "family": "brakes",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/BbgYlrlUmqAaaeYr.webp",
+    "sourceUrl": "https://lupeo.fr/produit/levier-de-frein-ecoxtrem-bison/"
+  },
+  {
+    "id": "bras-de-fourche-ecoxtrem-bison",
+    "name": "Bras de fourche Ecoxtrem Bison \u2014 gauche, droit ou la paire, 345 mm",
+    "family": "suspension",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/MGsTMFxlcDWJyOrc.webp",
+    "sourceUrl": "https://lupeo.fr/produit/bras-de-fourche-ecoxtrem-bison/"
+  },
+  {
+    "id": "amortisseurs-avant-ecoxtrem-bison-rouges",
+    "name": "Amortisseurs avant Ecoxtrem Bison rouges \u2014 la paire, entraxe 127 mm",
+    "family": "suspension",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/PHXNJcwnknkPOSiV.webp",
+    "sourceUrl": "https://lupeo.fr/produit/amortisseurs-avant-ecoxtrem-bison-rouges/"
+  },
+  {
+    "id": "amortisseurs-avant-ecoxtrem-bison-bleus",
+    "name": "Amortisseurs avant Ecoxtrem Bison bleus \u2014 la paire, entraxe 127 mm",
+    "family": "suspension",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/BrXgPVZJWtpBOzgE.webp",
+    "sourceUrl": "https://lupeo.fr/produit/amortisseurs-avant-ecoxtrem-bison-bleus/"
+  },
+  {
+    "id": "tringle-garde-boue-ecoxtrem-bison",
+    "name": "Tringle de garde-boue Ecoxtrem Bison \u2014 arceau 160 mm, bague et collier fournis",
+    "family": "bodywork",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/UbVIjPgaqIvqeoWQ.webp",
+    "sourceUrl": "https://lupeo.fr/produit/tringle-garde-boue-ecoxtrem-bison/"
+  },
+  {
+    "id": "support-garde-boue-avant-droit-ecoxtrem-bison",
+    "name": "Support de garde-boue avant droit Ecoxtrem Bison \u2014 148 mm, entraxe 27 mm",
+    "family": "bodywork",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/jiifWdGUhXNYcdlP.webp",
+    "sourceUrl": "https://lupeo.fr/produit/support-garde-boue-avant-droit-ecoxtrem-bison/"
+  },
+  {
+    "id": "support-garde-boue-avant-gauche-ecoxtrem-bison",
+    "name": "Support de garde-boue avant gauche Ecoxtrem Bison \u2014 148 mm, entraxe 27 mm",
+    "family": "bodywork",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/EHpRgPnobNnlmFLY.webp",
+    "sourceUrl": "https://lupeo.fr/produit/support-garde-boue-avant-gauche-ecoxtrem-bison/"
+  },
+  {
+    "id": "garde-boue-avant-ecoxtrem-bison",
+    "name": "Garde-boue avant Ecoxtrem Bison \u2014 carter court, visserie inox fournie",
+    "family": "bodywork",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/ZUVtwEVEZhktZQIT.webp",
+    "sourceUrl": "https://lupeo.fr/produit/garde-boue-avant-ecoxtrem-bison/"
+  },
+  {
+    "id": "garde-boue-arriere-ecoxtrem-bison",
+    "name": "Garde-boue arri\xE8re Ecoxtrem Bison \u2014 carter large avec logement de feu",
+    "family": "bodywork",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/moNGAFWozxDivUDI.webp",
+    "sourceUrl": "https://lupeo.fr/produit/garde-boue-arriere-ecoxtrem-bison/"
+  },
+  {
+    "id": "bequille-ecoxtrem-bison",
+    "name": "B\xE9quille Ecoxtrem Bison \u2014 150 mm, ressort de rappel et visserie inox",
+    "family": "frame",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/squYcmNhYmVbxbpY.webp",
+    "sourceUrl": "https://lupeo.fr/produit/bequille-ecoxtrem-bison/"
+  },
+  {
+    "id": "chape-de-pliage-ecoxtrem-bison",
+    "name": "Chape de pliage Ecoxtrem Bison \u2014 pi\xE8ce de fixation du m\xE2t, deux per\xE7ages",
+    "family": "frame",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/RWXqxoshxzLNhjLw.webp",
+    "sourceUrl": "https://lupeo.fr/produit/chape-de-pliage-ecoxtrem-bison/"
+  },
+  {
+    "id": "levier-blocage-pliage-ecoxtrem-bison",
+    "name": "Levier de blocage du pliage Ecoxtrem Bison \u2014 143 mm, anneau rouge, ressort et platine",
+    "family": "frame",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/GvpMxwpFhYMoKJQH.webp",
+    "sourceUrl": "https://lupeo.fr/produit/levier-blocage-pliage-ecoxtrem-bison/"
+  },
+  {
+    "id": "jeu-de-direction-ecoxtrem-bison",
+    "name": "Jeu de direction Ecoxtrem Bison \u2014 cuvette, roulement et bague",
+    "family": "frame",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/QwoAzvrWEdUYbKRG.webp",
+    "sourceUrl": "https://lupeo.fr/produit/jeu-de-direction-ecoxtrem-bison/"
+  },
+  {
+    "id": "pivot-de-direction-ecoxtrem-bison",
+    "name": "Pivot de direction Ecoxtrem Bison \u2014 tube filet\xE9 150 mm, \xD8 30 mm",
+    "family": "frame",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/YkFKDQpObryvUnAv.webp",
+    "sourceUrl": "https://lupeo.fr/produit/pivot-de-direction-ecoxtrem-bison/"
+  },
+  {
+    "id": "bloc-de-pliage-ecoxtrem-bison",
+    "name": "Bloc de pliage Ecoxtrem Bison \u2014 cartouche de direction compl\xE8te, axe et visserie fournis",
+    "family": "frame",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/wAYQIUSVrqpPPSly.webp",
+    "sourceUrl": "https://lupeo.fr/produit/bloc-de-pliage-ecoxtrem-bison/"
+  },
+  {
+    "id": "mat-ecoxtrem-bison",
+    "name": "M\xE2t Ecoxtrem Bison \u2014 colonne de direction 69 cm, charni\xE8re soud\xE9e, livr\xE9 nu",
+    "family": "frame",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/dyJSgTxKacMfSmzo.webp",
+    "sourceUrl": "https://lupeo.fr/produit/mat-ecoxtrem-bison/"
+  },
+  {
+    "id": "batterie-ecoxtrem-bison-48v-13ah",
+    "name": "Batterie Ecoxtrem Bison \u2014 48 V 13 Ah, 624 Wh, bo\xEEtier 385 mm, connecteur XT60",
+    "family": "battery",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/PlLJgSRwqVkDqJqw.webp",
+    "sourceUrl": "https://lupeo.fr/produit/batterie-ecoxtrem-bison-48v-13ah/"
+  },
+  {
+    "id": "faisceau-communication-ecoxtrem-bison",
+    "name": "Faisceau de communication Ecoxtrem Bison \u2014 162 cm, quatre prises \xE9tanches",
+    "family": "wiring",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/EBGqwwIGwhPByrAZ.webp",
+    "sourceUrl": "https://lupeo.fr/produit/faisceau-communication-ecoxtrem-bison/"
+  },
+  {
+    "id": "controleur-ecoxtrem-bison-48v-18a",
+    "name": "Contr\xF4leur Ecoxtrem Bison \u2014 48 V 18 A, pilotage FOC, coupure basse \xE0 38 V",
+    "family": "controller",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/eoLuyKxUHPZFUUYZ.webp",
+    "sourceUrl": "https://lupeo.fr/produit/controleur-ecoxtrem-bison-48v-18a/"
+  },
+  {
+    "id": "moteur-roue-arriere-ecoxtrem-bison",
+    "name": "Moteur-roue arri\xE8re Ecoxtrem Bison 800 W 48 V",
+    "family": "motor",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/gIjtceovSZMtSEOu.webp",
+    "sourceUrl": "https://lupeo.fr/produit/moteur-roue-arriere-ecoxtrem-bison/"
+  },
+  {
+    "id": "levier-frein-ecran-lcd-ecoxtrem-bison",
+    "name": "Levier de frein \xE0 \xE9cran LCD Ecoxtrem Bison \u2014 165 mm, commodo int\xE9gr\xE9, collier 22 mm",
+    "family": "display",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/SaqLjEVVjjGnzFYR.webp",
+    "sourceUrl": "https://lupeo.fr/produit/levier-frein-ecran-lcd-ecoxtrem-bison/"
+  },
+  {
+    "id": "poignees-ecoxtrem-bison",
+    "name": "Poign\xE9es Ecoxtrem Bison \u2014 la paire, caoutchouc nervur\xE9 \xE0 bague de serrage",
+    "family": "handlebar",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/qTWaIkTyKQKXcVAa.webp",
+    "sourceUrl": "https://lupeo.fr/produit/poignees-ecoxtrem-bison/"
+  },
+  {
+    "id": "contacteur-a-cle-ecoxtrem-bison",
+    "name": "Contacteur \xE0 cl\xE9 Ecoxtrem Bison \u2014 barillet, deux cl\xE9s et connecteur \xE9tanche",
+    "family": "handlebar",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/aomrvCaNPueKjctd.webp",
+    "sourceUrl": "https://lupeo.fr/produit/contacteur-a-cle-ecoxtrem-bison/"
+  },
+  {
+    "id": "gachette-accelerateur-ecoxtrem-bison",
+    "name": "G\xE2chette d'acc\xE9l\xE9rateur Ecoxtrem Bison \u2014 collier 23 mm, connecteur \xE9tanche 3 broches",
+    "family": "handlebar",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/TzLhKmJFOaTEPdkz.webp",
+    "sourceUrl": "https://lupeo.fr/produit/gachette-accelerateur-ecoxtrem-bison/"
+  },
+  {
+    "id": "bandeau-lumineux-ecoxtrem-bison",
+    "name": "Bandeau lumineux Ecoxtrem Bison \u2014 ruban souple rouge 40 cm, 50 \xE0 72 V",
+    "family": "lights",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/zJOZtPQvKajXDYVO.webp",
+    "sourceUrl": "https://lupeo.fr/produit/bandeau-lumineux-ecoxtrem-bison/"
+  },
+  {
+    "id": "feu-arriere-ecoxtrem-bison",
+    "name": "Feu arri\xE8re Ecoxtrem Bison \u2014 catadioptre lumineux, c\xE2ble 43 cm, 5 \xE0 72 V",
+    "family": "lights",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/ByevYGDYgEvGvWEi.webp",
+    "sourceUrl": "https://lupeo.fr/produit/feu-arriere-ecoxtrem-bison/"
+  },
+  {
+    "id": "phare-avant-double-ecoxtrem-bison",
+    "name": "Phare avant double Ecoxtrem Bison \u2014 deux optiques orientables, c\xE2ble 90 cm",
+    "family": "lights",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/cbhahMEUqEZdQOML.webp",
+    "sourceUrl": "https://lupeo.fr/produit/phare-avant-double-ecoxtrem-bison/"
+  },
+  {
+    "id": "reflecteur-ecoxtrem-bison",
+    "name": "R\xE9flecteur Ecoxtrem Bison \u2014 catadioptre orange \xD8 44 mm, tige et \xE9crou fournis",
+    "family": "lights",
+    "image": "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/lHFvxsTwAAEgeQGi.webp",
+    "sourceUrl": "https://lupeo.fr/produit/reflecteur-ecoxtrem-bison/"
+  }
+];
 var zones = [
-  { id: "rolling", icon: CircleDot, en: "Wheels & suspension", fr: "Roues et suspension", ar: "\u0627\u0644\u0639\u062C\u0644\u0627\u062A \u0648\u0627\u0644\u062A\u0639\u0644\u064A\u0642" },
-  { id: "braking", icon: ShieldCheck, en: "Braking & safety", fr: "Freinage et s\xE9curit\xE9", ar: "\u0627\u0644\u0641\u0631\u0627\u0645\u0644 \u0648\u0627\u0644\u0633\u0644\u0627\u0645\u0629" },
-  { id: "frame", icon: Wrench, en: "Frame & bodywork", fr: "Ch\xE2ssis et carrosserie", ar: "\u0627\u0644\u0647\u064A\u0643\u0644 \u0648\u0627\u0644\u063A\u0637\u0627\u0621" },
-  { id: "electrical", icon: Bolt, en: "Electrical system", fr: "Syst\xE8me \xE9lectrique", ar: "\u0627\u0644\u0646\u0638\u0627\u0645 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A" },
+  { id: "rolling", icon: CircleDot, en: "Tires & wheels", fr: "Pneus & roues", ar: "\u0627\u0644\u0625\u0637\u0627\u0631\u0627\u062A \u0648\u0627\u0644\u0639\u062C\u0644\u0627\u062A" },
+  { id: "braking", icon: ShieldCheck, en: "Brakes & suspension", fr: "Freinage & suspensions", ar: "\u0627\u0644\u0641\u0631\u0627\u0645\u0644 \u0648\u0627\u0644\u062A\u0639\u0644\u064A\u0642" },
+  { id: "frame", icon: Wrench, en: "Steering & folding", fr: "Direction & pliage", ar: "\u0627\u0644\u062A\u0648\u062C\u064A\u0647 \u0648\u0627\u0644\u0637\u064A" },
+  { id: "electrical", icon: Bolt, en: "Battery & controller", fr: "Batterie & contr\xF4leur", ar: "\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0648\u062D\u062F\u0629 \u0627\u0644\u062A\u062D\u0643\u0645" },
   { id: "controls", icon: Gauge, en: "Controls & display", fr: "Commandes et \xE9cran", ar: "\u0623\u062F\u0648\u0627\u062A \u0627\u0644\u062A\u062D\u0643\u0645 \u0648\u0627\u0644\u0634\u0627\u0634\u0629" },
   { id: "lighting", icon: Lightbulb, en: "Lighting & visibility", fr: "\xC9clairage et visibilit\xE9", ar: "\u0627\u0644\u0625\u0636\u0627\u0621\u0629 \u0648\u0627\u0644\u0631\u0624\u064A\u0629" }
 ];
 var families = [
-  { id: "tires", zone: "rolling", icon: CircleDot, en: "Tires & inner tubes", fr: "Pneus et chambres \xE0 air", ar: "\u0627\u0644\u0625\u0637\u0627\u0631\u0627\u062A \u0648\u0627\u0644\u0623\u0646\u0627\u0628\u064A\u0628 \u0627\u0644\u062F\u0627\u062E\u0644\u064A\u0629" },
-  { id: "wheels", zone: "rolling", icon: CircleDot, en: "Wheels & hubs", fr: "Roues et moyeux", ar: "\u0627\u0644\u0639\u062C\u0644\u0627\u062A \u0648\u0627\u0644\u0645\u062D\u0627\u0648\u0631" },
-  { id: "suspension", zone: "rolling", icon: Cog, en: "Suspension", fr: "Suspension", ar: "\u0646\u0638\u0627\u0645 \u0627\u0644\u062A\u0639\u0644\u064A\u0642" },
-  { id: "brakes", zone: "braking", icon: ShieldCheck, en: "Brakes & discs", fr: "Freins et disques", ar: "\u0627\u0644\u0641\u0631\u0627\u0645\u0644 \u0648\u0627\u0644\u0623\u0642\u0631\u0627\u0635" },
-  { id: "frame", zone: "frame", icon: Wrench, en: "Frame & folding parts", fr: "Ch\xE2ssis et m\xE9canisme de pliage", ar: "\u0627\u0644\u0647\u064A\u0643\u0644 \u0648\u0623\u062C\u0632\u0627\u0621 \u0627\u0644\u0637\u064A" },
-  { id: "bodywork", zone: "frame", icon: PackageSearch, en: "Bodywork & covers", fr: "Carrosserie et caches", ar: "\u0627\u0644\u063A\u0637\u0627\u0621 \u0648\u0623\u062C\u0632\u0627\u0621 \u0627\u0644\u0647\u064A\u0643\u0644" },
-  { id: "battery", zone: "electrical", icon: BatteryCharging, en: "Battery & charger", fr: "Batterie et chargeur", ar: "\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0634\u0627\u062D\u0646" },
+  { id: "wheels", zone: "rolling", icon: CircleDot, en: "Wheels & rims", fr: "Roues & jantes", ar: "\u0627\u0644\u0639\u062C\u0644\u0627\u062A \u0648\u0627\u0644\u062C\u0646\u0648\u0637" },
+  { id: "brakes", zone: "braking", icon: ShieldCheck, en: "Brakes", fr: "Freins", ar: "\u0627\u0644\u0641\u0631\u0627\u0645\u0644" },
+  { id: "suspension", zone: "braking", icon: Cog, en: "Suspension & shock absorbers", fr: "Suspensions & amortisseurs", ar: "\u0627\u0644\u062A\u0639\u0644\u064A\u0642 \u0648\u0645\u0645\u062A\u0635\u0627\u062A \u0627\u0644\u0635\u062F\u0645\u0627\u062A" },
+  { id: "bodywork", zone: "frame", icon: PackageSearch, en: "Bodywork & plastics", fr: "Carrosserie & plastiques", ar: "\u0627\u0644\u063A\u0637\u0627\u0621 \u0648\u0627\u0644\u0623\u062C\u0632\u0627\u0621 \u0627\u0644\u0628\u0644\u0627\u0633\u062A\u064A\u0643\u064A\u0629" },
+  { id: "frame", zone: "frame", icon: Wrench, en: "Folding & frame", fr: "Pliage & ch\xE2ssis", ar: "\u0627\u0644\u0637\u064A \u0648\u0627\u0644\u0647\u064A\u0643\u0644" },
+  { id: "battery", zone: "electrical", icon: BatteryCharging, en: "Batteries", fr: "Batteries", ar: "\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0627\u062A" },
   { id: "wiring", zone: "electrical", icon: Cable, en: "Wiring & connectors", fr: "C\xE2blage et connecteurs", ar: "\u0627\u0644\u0623\u0633\u0644\u0627\u0643 \u0648\u0627\u0644\u0645\u0648\u0635\u0644\u0627\u062A" },
-  { id: "controller", zone: "electrical", icon: Cpu, en: "Controller & motor", fr: "Contr\xF4leur et moteur", ar: "\u0648\u062D\u062F\u0629 \u0627\u0644\u062A\u062D\u0643\u0645 \u0648\u0627\u0644\u0645\u062D\u0631\u0643" },
+  { id: "controller", zone: "electrical", icon: Cpu, en: "Controllers", fr: "Contr\xF4leurs", ar: "\u0648\u062D\u062F\u0627\u062A \u0627\u0644\u062A\u062D\u0643\u0645" },
+  { id: "motor", zone: "electrical", icon: Cog, en: "Motors", fr: "Moteurs", ar: "\u0627\u0644\u0645\u062D\u0631\u0643\u0627\u062A" },
   { id: "display", zone: "controls", icon: Gauge, en: "Display & dashboard", fr: "\xC9cran et tableau de bord", ar: "\u0627\u0644\u0634\u0627\u0634\u0629 \u0648\u0644\u0648\u062D\u0629 \u0627\u0644\u0642\u064A\u0627\u062F\u0629" },
   { id: "handlebar", zone: "controls", icon: Cog, en: "Handlebar & switches", fr: "Guidon et commandes", ar: "\u0627\u0644\u0645\u0642\u0648\u062F \u0648\u0623\u0632\u0631\u0627\u0631 \u0627\u0644\u062A\u062D\u0643\u0645" },
   { id: "lights", zone: "lighting", icon: Lightbulb, en: "Lights & reflectors", fr: "Feux et r\xE9flecteurs", ar: "\u0627\u0644\u0623\u0636\u0648\u0627\u0621 \u0648\u0627\u0644\u0639\u0627\u0643\u0633\u0627\u062A" }
@@ -5606,19 +5721,29 @@ function PartsFinder() {
   const selectedProduct = (routeSlug ? availableModels.find((item) => item.slug === routeSlug) : defaultProduct) ?? defaultProduct;
   const unknownModel = Boolean(routeSlug && !availableModels.some((item) => item.slug === routeSlug));
   const localizedProduct = selectedProduct;
+  const isBisonReference = selectedProduct?.slug === "bison-gt-800w";
+  const modelPhoto = isBisonReference ? BISON_REFERENCE_PHOTO : selectedProduct?.image;
+  const accessories = products.filter((item) => /accessor|accessoire|ملحق/i.test(item.category) && !/preview|illustrative/i.test(item.tag ?? ""));
   const [zoneId, setZoneId] = useState("rolling");
-  const [familyId, setFamilyId] = useState("tires");
-  const [showAllFamilies, setShowAllFamilies] = useState(false);
+  const [familyId, setFamilyId] = useState("wheels");
+  const [showAllFamilies, setShowAllFamilies] = useState(true);
+  const [referenceFilter, setReferenceFilter] = useState(null);
   const activeZone = zones.find((zone) => zone.id === zoneId) ?? zones[0];
   const visibleFamilies = showAllFamilies ? families : families.filter((family) => family.zone === zoneId);
   const activeFamily = visibleFamilies.find((family) => family.id === familyId) ?? visibleFamilies[0] ?? families[0];
+  const referenceParts = BISON_REFERENCE_PARTS.filter((part) => !referenceFilter || (referenceFilter.startsWith("zone:") ? families.find((family) => family.id === part.family)?.zone === referenceFilter.slice(5) : part.family === referenceFilter));
   const setZone = (id) => {
     setZoneId(id);
     setShowAllFamilies(false);
+    setReferenceFilter(`zone:${id}`);
     const nextFamily = families.find((family) => family.zone === id);
     if (nextFamily) setFamilyId(nextFamily.id);
   };
-  const selectModel = (slug) => navigate(`${productPath(slug)}?lang=${locale}`);
+  const selectModel = (slug) => {
+    setReferenceFilter(null);
+    setShowAllFamilies(true);
+    navigate(`${productPath(slug)}?lang=${locale}`);
+  };
   const isFinderRoot = location === "/trouver-mes-pieces";
   const modelCount = availableModels.length;
   if (unknownModel || !selectedProduct || !localizedProduct) return /* @__PURE__ */ jsxs("main", { className: "parts-page parts-page--empty", dir: direction, children: [
@@ -5651,7 +5776,15 @@ function PartsFinder() {
       ] })
     ] }),
     /* @__PURE__ */ jsxs("main", { children: [
+      /* @__PURE__ */ jsxs("nav", { className: "parts-breadcrumb", "aria-label": locale === "fr" ? "Fil d\u2019Ariane" : locale === "ar" ? "\u0645\u0633\u0627\u0631 \u0627\u0644\u062A\u0635\u0641\u062D" : "Breadcrumb", children: [
+        /* @__PURE__ */ jsx(Link, { href: "/", children: locale === "fr" ? "Accueil" : locale === "ar" ? "\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629" : "Home" }),
+        /* @__PURE__ */ jsx(ChevronRight, { size: 11 }),
+        /* @__PURE__ */ jsx(Link, { href: "/trouver-mes-pieces", children: text2.crumb }),
+        /* @__PURE__ */ jsx(ChevronRight, { size: 11 }),
+        /* @__PURE__ */ jsx("span", { children: selectedProduct.name })
+      ] }),
       /* @__PURE__ */ jsxs("section", { className: "parts-hero", children: [
+        /* @__PURE__ */ jsx("span", { className: "parts-hero__watermark", "aria-hidden": "true", children: isBisonReference ? "BISON" : selectedProduct.name }),
         /* @__PURE__ */ jsxs("div", { className: "parts-hero__copy", children: [
           /* @__PURE__ */ jsxs("p", { className: "parts-kicker", children: [
             /* @__PURE__ */ jsx("span", {}),
@@ -5687,13 +5820,18 @@ function PartsFinder() {
             /* @__PURE__ */ jsx("span", { children: text2.finderLabel }),
             /* @__PURE__ */ jsx("b", { children: localizedProduct.name })
           ] }),
-          localizedProduct.image ? /* @__PURE__ */ jsx("img", { className: "parts-hero__scooter", src: localizedProduct.image, alt: localizedProduct.name }) : /* @__PURE__ */ jsx("div", { className: "parts-hero__no-image", children: text2.noImage }),
-          /* @__PURE__ */ jsxs("div", { className: "parts-hero__availability", children: [
-            /* @__PURE__ */ jsx(Check, { size: 15 }),
-            /* @__PURE__ */ jsxs("span", { children: [
-              /* @__PURE__ */ jsx("b", { children: text2.notice }),
-              /* @__PURE__ */ jsx("small", { children: text2.noticeBody })
-            ] })
+          modelPhoto ? /* @__PURE__ */ jsx("img", { className: "parts-hero__scooter", src: modelPhoto, alt: localizedProduct.name, fetchPriority: "high" }) : /* @__PURE__ */ jsx("div", { className: "parts-hero__no-image", children: text2.noImage }),
+          /* @__PURE__ */ jsxs("div", { className: "parts-hero__stat parts-hero__stat--families", children: [
+            /* @__PURE__ */ jsx("b", { children: "12" }),
+            /* @__PURE__ */ jsx("small", { children: text2.partCount })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "parts-hero__stat parts-hero__stat--zones", children: [
+            /* @__PURE__ */ jsx("b", { children: "06" }),
+            /* @__PURE__ */ jsx("small", { children: locale === "fr" ? "zones de recherche" : locale === "ar" ? "\u0645\u0646\u0627\u0637\u0642 \u0627\u0644\u0628\u062D\u062B" : "search zones" })
+          ] }),
+          isBisonReference && /* @__PURE__ */ jsxs("div", { className: "parts-hero__stat parts-hero__stat--reference", children: [
+            /* @__PURE__ */ jsx("b", { children: "30" }),
+            /* @__PURE__ */ jsx("small", { children: locale === "fr" ? "rep\xE8res visuels" : locale === "ar" ? "\u0645\u0631\u062C\u0639\u0627\u064B \u0628\u0635\u0631\u064A\u0627\u064B" : "visual references" })
           ] })
         ] })
       ] }),
@@ -5716,7 +5854,7 @@ function PartsFinder() {
         /* @__PURE__ */ jsxs("div", { className: "parts-zone-layout", children: [
           /* @__PURE__ */ jsxs("div", { className: "parts-scooter-map", "aria-label": text2.selectorTitle, children: [
             /* @__PURE__ */ jsx("div", { className: "parts-map-circle" }),
-            /* @__PURE__ */ jsx("img", { src: localizedProduct.image, alt: "" }),
+            /* @__PURE__ */ jsx("img", { src: modelPhoto, alt: "" }),
             zones.map((zone, index2) => {
               const ZoneIcon = zone.icon;
               return /* @__PURE__ */ jsxs("button", { type: "button", className: `parts-hotspot parts-hotspot--${index2 + 1}${zoneId === zone.id ? " is-active" : ""}`, "aria-label": zone[locale], "aria-pressed": zoneId === zone.id, onClick: () => setZone(zone.id), children: [
@@ -5755,7 +5893,10 @@ function PartsFinder() {
             ] }),
             /* @__PURE__ */ jsx("h2", { id: "parts-families-title", children: text2.families })
           ] }),
-          /* @__PURE__ */ jsxs("button", { className: "parts-count", type: "button", "aria-pressed": showAllFamilies, onClick: () => setShowAllFamilies((value) => !value), children: [
+          /* @__PURE__ */ jsxs("button", { className: "parts-count", type: "button", "aria-pressed": showAllFamilies && !referenceFilter, onClick: () => {
+            setShowAllFamilies(true);
+            setReferenceFilter(null);
+          }, children: [
             text2.allParts,
             " \xB7 ",
             families.length
@@ -5766,8 +5907,9 @@ function PartsFinder() {
           return /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => {
             setFamilyId(family.id);
             setZoneId(family.zone);
+            setReferenceFilter(family.id);
           }, "aria-pressed": activeFamily.id === family.id, className: `parts-family-card${activeFamily.id === family.id ? " is-active" : ""}`, children: [
-            /* @__PURE__ */ jsx("span", { className: "parts-family-card__number", children: String(index2 + 1).padStart(2, "0") }),
+            /* @__PURE__ */ jsx("span", { className: "parts-family-card__number", children: isBisonReference ? BISON_REFERENCE_PARTS.filter((part) => part.family === family.id).length : String(index2 + 1).padStart(2, "0") }),
             /* @__PURE__ */ jsx(FamilyIcon, { size: 24, strokeWidth: 1.5 }),
             /* @__PURE__ */ jsx("b", { children: family[locale] }),
             /* @__PURE__ */ jsx("span", { className: "parts-family-card__arrow", children: /* @__PURE__ */ jsx(ArrowRight, { size: 15 }) })
@@ -5790,6 +5932,112 @@ function PartsFinder() {
           /* @__PURE__ */ jsxs(Link, { href: contactPath(selectedProduct, activeFamily, locale), children: [
             text2.ask,
             /* @__PURE__ */ jsx(ArrowRight, { size: 16 })
+          ] })
+        ] })
+      ] }),
+      isBisonReference && /* @__PURE__ */ jsxs("section", { className: "parts-reference", "aria-labelledby": "parts-reference-title", children: [
+        /* @__PURE__ */ jsxs("div", { className: "parts-reference__heading", children: [
+          /* @__PURE__ */ jsxs("div", { children: [
+            /* @__PURE__ */ jsxs("p", { className: "parts-kicker", children: [
+              "BISON / ",
+              locale === "fr" ? "CATALOGUE VISUEL" : locale === "ar" ? "\u0643\u062A\u0627\u0644\u0648\u062C \u0628\u0635\u0631\u064A" : "VISUAL CATALOGUE"
+            ] }),
+            /* @__PURE__ */ jsx("h2", { id: "parts-reference-title", children: locale === "fr" ? "Les pi\xE8ces de votre Bison" : locale === "ar" ? "\u0642\u0637\u0639 \u0633\u0643\u0648\u062A\u0631 Bison" : "Parts for your Bison" })
+          ] }),
+          /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => {
+            setReferenceFilter(null);
+            setShowAllFamilies(true);
+          }, children: [
+            locale === "fr" ? "Voir les 30 r\xE9f\xE9rences" : locale === "ar" ? "\u0639\u0631\u0636 30 \u0645\u0631\u062C\u0639\u0627\u064B" : "View all 30 references",
+            /* @__PURE__ */ jsx(ArrowRight, { size: 16 })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs("p", { className: "parts-reference__notice", children: [
+          /* @__PURE__ */ jsx(ShieldCheck, { size: 16 }),
+          locale === "fr" ? "Catalogue photo de r\xE9f\xE9rence, pas un stock Interpanco. Le prix, la disponibilit\xE9 et la compatibilit\xE9 exacte sont \xE0 confirmer aupr\xE8s de notre \xE9quipe avant toute commande." : locale === "ar" ? "\u0643\u062A\u0627\u0644\u0648\u062C \u0635\u0648\u0631 \u0645\u0631\u062C\u0639\u064A\u060C \u0648\u0644\u064A\u0633 \u0645\u062E\u0632\u0648\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0646\u0624\u0643\u062F \u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062A\u0648\u0641\u0631 \u0648\u0627\u0644\u062A\u0648\u0627\u0641\u0642 \u0627\u0644\u062F\u0642\u064A\u0642 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628." : "Reference photo catalogue, not Interpanco stock. Our team must confirm price, availability and exact compatibility before any order."
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "parts-reference__toolbar", children: [
+          /* @__PURE__ */ jsxs("span", { children: [
+            referenceParts.length,
+            " ",
+            locale === "fr" ? "r\xE9f\xE9rences affich\xE9es" : locale === "ar" ? "\u0645\u0631\u0627\u062C\u0639 \u0645\u0639\u0631\u0648\u0636\u0629" : "references shown"
+          ] }),
+          referenceFilter && /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setReferenceFilter(null), children: locale === "fr" ? "Effacer le filtre" : locale === "ar" ? "\u0645\u0633\u062D \u0627\u0644\u0641\u0644\u062A\u0631" : "Clear filter" })
+        ] }),
+        /* @__PURE__ */ jsx("div", { className: "parts-reference__grid", children: referenceParts.map((part) => {
+          const family = families.find((item) => item.id === part.family);
+          const query = new URLSearchParams({ product: selectedProduct.slug, part: part.name.split(" \u2014 ")[0], lang: locale });
+          return /* @__PURE__ */ jsx("article", { className: "parts-reference-card", children: /* @__PURE__ */ jsxs(Link, { href: `/contact?${query.toString()}`, children: [
+            /* @__PURE__ */ jsx("div", { className: "parts-reference-card__image", children: /* @__PURE__ */ jsx("img", { src: part.image, alt: part.name, loading: "lazy", decoding: "async" }) }),
+            /* @__PURE__ */ jsxs("div", { className: "parts-reference-card__body", children: [
+              /* @__PURE__ */ jsx("span", { children: family[locale] }),
+              /* @__PURE__ */ jsx("h3", { children: part.name }),
+              /* @__PURE__ */ jsx("p", { children: locale === "fr" ? "R\xE9f\xE9rence \xE0 confirmer" : locale === "ar" ? "\u0645\u0631\u062C\u0639 \u064A\u062D\u062A\u0627\u062C \u0644\u0644\u062A\u0623\u0643\u064A\u062F" : "Reference to confirm" }),
+              /* @__PURE__ */ jsxs("b", { children: [
+                locale === "fr" ? "Demander cette pi\xE8ce" : locale === "ar" ? "\u0627\u0633\u0623\u0644 \u0639\u0646 \u0647\u0630\u0647 \u0627\u0644\u0642\u0637\u0639\u0629" : "Ask about this part",
+                /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+              ] })
+            ] })
+          ] }) }, part.id);
+        }) })
+      ] }),
+      /* @__PURE__ */ jsx("section", { className: "parts-accessories", "aria-labelledby": "parts-accessories-title", children: /* @__PURE__ */ jsxs("details", { children: [
+        /* @__PURE__ */ jsxs("summary", { children: [
+          /* @__PURE__ */ jsxs("span", { children: [
+            /* @__PURE__ */ jsx("small", { children: locale === "fr" ? "\xC0 D\xC9COUVRIR" : locale === "ar" ? "\u0627\u0643\u062A\u0634\u0641" : "EXPLORE" }),
+            /* @__PURE__ */ jsx("h2", { id: "parts-accessories-title", children: locale === "fr" ? "Accessoires du catalogue Interpanco" : locale === "ar" ? "\u0645\u0644\u062D\u0642\u0627\u062A \u0643\u062A\u0627\u0644\u0648\u062C \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648" : "Accessories in the Interpanco catalogue" })
+          ] }),
+          /* @__PURE__ */ jsx(ChevronRight, { size: 22 })
+        ] }),
+        /* @__PURE__ */ jsx("p", { children: locale === "fr" ? "Uniquement les accessoires d\xE9j\xE0 publi\xE9s dans notre boutique. V\xE9rifiez leur usage et leur compatibilit\xE9 avec l\u2019\xE9quipe Interpanco." : locale === "ar" ? "\u0641\u0642\u0637 \u0627\u0644\u0645\u0644\u062D\u0642\u0627\u062A \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0629 \u0628\u0627\u0644\u0641\u0639\u0644 \u0641\u064A \u0645\u062A\u062C\u0631\u0646\u0627. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u062A\u0648\u0627\u0641\u0642 \u0648\u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0645\u0639 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648." : "Only accessories already published in our store. Confirm their intended use and fit with the Interpanco team." }),
+        accessories.length ? /* @__PURE__ */ jsx("div", { className: "parts-accessories__grid", children: accessories.map((item) => /* @__PURE__ */ jsxs(Link, { href: `/products/${encodeURIComponent(item.slug)}?lang=${locale}`, children: [
+          /* @__PURE__ */ jsx("img", { src: item.image, alt: item.name, loading: "lazy" }),
+          /* @__PURE__ */ jsx("b", { children: item.name }),
+          /* @__PURE__ */ jsxs("span", { children: [
+            text2.shop,
+            /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+          ] })
+        ] }, item.slug)) }) : /* @__PURE__ */ jsxs(Link, { className: "parts-accessories__empty", href: "/contact", children: [
+          text2.ask,
+          /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+        ] })
+      ] }) }),
+      /* @__PURE__ */ jsxs("section", { className: "parts-guide", "aria-labelledby": "parts-guide-title", children: [
+        /* @__PURE__ */ jsx("p", { className: "parts-kicker", children: "DIAGNOSTIC \u2192 PI\xC8CE \u2192 MONTAGE" }),
+        /* @__PURE__ */ jsx("h2", { id: "parts-guide-title", children: locale === "fr" ? `Reconna\xEEtre sa ${selectedProduct.name}, et demander la bonne pi\xE8ce` : locale === "ar" ? `\u062D\u062F\u062F \u0637\u0631\u0627\u0632 ${selectedProduct.name} \u0648\u0627\u0637\u0644\u0628 \u0627\u0644\u0642\u0637\u0639\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629` : `Identify your ${selectedProduct.name}, and ask for the right part` }),
+        /* @__PURE__ */ jsxs("div", { className: "parts-guide__columns", children: [
+          /* @__PURE__ */ jsxs("article", { children: [
+            /* @__PURE__ */ jsx("h3", { children: locale === "fr" ? "Le mod\xE8le exact, pas seulement le nom" : locale === "ar" ? "\u0627\u0644\u0637\u0631\u0627\u0632 \u0627\u0644\u062F\u0642\u064A\u0642\u060C \u0648\u0644\u064A\u0633 \u0627\u0644\u0627\u0633\u0645 \u0641\u0642\u0637" : "The exact model, not just the name" }),
+            /* @__PURE__ */ jsx("p", { children: text2.compatibilityBody }),
+            /* @__PURE__ */ jsx("h3", { children: locale === "fr" ? "Les cotes qui d\xE9cident, pi\xE8ce par pi\xE8ce" : locale === "ar" ? "\u0627\u0644\u0642\u064A\u0627\u0633\u0627\u062A \u0627\u0644\u062A\u064A \u062A\u062D\u062F\u062F \u0627\u0644\u0642\u0637\u0639\u0629" : "Measurements decide which part fits" }),
+            /* @__PURE__ */ jsx("p", { children: locale === "fr" ? "Photographiez la pi\xE8ce d\xE9pos\xE9e, ses fixations et la dimension inscrite sur le pneu. Pour les freins, montrez le disque et l\u2019\xE9trier. Pour la direction ou le pliage, comparez l\u2019axe, l\u2019entraxe et le c\xF4t\xE9 gauche ou droit avant de choisir." : locale === "ar" ? "\u0635\u0648\u0651\u0631 \u0627\u0644\u0642\u0637\u0639\u0629 \u0648\u0646\u0642\u0627\u0637 \u062A\u062B\u0628\u064A\u062A\u0647\u0627 \u0648\u0627\u0644\u0642\u064A\u0627\u0633 \u0627\u0644\u0645\u0643\u062A\u0648\u0628 \u0639\u0644\u0649 \u0627\u0644\u0625\u0637\u0627\u0631. \u0623\u0638\u0647\u0631 \u0642\u0631\u0635 \u0627\u0644\u0641\u0631\u0627\u0645\u0644 \u0648\u0627\u0644\u0643\u0627\u0644\u064A\u0628\u0631\u060C \u0648\u0642\u0627\u0631\u0646 \u0645\u062D\u0627\u0648\u0631 \u0627\u0644\u062A\u0648\u062C\u064A\u0647 \u0648\u0627\u0644\u0637\u064A \u0642\u0628\u0644 \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0628\u062F\u064A\u0644." : "Photograph the part, its mounting points and the tire size printed on the sidewall. Show the brake disc and caliper; compare steering and folding pivots and mounting distances before choosing a replacement." })
+          ] }),
+          /* @__PURE__ */ jsxs("article", { children: [
+            /* @__PURE__ */ jsx("h3", { children: locale === "fr" ? "Les rep\xE8res \xE9lectriques" : locale === "ar" ? "\u0645\u0631\u0627\u062C\u0639 \u0627\u0644\u0646\u0638\u0627\u0645 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A" : "Electrical reference points" }),
+            /* @__PURE__ */ jsx("p", { children: locale === "fr" ? "Relevez la tension indiqu\xE9e sur la batterie et le chargeur. Photographiez l\u2019\xE9tiquette du contr\xF4leur et les prises en bout de c\xE2ble, avec le nombre de broches et leur forme. Les versions Bison 800W et 1000W ne doivent pas \xEAtre confondues." : locale === "ar" ? "\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u062C\u0647\u062F \u0627\u0644\u0645\u0643\u062A\u0648\u0628 \u0639\u0644\u0649 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0634\u0627\u062D\u0646\u060C \u0648\u0635\u0648\u0651\u0631 \u0645\u0644\u0635\u0642 \u0648\u062D\u062F\u0629 \u0627\u0644\u062A\u062D\u0643\u0645 \u0648\u0634\u0643\u0644 \u0627\u0644\u0645\u0648\u0635\u0644\u0627\u062A \u0648\u0639\u062F\u062F \u0623\u0637\u0631\u0627\u0641\u0647\u0627. \u0644\u0627 \u062A\u062E\u0644\u0637 \u0628\u064A\u0646 \u0625\u0635\u062F\u0627\u0631\u064A Bison 800W \u06481000W." : "Read the voltage on the battery and charger, and photograph the controller label, connector shapes and pin counts. Do not treat Bison 800W and 1000W versions as interchangeable." }),
+            /* @__PURE__ */ jsx("h3", { children: locale === "fr" ? "Avant le montage" : locale === "ar" ? "\u0642\u0628\u0644 \u0627\u0644\u062A\u0631\u0643\u064A\u0628" : "Before fitting" }),
+            /* @__PURE__ */ jsx("p", { children: locale === "fr" ? "Coupez l\u2019alimentation et confiez les op\xE9rations \xE9lectriques ou de freinage \xE0 un r\xE9parateur qualifi\xE9. Faites confirmer la r\xE9f\xE9rence et les instructions du fabricant avant toute r\xE9paration." : locale === "ar" ? "\u0627\u0641\u0635\u0644 \u0627\u0644\u0637\u0627\u0642\u0629 \u0648\u0627\u062A\u0631\u0643 \u0623\u0639\u0645\u0627\u0644 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0641\u0631\u0627\u0645\u0644 \u0644\u0641\u0646\u064A \u0645\u0624\u0647\u0644. \u0623\u0643\u062F \u0627\u0644\u0645\u0631\u062C\u0639 \u0648\u062A\u0639\u0644\u064A\u0645\u0627\u062A \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u0635\u0646\u0639\u0629 \u0642\u0628\u0644 \u0623\u064A \u0625\u0635\u0644\u0627\u062D." : "Switch off power and have electrical or brake work performed by a qualified repairer. Confirm the reference and manufacturer instructions before any repair." })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx("h3", { className: "parts-guide__faq-title", children: locale === "fr" ? "Questions fr\xE9quentes" : locale === "ar" ? "\u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u0634\u0627\u0626\u0639\u0629" : "Frequently asked questions" }),
+        /* @__PURE__ */ jsxs("details", { children: [
+          /* @__PURE__ */ jsx("summary", { children: locale === "fr" ? "Comment \xEAtre s\xFBr de choisir la bonne pi\xE8ce ?" : locale === "ar" ? "\u0643\u064A\u0641 \u0623\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0642\u0637\u0639\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629\u061F" : "How do I choose the right part?" }),
+          /* @__PURE__ */ jsx("p", { children: text2.compatibilityBody })
+        ] }),
+        /* @__PURE__ */ jsxs("details", { children: [
+          /* @__PURE__ */ jsx("summary", { children: locale === "fr" ? "Les pi\xE8ces 800W et 1000W sont-elles identiques ?" : locale === "ar" ? "\u0647\u0644 \u0642\u0637\u0639 800W \u06481000W \u0645\u062A\u0637\u0627\u0628\u0642\u0629\u061F" : "Are 800W and 1000W parts the same?" }),
+          /* @__PURE__ */ jsx("p", { children: locale === "fr" ? "Pas automatiquement. Le nom et l\u2019apparence ne suffisent pas : notre \xE9quipe v\xE9rifie la version, les dimensions et les connecteurs avec vous." : locale === "ar" ? "\u0644\u064A\u0633 \u0628\u0627\u0644\u0636\u0631\u0648\u0631\u0629. \u0646\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0625\u0635\u062F\u0627\u0631 \u0648\u0627\u0644\u0642\u064A\u0627\u0633\u0627\u062A \u0648\u0627\u0644\u0645\u0648\u0635\u0644\u0627\u062A \u0645\u0639\u0643." : "Not automatically. Our team checks the version, measurements and connectors with you." })
+        ] }),
+        /* @__PURE__ */ jsxs("details", { children: [
+          /* @__PURE__ */ jsx("summary", { children: locale === "fr" ? "Les pi\xE8ces affich\xE9es sont-elles en stock ?" : locale === "ar" ? "\u0647\u0644 \u0627\u0644\u0642\u0637\u0639 \u0627\u0644\u0645\u0639\u0631\u0648\u0636\u0629 \u0645\u062A\u0648\u0641\u0631\u0629\u061F" : "Are the pictured parts in stock?" }),
+          /* @__PURE__ */ jsx("p", { children: text2.noticeBody })
+        ] }),
+        /* @__PURE__ */ jsxs("details", { children: [
+          /* @__PURE__ */ jsx("summary", { children: text2.help }),
+          /* @__PURE__ */ jsx("p", { children: text2.helpBody }),
+          /* @__PURE__ */ jsxs("a", { href: WHATSAPP_CONTACT_URL, target: "_blank", rel: "noopener noreferrer", children: [
+            "WhatsApp",
+            /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
           ] })
         ] })
       ] }),
