@@ -1075,7 +1075,7 @@ function usePromoCheckout({
     reset
   };
 }
-var labels$1 = {
+var labels = {
   en: {
     code: "Promo code",
     placeholder: "Enter code",
@@ -1125,7 +1125,7 @@ function PricingLedger({
   quantity,
   pricing
 }) {
-  const copy2 = labels$1[locale];
+  const copy2 = labels[locale];
   const subtotal = pricing?.subtotal ?? formatOrderTotal(price, quantity);
   const total = pricing?.total ?? formatOrderTotal(price, quantity);
   const unitPrice = pricing?.unitPrice ?? price;
@@ -1166,7 +1166,7 @@ function PromoCodeField({
   price,
   quantity
 }) {
-  const copy2 = labels$1[locale];
+  const copy2 = labels[locale];
   const hasCode = Boolean(promo.draftCode.trim() || promo.appliedCode);
   const canApply = Boolean(promo.draftCode.trim()) && promo.isEligible && !promo.isCheckingQuote && (!promo.appliedCode || Boolean(promo.quoteError) || promo.codeNeedsApply);
   const invalid = Boolean(promo.quoteError && promo.appliedCode);
@@ -5341,31 +5341,6 @@ function Contact() {
   ] });
 }
 var WHATSAPP_CONTACT_URL = "https://wa.me/saadpan";
-var labels = {
-  en: "Chat with Interpanco on WhatsApp",
-  fr: "Contacter Interpanco sur WhatsApp",
-  ar: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631\u067E\u0627\u0646\u0643\u0648 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628"
-};
-function isWhatsAppCustomerPage(path2) {
-  return path2 === "/" || path2 === "/contact" || /^\/products\/[^/]+\/?$/.test(path2);
-}
-function WhatsAppButton() {
-  const [path2] = useLocation();
-  const { locale } = useLocale();
-  if (!isWhatsAppCustomerPage(path2)) return null;
-  return /* @__PURE__ */ jsx(
-    "a",
-    {
-      className: "whatsapp-float",
-      href: WHATSAPP_CONTACT_URL,
-      target: "_blank",
-      rel: "noopener noreferrer",
-      "aria-label": labels[locale],
-      title: labels[locale],
-      children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 32 32", "aria-hidden": "true", focusable: "false", fill: "currentColor", children: /* @__PURE__ */ jsx("path", { fillRule: "evenodd", clipRule: "evenodd", d: "M27.2748 4.64667C24.2837 1.65171 20.3055 0.00151951 16.0668 0C7.33268 0 0.224391 7.10754 0.221352 15.844C0.219832 18.6368 0.94996 21.3628 2.33652 23.7652L0.0883942 31.9767L8.48827 29.7733C10.8025 31.0361 13.4084 31.7009 16.06 31.7017H16.0668C24.7995 31.7017 31.9086 24.5933 31.9116 15.8569C31.9131 11.6228 30.2667 7.6424 27.2748 4.64743V4.64667ZM16.0668 29.0258H16.0615C13.6986 29.0251 11.3807 28.3898 9.35823 27.1902L8.87727 26.9046L3.8925 28.2121L5.22284 23.3519L4.90981 22.8535C3.59163 20.7566 2.89494 18.3329 2.89646 15.8448C2.8995 8.58374 8.80737 2.67586 16.0722 2.67586C19.5898 2.67738 22.8963 4.04875 25.383 6.53847C27.8697 9.02745 29.238 12.337 29.2365 15.8554C29.2334 23.1172 23.3256 29.0251 16.0668 29.0251V29.0258ZM23.2906 19.1626C22.8948 18.9643 20.9483 18.007 20.5851 17.8748C20.222 17.7426 19.9584 17.6766 19.6947 18.0731C19.4311 18.4697 18.6721 19.3617 18.4411 19.6253C18.2101 19.8897 17.9791 19.9224 17.5833 19.724C17.1875 19.5257 15.9119 19.1079 14.3992 17.7593C13.2224 16.7093 12.4276 15.4132 12.1967 15.0166C11.9657 14.62 12.1724 14.4057 12.3699 14.209C12.5476 14.0312 12.7657 13.7463 12.964 13.5153C13.1623 13.2843 13.2277 13.1188 13.3598 12.8551C13.4921 12.5907 13.4259 12.3598 13.3272 12.1614C13.2284 11.9631 12.4368 10.0143 12.1062 9.22192C11.7848 8.45002 11.4582 8.55487 11.2158 8.54196C10.9848 8.53055 10.7212 8.52828 10.4568 8.52828C10.1924 8.52828 9.76389 8.62705 9.40075 9.02365C9.03761 9.4202 8.01494 10.3783 8.01494 12.3263C8.01494 14.2743 9.43345 16.1578 9.63173 16.4222C9.83001 16.6866 12.4238 20.6852 16.395 22.4007C17.3395 22.8087 18.0772 23.0526 18.6523 23.2349C19.6005 23.5365 20.4636 23.494 21.1458 23.3922C21.9064 23.2782 23.4882 22.4341 23.8179 21.5095C24.1476 20.5848 24.1476 19.7916 24.0489 19.6268C23.9501 19.4619 23.6857 19.3624 23.2899 19.1641L23.2906 19.1626Z" }) })
-    }
-  );
-}
 var BISON_REFERENCE_PHOTO = "https://files.manuscdn.com/user_upload_by_module/session_file/87007131/EJkqsUGYtPuAxksd.jpg";
 var BISON_REFERENCE_PARTS = [
   {
@@ -6166,8 +6141,7 @@ function App({ initialLocale = "en" }) {
   return /* @__PURE__ */ jsx(ErrorBoundary, { children: /* @__PURE__ */ jsx(ThemeProvider, { defaultTheme: "light", children: /* @__PURE__ */ jsx(LocaleProvider, { initialLocale, children: /* @__PURE__ */ jsxs(TooltipProvider, { children: [
     /* @__PURE__ */ jsx(Head, {}),
     /* @__PURE__ */ jsx(Toaster, {}),
-    /* @__PURE__ */ jsx(Router, {}),
-    /* @__PURE__ */ jsx(WhatsAppButton, {})
+    /* @__PURE__ */ jsx(Router, {})
   ] }) }) }) });
 }
 async function prefetchForPath(url, qc, prefetch) {

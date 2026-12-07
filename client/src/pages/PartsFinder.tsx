@@ -8,7 +8,7 @@ import { PancoLogo } from "@/components/PancoLogo";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useManagedCatalog } from "@/hooks/useManagedCatalog";
 import { partsFinderModels, type PartsModel } from "@shared/partsFinderModels";
-import { WHATSAPP_CONTACT_URL } from "@/components/WhatsAppButton";
+import { WHATSAPP_CONTACT_URL } from "@shared/contactLinks";
 import { BISON_REFERENCE_PARTS, BISON_REFERENCE_PHOTO } from "@shared/bisonReferenceParts";
 import "@/sparePartsFinder.css";
 
