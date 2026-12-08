@@ -140,8 +140,9 @@ describe("catalog sitemap and crawl controls", () => {
       { ...product, id: 10, slug: "draft-product", published: false },
       { ...product, id: 11, slug: "preview-model", tag: "Preview model" },
     ]);
-    expect((sitemap.match(/<loc>/g) ?? []).length).toBe(15);
+    expect((sitemap.match(/<loc>/g) ?? []).length).toBe(18);
     expect(sitemap).toContain(`${SITE_ORIGIN}/products/kukirin-g2-pro?lang=fr`);
+    expect(sitemap).toContain(`${SITE_ORIGIN}/ma-trottinette?lang=fr`);
     expect(sitemap).toContain(`${SITE_ORIGIN}/trouver-mes-pieces?lang=fr`);
     expect(sitemap).toContain(`${SITE_ORIGIN}/trouver-mes-pieces/kukirin-g2-pro`);
     expect(sitemap).toContain("g2-3.jpg");

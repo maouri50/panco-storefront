@@ -28,6 +28,8 @@ export const seoCopy = {
     contactDescription: "Contact Interpanco in Morocco about electric scooter prices, specifications, availability and Cash on Delivery requests.",
     parts: "Find spare parts for your electric scooter | Interpanco",
     partsDescription: "Choose your scooter and ask Interpanco to confirm replacement-part compatibility and current availability before ordering.",
+    selector: "Choose your scooter model | Interpanco",
+    selectorDescription: "Search the electric scooters currently listed at Interpanco by brand or model, then continue to the relevant parts guide.",
     heading: "Electric scooters and electric mobility in Morocco",
     intro: "Explore electric scooters — trottinettes électriques — for your everyday journeys. Compare the models, product photos and prices in Moroccan dirhams (DH) in the Interpanco catalog.",
     orderHeading: "How can I order a scooter?",
@@ -45,6 +47,8 @@ export const seoCopy = {
     contactDescription: "Contactez Interpanco au Maroc pour connaître les prix, les caractéristiques et la disponibilité des trottinettes électriques et les modalités de livraison.",
     parts: "Trouver mes pièces pour trottinette | Interpanco",
     partsDescription: "Choisissez votre trottinette et demandez à Interpanco de confirmer la compatibilité et la disponibilité des pièces avant toute commande.",
+    selector: "Choisir ma trottinette | Interpanco",
+    selectorDescription: "Recherchez par marque ou modèle parmi les trottinettes publiées dans la boutique Interpanco et ouvrez le guide correspondant.",
     heading: "Trottinettes électriques et mobilité électrique au Maroc",
     intro: "Découvrez nos trottinettes électriques pour vos trajets quotidiens. Comparez les modèles, leurs photos et leurs prix en dirhams marocains (DH) dans le catalogue Interpanco.",
     orderHeading: "Comment commander une trottinette ?",
@@ -62,6 +66,8 @@ export const seoCopy = {
     contactDescription: "تواصل مع إنتر بانكو في المغرب للاستفسار عن أسعار السكوترات الكهربائية ومواصفاتها وتوفرها والتوصيل والدفع عند الاستلام.",
     parts: "قطع غيار السكوترات الكهربائية | Interpanco",
     partsDescription: "اختر سكوترك واطلب من إنتر بانكو تأكيد توافق القطعة وتوفرها قبل الطلب.",
+    selector: "اختر طراز سكوترك | إنتر بانكو",
+    selectorDescription: "ابحث حسب الماركة أو الطراز بين السكوترات المنشورة في متجر إنتر بانكو وانتقل إلى دليل قطع الغيار المناسب.",
     heading: "السكوترات والتنقل الكهربائي في المغرب",
     intro: "اكتشف السكوترات الكهربائية لمشاويرك اليومية. قارن الطرازات وصورها وأسعارها بالدرهم المغربي في كتالوج إنتر بانكو.",
     orderHeading: "كيف أطلب سكوتر؟",
@@ -118,6 +124,7 @@ export function buildPageSeo(url: string, locale: SeoLocale, products: Product[]
   }
   if (path.toLowerCase() === "/contact") return { ...base, title: copy.contact, description: copy.contactDescription, canonicalPath: localizedPath("/contact", locale) };
   if (path.toLowerCase() === "/trouver-mes-pieces") return { ...base, title: copy.parts, description: copy.partsDescription, canonicalPath: localizedPath("/trouver-mes-pieces", locale) };
+  if (path.toLowerCase() === "/ma-trottinette") return { ...base, title: copy.selector, description: copy.selectorDescription, canonicalPath: localizedPath("/ma-trottinette", locale) };
   const partsMatch = path.match(/^\/trouver-mes-pieces\/([^/]+)$/i);
   if (partsMatch) {
     const product = partsFinderModels(products).find(item => item.slug === partsMatch[1]);

@@ -21,7 +21,7 @@ import { clsx } from "clsx";
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
 import { twMerge } from "tailwind-merge";
-import { AlertCircle, Home as Home$1, AlertTriangle, RotateCcw, ArrowRight, XIcon, Menu, Search, Globe2, ShoppingCart, SlidersHorizontal, LayoutGrid, Heart, PackageCheck, Truck, Minus, Plus, Trash2, Check, ArrowLeft, ShoppingBag, ChevronDown, ClipboardCheck, Wrench, Percent, Tag, LoaderCircle, Pencil, ChevronRight, LogOut, ClipboardList, Save, Mail, PackagePlus, Upload, LockKeyhole, MessageSquareText, Send, CircleDot, ShieldCheck, Bolt, Gauge, Lightbulb, Cog, PackageSearch, BatteryCharging, Cable, Cpu } from "lucide-react";
+import { AlertCircle, Home as Home$1, AlertTriangle, RotateCcw, ArrowRight, XIcon, Menu, Search, Globe2, ShoppingCart, SlidersHorizontal, LayoutGrid, Heart, PackageCheck, Truck, Minus, Plus, Trash2, Check, ArrowLeft, ShoppingBag, ChevronDown, ClipboardCheck, Wrench, Percent, Tag, LoaderCircle, Pencil, ChevronRight, LogOut, ClipboardList, Save, Mail, PackagePlus, Upload, LockKeyhole, MessageSquareText, Send, CircleDot, ShieldCheck, Bolt, Gauge, Lightbulb, Cog, PackageSearch, BatteryCharging, Cable, Cpu, Sparkles, Zap } from "lucide-react";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 var trpc = createTRPCReact();
 var Toaster = ({ ...props }) => {
@@ -787,7 +787,7 @@ function nextAnnouncementIndex(current, count) {
   if (count <= 1) return 0;
   return (current + 1) % count;
 }
-var copy$1 = {
+var copy$2 = {
   en: { intro: "Scooter model notes, product details, and Interpanco updates. No noise.", label: "Email address", placeholder: "you@example.com", consent: "I agree to receive Interpanco product updates. I can unsubscribe at any time.", submit: "Subscribe", success: "You are on the Interpanco list.", unavailable: "The newsletter list will open shortly." },
   fr: { intro: "Informations sur les mod\xE8les, d\xE9tails produits et nouvelles de Interpanco. Sans bruit.", label: "Adresse e-mail", placeholder: "nom@example.com", consent: "J\u2019accepte de recevoir les actualit\xE9s produits de Interpanco. D\xE9sinscription \xE0 tout moment.", submit: "S\u2019inscrire", success: "Vous \xEAtes inscrit \xE0 la liste Interpanco.", unavailable: "La liste d\u2019information ouvrira bient\xF4t." },
   ar: { intro: "\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0639\u0646 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0648\u0623\u062E\u0628\u0627\u0631 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0628\u0644\u0627 \u0636\u062C\u064A\u062C.", label: "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A", placeholder: "name@example.com", consent: "\u0623\u0648\u0627\u0641\u0642 \u0639\u0644\u0649 \u062A\u0644\u0642\u064A \u062A\u062D\u062F\u064A\u062B\u0627\u062A \u0645\u0646\u062A\u062C\u0627\u062A \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0648\u064A\u0645\u0643\u0646\u0646\u064A \u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A.", submit: "\u0627\u0634\u062A\u0631\u0643", success: "\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u062A\u0643 \u0625\u0644\u0649 \u0642\u0627\u0626\u0645\u0629 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.", unavailable: "\u0633\u062A\u062A\u0648\u0641\u0631 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0642\u0631\u064A\u0628\u0627\u064B." }
@@ -798,13 +798,13 @@ function NewsletterSignup({ locale, compact = false }) {
   const [notice, setNotice] = useState("");
   const signup = trpc.newsletter.subscribe.useMutation({
     onSuccess: () => {
-      setNotice(copy$1[locale].success);
+      setNotice(copy$2[locale].success);
       setEmail("");
       setConsent(false);
     },
-    onError: (error) => setNotice(error.message.includes("not configured") ? copy$1[locale].unavailable : error.message)
+    onError: (error) => setNotice(error.message.includes("not configured") ? copy$2[locale].unavailable : error.message)
   });
-  const text2 = copy$1[locale];
+  const text2 = copy$2[locale];
   return /* @__PURE__ */ jsxs("form", { className: `${compact ? "product-footer__newsletter" : "newsletter-form"} newsletter-signup`, onSubmit: (event) => {
     event.preventDefault();
     setNotice("");
@@ -1248,6 +1248,8 @@ var seoCopy = {
     contactDescription: "Contact Interpanco in Morocco about electric scooter prices, specifications, availability and Cash on Delivery requests.",
     parts: "Find spare parts for your electric scooter | Interpanco",
     partsDescription: "Choose your scooter and ask Interpanco to confirm replacement-part compatibility and current availability before ordering.",
+    selector: "Choose your scooter model | Interpanco",
+    selectorDescription: "Search the electric scooters currently listed at Interpanco by brand or model, then continue to the relevant parts guide.",
     heading: "Electric scooters and electric mobility in Morocco",
     intro: "Explore electric scooters \u2014 trottinettes \xE9lectriques \u2014 for your everyday journeys. Compare the models, product photos and prices in Moroccan dirhams (DH) in the Interpanco catalog.",
     orderHeading: "How can I order a scooter?",
@@ -1265,6 +1267,8 @@ var seoCopy = {
     contactDescription: "Contactez Interpanco au Maroc pour conna\xEEtre les prix, les caract\xE9ristiques et la disponibilit\xE9 des trottinettes \xE9lectriques et les modalit\xE9s de livraison.",
     parts: "Trouver mes pi\xE8ces pour trottinette | Interpanco",
     partsDescription: "Choisissez votre trottinette et demandez \xE0 Interpanco de confirmer la compatibilit\xE9 et la disponibilit\xE9 des pi\xE8ces avant toute commande.",
+    selector: "Choisir ma trottinette | Interpanco",
+    selectorDescription: "Recherchez par marque ou mod\xE8le parmi les trottinettes publi\xE9es dans la boutique Interpanco et ouvrez le guide correspondant.",
     heading: "Trottinettes \xE9lectriques et mobilit\xE9 \xE9lectrique au Maroc",
     intro: "D\xE9couvrez nos trottinettes \xE9lectriques pour vos trajets quotidiens. Comparez les mod\xE8les, leurs photos et leurs prix en dirhams marocains (DH) dans le catalogue Interpanco.",
     orderHeading: "Comment commander une trottinette ?",
@@ -1282,6 +1286,8 @@ var seoCopy = {
     contactDescription: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628 \u0644\u0644\u0627\u0633\u062A\u0641\u0633\u0627\u0631 \u0639\u0646 \u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0648\u0645\u0648\u0627\u0635\u0641\u0627\u062A\u0647\u0627 \u0648\u062A\u0648\u0641\u0631\u0647\u0627 \u0648\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645.",
     parts: "\u0642\u0637\u0639 \u063A\u064A\u0627\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 | Interpanco",
     partsDescription: "\u0627\u062E\u062A\u0631 \u0633\u0643\u0648\u062A\u0631\u0643 \u0648\u0627\u0637\u0644\u0628 \u0645\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0627\u0641\u0642 \u0627\u0644\u0642\u0637\u0639\u0629 \u0648\u062A\u0648\u0641\u0631\u0647\u0627 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628.",
+    selector: "\u0627\u062E\u062A\u0631 \u0637\u0631\u0627\u0632 \u0633\u0643\u0648\u062A\u0631\u0643 | \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
+    selectorDescription: "\u0627\u0628\u062D\u062B \u062D\u0633\u0628 \u0627\u0644\u0645\u0627\u0631\u0643\u0629 \u0623\u0648 \u0627\u0644\u0637\u0631\u0627\u0632 \u0628\u064A\u0646 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0629 \u0641\u064A \u0645\u062A\u062C\u0631 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0648\u0627\u0646\u062A\u0642\u0644 \u0625\u0644\u0649 \u062F\u0644\u064A\u0644 \u0642\u0637\u0639 \u0627\u0644\u063A\u064A\u0627\u0631 \u0627\u0644\u0645\u0646\u0627\u0633\u0628.",
     heading: "\u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0648\u0627\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628",
     intro: "\u0627\u0643\u062A\u0634\u0641 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0644\u0645\u0634\u0627\u0648\u064A\u0631\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u0642\u0627\u0631\u0646 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u0635\u0648\u0631\u0647\u0627 \u0648\u0623\u0633\u0639\u0627\u0631\u0647\u0627 \u0628\u0627\u0644\u062F\u0631\u0647\u0645 \u0627\u0644\u0645\u063A\u0631\u0628\u064A \u0641\u064A \u0643\u062A\u0627\u0644\u0648\u062C \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.",
     orderHeading: "\u0643\u064A\u0641 \u0623\u0637\u0644\u0628 \u0633\u0643\u0648\u062A\u0631\u061F",
@@ -1336,6 +1342,7 @@ function buildPageSeo(url, locale, products = [], managed = false) {
   }
   if (path2.toLowerCase() === "/contact") return { ...base, title: copy2.contact, description: copy2.contactDescription, canonicalPath: localizedPath("/contact", locale) };
   if (path2.toLowerCase() === "/trouver-mes-pieces") return { ...base, title: copy2.parts, description: copy2.partsDescription, canonicalPath: localizedPath("/trouver-mes-pieces", locale) };
+  if (path2.toLowerCase() === "/ma-trottinette") return { ...base, title: copy2.selector, description: copy2.selectorDescription, canonicalPath: localizedPath("/ma-trottinette", locale) };
   const partsMatch = path2.match(/^\/trouver-mes-pieces\/([^/]+)$/i);
   if (partsMatch) {
     const product = partsFinderModels(products).find((item) => item.slug === partsMatch[1]);
@@ -1612,6 +1619,7 @@ var catalogCopy = {
     title: "Electric scooters",
     home: "Home",
     shop: "Shop scooters",
+    choose: "Choose your scooter",
     parts: "Find spare parts",
     contact: "Contact",
     language: "Language",
@@ -1677,6 +1685,7 @@ var catalogCopy = {
     title: "Trottinettes \xE9lectriques",
     home: "Accueil",
     shop: "Voir les trottinettes",
+    choose: "Choisir ma trottinette",
     parts: "Trouver mes pi\xE8ces",
     contact: "Contact",
     language: "Langue",
@@ -1742,6 +1751,7 @@ var catalogCopy = {
     title: "\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629",
     home: "\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629",
     shop: "\u062A\u0633\u0648\u0651\u0642 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A",
+    choose: "\u0627\u062E\u062A\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631",
     parts: "\u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u0649 \u0627\u0644\u0642\u0637\u0639",
     contact: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627",
     language: "\u0627\u0644\u0644\u063A\u0629",
@@ -2124,6 +2134,7 @@ function Home() {
         /* @__PURE__ */ jsx(Link, { className: "catalog-brand", href: "/", "aria-label": "Interpanco home", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
         /* @__PURE__ */ jsxs("nav", { className: "catalog-nav-links", "aria-label": copy2.navigation, children: [
           /* @__PURE__ */ jsx("a", { href: "#shop", children: copy2.shop }),
+          /* @__PURE__ */ jsx(Link, { href: "/ma-trottinette", children: copy2.choose }),
           /* @__PURE__ */ jsx(Link, { href: "/trouver-mes-pieces", children: copy2.parts }),
           /* @__PURE__ */ jsx(Link, { href: "/contact", children: copy2.contact })
         ] }),
@@ -2434,6 +2445,10 @@ function Home() {
             ] }),
             /* @__PURE__ */ jsxs(Link, { href: "/trouver-mes-pieces", onClick: () => setMenuOpen(false), children: [
               copy2.parts,
+              /* @__PURE__ */ jsx(ArrowRight, { size: 18 })
+            ] }),
+            /* @__PURE__ */ jsxs(Link, { href: "/ma-trottinette", onClick: () => setMenuOpen(false), children: [
+              copy2.choose,
               /* @__PURE__ */ jsx(ArrowRight, { size: 18 })
             ] }),
             /* @__PURE__ */ jsxs(Link, { href: "/contact", children: [
@@ -5224,9 +5239,90 @@ function Admin() {
   ] });
 }
 var contactCopy = {
-  en: { eyebrow: "Interpanco customer care", title: "Let\u2019s make the\nright ride simple.", intro: "For a scooter question, model details, or an order inquiry, write to the Interpanco team directly.", formTitle: "Send a note", name: "Full name", email: "Email address", topic: "Topic", message: "Your message", submit: "Send to Interpanco", sent: "Message received.", sentNote: "Your note has reached the Interpanco team. We\u2019ll help confirm the model and details you asked about.", back: "Back to scooters", priceInquiry: "Price and availability", priceMessage: (name) => `Please confirm the current price and availability of ${name}.`, partInquiry: "Spare parts and compatibility", partMessage: (part, name) => `Please confirm whether the ${part} fits my ${name ?? "scooter"} and whether it is currently available.`, topics: ["Order question", "Price and availability", "Model specifications", "Battery and riding care", "General inquiry", "Spare parts and compatibility"] },
-  fr: { eyebrow: "Service client Interpanco", title: "Choisissons\nle bon trajet.", intro: "Pour une question sur une trottinette, les d\xE9tails d\u2019un mod\xE8le ou une commande, \xE9crivez directement \xE0 l\u2019\xE9quipe Interpanco.", formTitle: "Envoyer un message", name: "Nom complet", email: "Adresse e-mail", topic: "Sujet", message: "Votre message", submit: "Envoyer \xE0 Interpanco", sent: "Message re\xE7u.", sentNote: "Votre message est arriv\xE9 chez Interpanco. Nous vous aiderons \xE0 confirmer le mod\xE8le et les d\xE9tails demand\xE9s.", back: "Retour aux trottinettes", priceInquiry: "Prix et disponibilit\xE9", priceMessage: (name) => `Veuillez confirmer le prix actuel et la disponibilit\xE9 de ${name}.`, partInquiry: "Pi\xE8ces d\xE9tach\xE9es et compatibilit\xE9", partMessage: (part, name) => `Veuillez confirmer si la pi\xE8ce ${part} est compatible avec ma trottinette ${name ?? ""} et si elle est actuellement disponible.`, topics: ["Question de commande", "Prix et disponibilit\xE9", "Sp\xE9cifications du mod\xE8le", "Batterie et conduite", "Demande g\xE9n\xE9rale", "Pi\xE8ces d\xE9tach\xE9es et compatibilit\xE9"] },
-  ar: { eyebrow: "\u062E\u062F\u0645\u0629 \u0639\u0645\u0644\u0627\u0621 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648", title: "\u0644\u0646\u062C\u0639\u0644 \u0627\u062E\u062A\u064A\u0627\u0631\n\u0627\u0644\u0645\u0634\u0648\u0627\u0631 \u0623\u0633\u0647\u0644.", intro: "\u0644\u0633\u0624\u0627\u0644 \u0639\u0646 \u0633\u0643\u0648\u062A\u0631 \u0623\u0648 \u062A\u0641\u0627\u0635\u064A\u0644 \u0637\u0631\u0627\u0632 \u0623\u0648 \u0637\u0644\u0628\u060C \u0627\u0643\u062A\u0628 \u0645\u0628\u0627\u0634\u0631\u0629 \u0625\u0644\u0649 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.", formTitle: "\u0623\u0631\u0633\u0644 \u0631\u0633\u0627\u0644\u0629", name: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644", email: "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A", topic: "\u0627\u0644\u0645\u0648\u0636\u0648\u0639", message: "\u0631\u0633\u0627\u0644\u062A\u0643", submit: "\u0625\u0631\u0633\u0627\u0644 \u0625\u0644\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648", sent: "\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0631\u0633\u0627\u0644\u062A\u0643.", sentNote: "\u0648\u0635\u0644\u062A \u0631\u0633\u0627\u0644\u062A\u0643 \u0625\u0644\u0649 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0633\u0646\u0633\u0627\u0639\u062F\u0643 \u0641\u064A \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062A\u064A \u062A\u0633\u0623\u0644 \u0639\u0646\u0647\u0627.", back: "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A", priceInquiry: "\u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062A\u0648\u0641\u0631", priceMessage: (name) => `\u064A\u0631\u062C\u0649 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u062D\u0627\u0644\u064A \u0648\u0645\u062F\u0649 \u062A\u0648\u0641\u0631 ${name}.`, partInquiry: "\u0642\u0637\u0639 \u0627\u0644\u063A\u064A\u0627\u0631 \u0648\u0627\u0644\u062A\u0648\u0627\u0641\u0642", partMessage: (part, name) => `\u064A\u0631\u062C\u0649 \u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0627\u0641\u0642 \u0642\u0637\u0639\u0629 ${part} \u0645\u0639 ${name ?? "\u0627\u0644\u0633\u0643\u0648\u062A\u0631"} \u0648\u0645\u062F\u0649 \u062A\u0648\u0641\u0631\u0647\u0627 \u062D\u0627\u0644\u064A\u0627\u064B.`, topics: ["\u0633\u0624\u0627\u0644 \u0639\u0646 \u0637\u0644\u0628", "\u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062A\u0648\u0641\u0631", "\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0637\u0631\u0627\u0632", "\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0642\u064A\u0627\u062F\u0629", "\u0627\u0633\u062A\u0641\u0633\u0627\u0631 \u0639\u0627\u0645", "\u0642\u0637\u0639 \u0627\u0644\u063A\u064A\u0627\u0631 \u0648\u0627\u0644\u062A\u0648\u0627\u0641\u0642"] }
+  en: {
+    eyebrow: "Interpanco customer care",
+    title: "Let\u2019s make the\nright ride simple.",
+    intro: "For a scooter question, model details, or an order inquiry, write to the Interpanco team directly.",
+    formTitle: "Send a note",
+    name: "Full name",
+    email: "Email address",
+    phone: "Phone number",
+    phonePlaceholder: "+212 \u2026",
+    topic: "Topic",
+    message: "Your message",
+    submit: "Send to Interpanco",
+    sent: "Message received.",
+    sentNote: "Your note has reached the Interpanco team. We\u2019ll help confirm the model and details you asked about.",
+    back: "Back to scooters",
+    priceInquiry: "Price and availability",
+    priceMessage: (name) => `Please confirm the current price and availability of ${name}.`,
+    partInquiry: "Spare parts and compatibility",
+    partMessage: (part, name) => `Please confirm whether the ${part} fits my ${name ?? "scooter"} and whether it is currently available.`,
+    topics: [
+      "Order question",
+      "Price and availability",
+      "Model specifications",
+      "Battery and riding care",
+      "General inquiry",
+      "Spare parts and compatibility"
+    ]
+  },
+  fr: {
+    eyebrow: "Service client Interpanco",
+    title: "Choisissons\nle bon trajet.",
+    intro: "Pour une question sur une trottinette, les d\xE9tails d\u2019un mod\xE8le ou une commande, \xE9crivez directement \xE0 l\u2019\xE9quipe Interpanco.",
+    formTitle: "Envoyer un message",
+    name: "Nom complet",
+    email: "Adresse e-mail",
+    phone: "Num\xE9ro de t\xE9l\xE9phone",
+    phonePlaceholder: "+212 \u2026",
+    topic: "Sujet",
+    message: "Votre message",
+    submit: "Envoyer \xE0 Interpanco",
+    sent: "Message re\xE7u.",
+    sentNote: "Votre message est arriv\xE9 chez Interpanco. Nous vous aiderons \xE0 confirmer le mod\xE8le et les d\xE9tails demand\xE9s.",
+    back: "Retour aux trottinettes",
+    priceInquiry: "Prix et disponibilit\xE9",
+    priceMessage: (name) => `Veuillez confirmer le prix actuel et la disponibilit\xE9 de ${name}.`,
+    partInquiry: "Pi\xE8ces d\xE9tach\xE9es et compatibilit\xE9",
+    partMessage: (part, name) => `Veuillez confirmer si la pi\xE8ce ${part} est compatible avec ma trottinette ${name ?? ""} et si elle est actuellement disponible.`,
+    topics: [
+      "Question de commande",
+      "Prix et disponibilit\xE9",
+      "Sp\xE9cifications du mod\xE8le",
+      "Batterie et conduite",
+      "Demande g\xE9n\xE9rale",
+      "Pi\xE8ces d\xE9tach\xE9es et compatibilit\xE9"
+    ]
+  },
+  ar: {
+    eyebrow: "\u062E\u062F\u0645\u0629 \u0639\u0645\u0644\u0627\u0621 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
+    title: "\u0644\u0646\u062C\u0639\u0644 \u0627\u062E\u062A\u064A\u0627\u0631\n\u0627\u0644\u0645\u0634\u0648\u0627\u0631 \u0623\u0633\u0647\u0644.",
+    intro: "\u0644\u0633\u0624\u0627\u0644 \u0639\u0646 \u0633\u0643\u0648\u062A\u0631 \u0623\u0648 \u062A\u0641\u0627\u0635\u064A\u0644 \u0637\u0631\u0627\u0632 \u0623\u0648 \u0637\u0644\u0628\u060C \u0627\u0643\u062A\u0628 \u0645\u0628\u0627\u0634\u0631\u0629 \u0625\u0644\u0649 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.",
+    formTitle: "\u0623\u0631\u0633\u0644 \u0631\u0633\u0627\u0644\u0629",
+    name: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0643\u0627\u0645\u0644",
+    email: "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A",
+    phone: "\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641",
+    phonePlaceholder: "+212 \u2026",
+    topic: "\u0627\u0644\u0645\u0648\u0636\u0648\u0639",
+    message: "\u0631\u0633\u0627\u0644\u062A\u0643",
+    submit: "\u0625\u0631\u0633\u0627\u0644 \u0625\u0644\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
+    sent: "\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0631\u0633\u0627\u0644\u062A\u0643.",
+    sentNote: "\u0648\u0635\u0644\u062A \u0631\u0633\u0627\u0644\u062A\u0643 \u0625\u0644\u0649 \u0641\u0631\u064A\u0642 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0633\u0646\u0633\u0627\u0639\u062F\u0643 \u0641\u064A \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062A\u064A \u062A\u0633\u0623\u0644 \u0639\u0646\u0647\u0627.",
+    back: "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A",
+    priceInquiry: "\u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062A\u0648\u0641\u0631",
+    priceMessage: (name) => `\u064A\u0631\u062C\u0649 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u062D\u0627\u0644\u064A \u0648\u0645\u062F\u0649 \u062A\u0648\u0641\u0631 ${name}.`,
+    partInquiry: "\u0642\u0637\u0639 \u0627\u0644\u063A\u064A\u0627\u0631 \u0648\u0627\u0644\u062A\u0648\u0627\u0641\u0642",
+    partMessage: (part, name) => `\u064A\u0631\u062C\u0649 \u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0627\u0641\u0642 \u0642\u0637\u0639\u0629 ${part} \u0645\u0639 ${name ?? "\u0627\u0644\u0633\u0643\u0648\u062A\u0631"} \u0648\u0645\u062F\u0649 \u062A\u0648\u0641\u0631\u0647\u0627 \u062D\u0627\u0644\u064A\u0627\u064B.`,
+    topics: [
+      "\u0633\u0624\u0627\u0644 \u0639\u0646 \u0637\u0644\u0628",
+      "\u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062A\u0648\u0641\u0631",
+      "\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0637\u0631\u0627\u0632",
+      "\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0642\u064A\u0627\u062F\u0629",
+      "\u0627\u0633\u062A\u0641\u0633\u0627\u0631 \u0639\u0627\u0645",
+      "\u0642\u0637\u0639 \u0627\u0644\u063A\u064A\u0627\u0631 \u0648\u0627\u0644\u062A\u0648\u0627\u0641\u0642"
+    ]
+  }
 };
 function Contact() {
   const { locale, direction } = useLocale();
@@ -5236,11 +5332,19 @@ function Contact() {
   const query = new URLSearchParams(search);
   const productSlug = query.get("product");
   const partFamily = query.get("part");
-  const inquiryProduct = productSlug ? (partFamily ? partsFinderModels(products) : products).find((product) => product.slug === productSlug) : void 0;
+  const inquiryProduct = productSlug ? (partFamily ? partsFinderModels(products) : products).find(
+    (product) => product.slug === productSlug
+  ) : void 0;
   const [sent, setSent] = useState(false);
-  const [topic, setTopic] = useState(copy2.topics[0]);
-  const [message, setMessage] = useState("");
-  const submit = trpc.contact.submit.useMutation({ onSuccess: () => setSent(true) });
+  const [topic, setTopic] = useState(
+    () => partFamily ? copy2.partInquiry : inquiryProduct ? copy2.priceInquiry : copy2.topics[0]
+  );
+  const [message, setMessage] = useState(
+    () => partFamily ? copy2.partMessage(partFamily, inquiryProduct?.name) : inquiryProduct ? copy2.priceMessage(inquiryProduct.name) : ""
+  );
+  const submit = trpc.contact.submit.useMutation({
+    onSuccess: () => setSent(true)
+  });
   useEffect(() => {
     if (partFamily) {
       setTopic(copy2.partInquiry);
@@ -5249,10 +5353,12 @@ function Contact() {
       setTopic(copy2.priceInquiry);
       setMessage(copy2.priceMessage(inquiryProduct.name));
     } else {
-      setTopic((current) => copy2.topics.includes(current) ? current : copy2.topics[0]);
+      setTopic(copy2.topics[0]);
       setMessage("");
     }
   }, [copy2, inquiryProduct?.slug, inquiryProduct?.name, partFamily]);
+  const isArabic = locale === "ar";
+  const isFrench = locale === "fr";
   return /* @__PURE__ */ jsxs("div", { className: "contact-page", dir: direction, children: [
     /* @__PURE__ */ jsxs("div", { className: "contact-page__bar", children: [
       /* @__PURE__ */ jsxs(Link, { href: "/", children: [
@@ -5260,14 +5366,14 @@ function Contact() {
         " ",
         copy2.back
       ] }),
-      /* @__PURE__ */ jsx("span", { children: locale === "ar" ? "\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u062A\u0627\u062D" : locale === "fr" ? "Paiement \xE0 la livraison disponible" : "Cash on Delivery available" }),
+      /* @__PURE__ */ jsx("span", { children: isArabic ? "\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u062A\u0627\u062D" : isFrench ? "Paiement \xE0 la livraison disponible" : "Cash on Delivery available" }),
       /* @__PURE__ */ jsx("span", { children: "Interpanco / Contact" })
     ] }),
     /* @__PURE__ */ jsxs("header", { className: "contact-page__nav", children: [
       /* @__PURE__ */ jsx(Link, { href: "/", className: "contact-page__brand", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
       /* @__PURE__ */ jsxs("nav", { children: [
-        /* @__PURE__ */ jsx(Link, { href: "/#shop", children: locale === "ar" ? "\u0627\u0644\u0645\u062A\u062C\u0631" : locale === "fr" ? "Boutique" : "Shop" }),
-        /* @__PURE__ */ jsx(Link, { href: "/#story", children: locale === "ar" ? "\u0639\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648" : locale === "fr" ? "\xC0 propos d\u2019Interpanco" : "About Interpanco" })
+        /* @__PURE__ */ jsx(Link, { href: "/#shop", children: isArabic ? "\u0627\u0644\u0645\u062A\u062C\u0631" : isFrench ? "Boutique" : "Shop" }),
+        /* @__PURE__ */ jsx(Link, { href: "/#story", children: isArabic ? "\u0639\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648" : isFrench ? "\xC0 propos d\u2019Interpanco" : "About Interpanco" })
       ] })
     ] }),
     /* @__PURE__ */ jsxs("main", { className: "contact-page__main", children: [
@@ -5282,15 +5388,15 @@ function Contact() {
           /* @__PURE__ */ jsxs("article", { children: [
             /* @__PURE__ */ jsx(Mail, { size: 18 }),
             /* @__PURE__ */ jsxs("div", { children: [
-              /* @__PURE__ */ jsx("b", { children: locale === "ar" ? "\u0631\u0633\u0627\u0644\u0629 \u0645\u0628\u0627\u0634\u0631\u0629" : locale === "fr" ? "Message direct" : "Direct message" }),
-              /* @__PURE__ */ jsx("span", { children: locale === "ar" ? "\u062A\u0635\u0644 \u0631\u0633\u0627\u0644\u062A\u0643 \u0625\u0644\u0649 \u0645\u0643\u062A\u0628 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648." : locale === "fr" ? "Votre message arrive directement au bureau Interpanco." : "Your note reaches the Interpanco desk directly." })
+              /* @__PURE__ */ jsx("b", { children: isArabic ? "\u0631\u0633\u0627\u0644\u0629 \u0645\u0628\u0627\u0634\u0631\u0629" : isFrench ? "Message direct" : "Direct message" }),
+              /* @__PURE__ */ jsx("span", { children: isArabic ? "\u062A\u0635\u0644 \u0631\u0633\u0627\u0644\u062A\u0643 \u0625\u0644\u0649 \u0645\u0643\u062A\u0628 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648." : isFrench ? "Votre message arrive directement au bureau Interpanco." : "Your note reaches the Interpanco desk directly." })
             ] })
           ] }),
           /* @__PURE__ */ jsxs("article", { children: [
             /* @__PURE__ */ jsx(MessageSquareText, { size: 18 }),
             /* @__PURE__ */ jsxs("div", { children: [
-              /* @__PURE__ */ jsx("b", { children: locale === "ar" ? "\u0631\u062F \u0645\u062F\u0631\u0648\u0633" : locale === "fr" ? "R\xE9ponse attentive" : "A considered reply" }),
-              /* @__PURE__ */ jsx("span", { children: locale === "ar" ? "\u0623\u0636\u0641 \u0631\u0642\u0645 \u0637\u0644\u0628\u0643 \u0625\u0630\u0627 \u0643\u0646\u062A \u062A\u0633\u0623\u0644 \u0639\u0646 \u0637\u0644\u0628 \u0642\u0627\u0626\u0645." : locale === "fr" ? "Ajoutez votre r\xE9f\xE9rence si votre message concerne une commande." : "Include an order reference if your note concerns an existing request." })
+              /* @__PURE__ */ jsx("b", { children: isArabic ? "\u0631\u062F \u0645\u062F\u0631\u0648\u0633" : isFrench ? "R\xE9ponse attentive" : "A considered reply" }),
+              /* @__PURE__ */ jsx("span", { children: isArabic ? "\u0623\u0636\u0641 \u0631\u0642\u0645 \u0637\u0644\u0628\u0643 \u0625\u0630\u0627 \u0643\u0646\u062A \u062A\u0633\u0623\u0644 \u0639\u0646 \u0637\u0644\u0628 \u0642\u0627\u0626\u0645." : isFrench ? "Ajoutez votre r\xE9f\xE9rence si votre message concerne une commande." : "Include an order reference if your note concerns an existing request." })
             ] })
           ] })
         ] })
@@ -5304,39 +5410,101 @@ function Contact() {
           " ",
           /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
         ] })
-      ] }) : /* @__PURE__ */ jsxs("form", { onSubmit: (event) => {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        submit.mutate({ customerName: String(form.get("customerName") ?? ""), email: String(form.get("email") ?? ""), topic: String(form.get("topic") ?? ""), message: String(form.get("message") ?? "") });
-      }, children: [
-        /* @__PURE__ */ jsxs("p", { className: "contact-page__form-title", children: [
-          /* @__PURE__ */ jsx(Send, { size: 15 }),
-          " ",
-          copy2.formTitle
-        ] }),
-        /* @__PURE__ */ jsxs("label", { children: [
-          copy2.name,
-          /* @__PURE__ */ jsx("input", { required: true, name: "customerName", placeholder: copy2.name })
-        ] }),
-        /* @__PURE__ */ jsxs("label", { children: [
-          copy2.email,
-          /* @__PURE__ */ jsx("input", { required: true, type: "email", name: "email", placeholder: "name@example.com" })
-        ] }),
-        /* @__PURE__ */ jsxs("label", { children: [
-          copy2.topic,
-          /* @__PURE__ */ jsx("select", { name: "topic", value: topic, onChange: (event) => setTopic(event.target.value), children: copy2.topics.map((item) => /* @__PURE__ */ jsx("option", { children: item }, item)) })
-        ] }),
-        /* @__PURE__ */ jsxs("label", { children: [
-          copy2.message,
-          /* @__PURE__ */ jsx("textarea", { required: true, name: "message", rows: 6, value: message, onChange: (event) => setMessage(event.target.value), placeholder: locale === "ar" ? "\u0627\u0643\u062A\u0628 \u0631\u0633\u0627\u0644\u062A\u0643 \u0647\u0646\u0627" : locale === "fr" ? "\xC9crivez votre message ici" : "Write your message here" })
-        ] }),
-        submit.error && /* @__PURE__ */ jsx("p", { className: "contact-page__error", role: "alert", children: submit.error.message }),
-        /* @__PURE__ */ jsxs("button", { type: "submit", disabled: submit.isPending, children: [
-          submit.isPending ? "\u2026" : copy2.submit,
-          " ",
-          /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
-        ] })
-      ] }) })
+      ] }) : /* @__PURE__ */ jsxs(
+        "form",
+        {
+          onSubmit: (event) => {
+            event.preventDefault();
+            const form = new FormData(event.currentTarget);
+            submit.mutate({
+              customerName: String(form.get("customerName") ?? ""),
+              email: String(form.get("email") ?? ""),
+              phone: String(form.get("phone") ?? ""),
+              topic: String(form.get("topic") ?? ""),
+              message: String(form.get("message") ?? "")
+            });
+          },
+          children: [
+            /* @__PURE__ */ jsxs("p", { className: "contact-page__form-title", children: [
+              /* @__PURE__ */ jsx(Send, { size: 15 }),
+              " ",
+              copy2.formTitle
+            ] }),
+            /* @__PURE__ */ jsxs("label", { children: [
+              copy2.name,
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  required: true,
+                  name: "customerName",
+                  placeholder: copy2.name,
+                  autoComplete: "name"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxs("label", { children: [
+              copy2.email,
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  required: true,
+                  type: "email",
+                  name: "email",
+                  placeholder: "name@example.com",
+                  autoComplete: "email"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxs("label", { children: [
+              copy2.phone,
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  required: Boolean(partFamily),
+                  type: "tel",
+                  name: "phone",
+                  placeholder: copy2.phonePlaceholder,
+                  autoComplete: "tel",
+                  maxLength: 40,
+                  dir: "ltr"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxs("label", { children: [
+              copy2.topic,
+              /* @__PURE__ */ jsx(
+                "select",
+                {
+                  name: "topic",
+                  value: topic,
+                  onChange: (event) => setTopic(event.target.value),
+                  children: copy2.topics.map((item) => /* @__PURE__ */ jsx("option", { children: item }, item))
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxs("label", { children: [
+              copy2.message,
+              /* @__PURE__ */ jsx(
+                "textarea",
+                {
+                  required: true,
+                  name: "message",
+                  rows: 6,
+                  value: message,
+                  onChange: (event) => setMessage(event.target.value),
+                  placeholder: isArabic ? "\u0627\u0643\u062A\u0628 \u0631\u0633\u0627\u0644\u062A\u0643 \u0647\u0646\u0627" : isFrench ? "\xC9crivez votre message ici" : "Write your message here"
+                }
+              )
+            ] }),
+            submit.error && /* @__PURE__ */ jsx("p", { className: "contact-page__error", role: "alert", children: submit.error.message }),
+            /* @__PURE__ */ jsxs("button", { type: "submit", disabled: submit.isPending, children: [
+              submit.isPending ? "\u2026" : copy2.submit,
+              " ",
+              /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+            ] })
+          ]
+        }
+      ) })
     ] })
   ] });
 }
@@ -5576,7 +5744,7 @@ var families = [
   { id: "handlebar", zone: "controls", icon: Cog, en: "Handlebar & switches", fr: "Guidon et commandes", ar: "\u0627\u0644\u0645\u0642\u0648\u062F \u0648\u0623\u0632\u0631\u0627\u0631 \u0627\u0644\u062A\u062D\u0643\u0645" },
   { id: "lights", zone: "lighting", icon: Lightbulb, en: "Lights & reflectors", fr: "Feux et r\xE9flecteurs", ar: "\u0627\u0644\u0623\u0636\u0648\u0627\u0621 \u0648\u0627\u0644\u0639\u0627\u0643\u0633\u0627\u062A" }
 ];
-var copy = {
+var copy$1 = {
   en: {
     back: "Back to scooters",
     shop: "Shop scooters",
@@ -5599,6 +5767,7 @@ var copy = {
     allParts: "All families",
     inquiryTitle: "Ask about this part",
     inquiryBody: "We don\u2019t show unverified parts or prices. Ask Interpanco to confirm whether this part fits your selected model and is currently available.",
+    referenceNotice: "Reference photos only\u2014not confirmed fitment, stock or pricing for this exact 800W or 1000W model. Ask Interpanco to verify the version and availability before ordering.",
     ask: "Ask Interpanco",
     model: "Selected model",
     noModel: "No scooter models are available right now.",
@@ -5632,6 +5801,7 @@ var copy = {
     allParts: "Toutes les familles",
     inquiryTitle: "Demander cette pi\xE8ce",
     inquiryBody: "Nous n\u2019affichons pas de pi\xE8ces ni de prix non v\xE9rifi\xE9s. Demandez \xE0 Interpanco de confirmer la compatibilit\xE9 avec votre mod\xE8le et la disponibilit\xE9 actuelle.",
+    referenceNotice: "Photos de r\xE9f\xE9rence uniquement : compatibilit\xE9, stock et prix non confirm\xE9s pour ces versions 800W ou 1000W. Interpanco v\xE9rifiera le mod\xE8le exact et la disponibilit\xE9 avant toute commande.",
     ask: "Demander \xE0 Interpanco",
     model: "Mod\xE8le s\xE9lectionn\xE9",
     noModel: "Aucun mod\xE8le de trottinette n\u2019est disponible pour le moment.",
@@ -5665,6 +5835,7 @@ var copy = {
     allParts: "\u0643\u0644 \u0627\u0644\u0641\u0626\u0627\u062A",
     inquiryTitle: "\u0627\u0633\u0623\u0644 \u0639\u0646 \u0647\u0630\u0647 \u0627\u0644\u0642\u0637\u0639\u0629",
     inquiryBody: "\u0644\u0627 \u0646\u0639\u0631\u0636 \u0642\u0637\u0639\u0627\u064B \u0623\u0648 \u0623\u0633\u0639\u0627\u0631\u0627\u064B \u063A\u064A\u0631 \u0645\u0624\u0643\u062F\u0629. \u0627\u0637\u0644\u0628 \u0645\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u062A\u0623\u0643\u064A\u062F \u0645\u0644\u0627\u0621\u0645\u0629 \u0627\u0644\u0642\u0637\u0639\u0629 \u0644\u0644\u0637\u0631\u0627\u0632 \u0627\u0644\u0645\u062E\u062A\u0627\u0631 \u0648\u0645\u062F\u0649 \u062A\u0648\u0641\u0631\u0647\u0627 \u062D\u0627\u0644\u064A\u0627\u064B.",
+    referenceNotice: "\u0647\u0630\u0647 \u0635\u0648\u0631 \u0645\u0631\u062C\u0639\u064A\u0629 \u0641\u0642\u0637\u061B \u0644\u0645 \u064A\u062A\u0645 \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u062A\u0648\u0627\u0641\u0642 \u0623\u0648 \u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u0623\u0648 \u0627\u0644\u0633\u0639\u0631 \u0644\u0637\u0631\u0627\u0632\u064A 800W \u06481000W. \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0644\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0646\u0633\u062E\u0629 \u0648\u0627\u0644\u062A\u0648\u0641\u0631 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628.",
     ask: "\u0627\u0633\u0623\u0644 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
     model: "\u0627\u0644\u0637\u0631\u0627\u0632 \u0627\u0644\u0645\u062D\u062F\u062F",
     noModel: "\u0644\u0627 \u062A\u062A\u0648\u0641\u0631 \u0637\u0631\u0627\u0632\u0627\u062A \u0633\u0643\u0648\u062A\u0631 \u062D\u0627\u0644\u064A\u0627\u064B.",
@@ -5688,7 +5859,7 @@ function PartsFinder() {
   const [, params] = useRoute("/trouver-mes-pieces/:slug");
   const [location, navigate] = useLocation();
   const { locale, direction } = useLocale();
-  const text2 = copy[locale];
+  const text2 = copy$1[locale];
   const { products } = useManagedCatalog();
   const availableModels = useMemo2(() => partsFinderModels(products), [products]);
   const defaultProduct = availableModels.find((item) => /bison-gt-800w|bison.*800/i.test(`${item.slug} ${item.name}`)) ?? availableModels[0];
@@ -5696,8 +5867,8 @@ function PartsFinder() {
   const selectedProduct = (routeSlug ? availableModels.find((item) => item.slug === routeSlug) : defaultProduct) ?? defaultProduct;
   const unknownModel = Boolean(routeSlug && !availableModels.some((item) => item.slug === routeSlug));
   const localizedProduct = selectedProduct;
-  const isBisonReference = selectedProduct?.slug === "bison-gt-800w";
-  const modelPhoto = isBisonReference ? BISON_REFERENCE_PHOTO : selectedProduct?.image;
+  const isBisonReference = selectedProduct?.slug === "bison-gt-800w" || selectedProduct?.slug === "bison-gt-1000w";
+  const modelPhoto = selectedProduct?.slug === "bison-gt-800w" ? BISON_REFERENCE_PHOTO : selectedProduct?.image;
   const accessories = products.filter((item) => /accessor|accessoire|ملحق/i.test(item.category) && !/preview|illustrative/i.test(item.tag ?? ""));
   const [zoneId, setZoneId] = useState("rolling");
   const [familyId, setFamilyId] = useState("wheels");
@@ -5929,7 +6100,7 @@ function PartsFinder() {
         ] }),
         /* @__PURE__ */ jsxs("p", { className: "parts-reference__notice", children: [
           /* @__PURE__ */ jsx(ShieldCheck, { size: 16 }),
-          locale === "fr" ? "Catalogue photo de r\xE9f\xE9rence, pas un stock Interpanco. Le prix, la disponibilit\xE9 et la compatibilit\xE9 exacte sont \xE0 confirmer aupr\xE8s de notre \xE9quipe avant toute commande." : locale === "ar" ? "\u0643\u062A\u0627\u0644\u0648\u062C \u0635\u0648\u0631 \u0645\u0631\u062C\u0639\u064A\u060C \u0648\u0644\u064A\u0633 \u0645\u062E\u0632\u0648\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0646\u0624\u0643\u062F \u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062A\u0648\u0641\u0631 \u0648\u0627\u0644\u062A\u0648\u0627\u0641\u0642 \u0627\u0644\u062F\u0642\u064A\u0642 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628." : "Reference photo catalogue, not Interpanco stock. Our team must confirm price, availability and exact compatibility before any order."
+          text2.referenceNotice
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "parts-reference__toolbar", children: [
           /* @__PURE__ */ jsxs("span", { children: [
@@ -6051,6 +6222,336 @@ function PartsFinder() {
     ] })
   ] });
 }
+var copy = {
+  en: {
+    back: "Back to the shop",
+    eyebrow: "INTERPANCO \xB7 MODEL SELECTOR",
+    title: "Which scooter do you ride?",
+    intro: "Choose the exact model from the Interpanco shop to continue to its parts guide.",
+    search: "Search by brand or model",
+    searchPlaceholder: "Try Bison, KuKirin, Teverun\u2026",
+    brands: "Browse brands",
+    models: "Models in our shop",
+    all: "All brands",
+    found: "models shown",
+    empty: "No scooter matches that search.",
+    emptyHint: "Try another brand or model name.",
+    unavailable: "The scooter catalog is temporarily unavailable.",
+    unavailableHint: "Please return to the shop and try again shortly.",
+    loading: "Loading the Interpanco scooter catalog\u2026",
+    parts: "Find parts for this model",
+    product: "View scooter details",
+    exact: "Use the exact name and version shown on your scooter.",
+    noImage: "Product photo unavailable",
+    select: "Choose a scooter",
+    footer: "Only scooters currently listed in the Interpanco shop appear here."
+  },
+  fr: {
+    back: "Retour \xE0 la boutique",
+    eyebrow: "INTERPANCO \xB7 CHOIX DU MOD\xC8LE",
+    title: "Quel mod\xE8le conduisez-vous ?",
+    intro: "Choisissez le mod\xE8le exact dans la boutique Interpanco pour ouvrir son guide de pi\xE8ces.",
+    search: "Rechercher par marque ou mod\xE8le",
+    searchPlaceholder: "Essayez Bison, KuKirin, Teverun\u2026",
+    brands: "Parcourir les marques",
+    models: "Mod\xE8les de notre boutique",
+    all: "Toutes les marques",
+    found: "mod\xE8les affich\xE9s",
+    empty: "Aucune trottinette ne correspond \xE0 cette recherche.",
+    emptyHint: "Essayez une autre marque ou un autre mod\xE8le.",
+    unavailable: "Le catalogue de trottinettes est temporairement indisponible.",
+    unavailableHint: "Retournez \xE0 la boutique et r\xE9essayez dans un instant.",
+    loading: "Chargement du catalogue Interpanco\u2026",
+    parts: "Trouver les pi\xE8ces de ce mod\xE8le",
+    product: "Voir la trottinette",
+    exact: "Utilisez le nom et la version exacts inscrits sur votre trottinette.",
+    noImage: "Photo du produit indisponible",
+    select: "Choisir une trottinette",
+    footer: "Seuls les mod\xE8les actuellement publi\xE9s dans la boutique Interpanco sont affich\xE9s."
+  },
+  ar: {
+    back: "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u062A\u062C\u0631",
+    eyebrow: "\u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \xB7 \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0637\u0631\u0627\u0632",
+    title: "\u0645\u0627 \u0637\u0631\u0627\u0632 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0627\u0644\u0630\u064A \u0644\u062F\u064A\u0643\u061F",
+    intro: "\u0627\u062E\u062A\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0627\u0644\u062F\u0642\u064A\u0642 \u0645\u0646 \u0645\u062A\u062C\u0631 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0644\u0644\u0627\u0646\u062A\u0642\u0627\u0644 \u0625\u0644\u0649 \u062F\u0644\u064A\u0644 \u0642\u0637\u0639 \u0627\u0644\u063A\u064A\u0627\u0631 \u0627\u0644\u062E\u0627\u0635 \u0628\u0647.",
+    search: "\u0627\u0628\u062D\u062B \u0628\u0627\u0644\u0645\u0627\u0631\u0643\u0629 \u0623\u0648 \u0627\u0644\u0637\u0631\u0627\u0632",
+    searchPlaceholder: "\u062C\u0631\u0651\u0628 Bison \u0623\u0648 KuKirin \u0623\u0648 Teverun\u2026",
+    brands: "\u062A\u0635\u0641\u0651\u062D \u0627\u0644\u0645\u0627\u0631\u0643\u0627\u062A",
+    models: "\u0637\u0631\u0627\u0632\u0627\u062A \u0641\u064A \u0645\u062A\u062C\u0631\u0646\u0627",
+    all: "\u0643\u0644 \u0627\u0644\u0645\u0627\u0631\u0643\u0627\u062A",
+    found: "\u0637\u0631\u0627\u0632\u0627\u062A \u0645\u0639\u0631\u0648\u0636\u0629",
+    empty: "\u0644\u0627 \u064A\u0648\u062C\u062F \u0633\u0643\u0648\u062A\u0631 \u064A\u0637\u0627\u0628\u0642 \u0628\u062D\u062B\u0643.",
+    emptyHint: "\u062C\u0631\u0651\u0628 \u0645\u0627\u0631\u0643\u0629 \u0623\u0648 \u0637\u0631\u0627\u0632\u0627\u064B \u0622\u062E\u0631.",
+    unavailable: "\u0643\u062A\u0627\u0644\u0648\u062C \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u0645\u0624\u0642\u062A\u0627\u064B.",
+    unavailableHint: "\u0639\u062F \u0625\u0644\u0649 \u0627\u0644\u0645\u062A\u062C\u0631 \u0648\u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649 \u0628\u0639\u062F \u0642\u0644\u064A\u0644.",
+    loading: "\u062C\u0627\u0631\u064D \u062A\u062D\u0645\u064A\u0644 \u0643\u062A\u0627\u0644\u0648\u062C \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648\u2026",
+    parts: "\u0627\u0639\u062B\u0631 \u0639\u0644\u0649 \u0642\u0637\u0639 \u0647\u0630\u0627 \u0627\u0644\u0637\u0631\u0627\u0632",
+    product: "\u0639\u0631\u0636 \u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0633\u0643\u0648\u062A\u0631",
+    exact: "\u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0644\u0625\u0635\u062F\u0627\u0631 \u0627\u0644\u062F\u0642\u064A\u0642\u064A\u0646 \u0627\u0644\u0638\u0627\u0647\u0631\u064A\u0646 \u0639\u0644\u0649 \u0633\u0643\u0648\u062A\u0631\u0643.",
+    noImage: "\u0635\u0648\u0631\u0629 \u0627\u0644\u0645\u0646\u062A\u062C \u063A\u064A\u0631 \u0645\u062A\u0627\u062D\u0629",
+    select: "\u0627\u062E\u062A\u0631 \u0633\u0643\u0648\u062A\u0631\u064B\u0627",
+    footer: "\u062A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0641\u0642\u0637 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0629 \u062D\u0627\u0644\u064A\u0627\u064B \u0641\u064A \u0645\u062A\u062C\u0631 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648."
+  }
+};
+function brandOf(category, name) {
+  return category && !/electric scooter|trottinette/i.test(category) ? category.trim().toUpperCase() : name.trim().split(/\s+/)[0].toUpperCase();
+}
+function ScooterSelector() {
+  const { locale, direction } = useLocale();
+  const text2 = copy[locale];
+  const { products, isUsingManagedCatalog, isLoading } = useManagedCatalog();
+  const models = useMemo2(
+    () => isUsingManagedCatalog ? partsFinderModels(products) : [],
+    [isUsingManagedCatalog, products]
+  );
+  const brands = useMemo2(
+    () => Array.from(
+      new Set(models.map((model) => brandOf(model.category, model.name)))
+    ).sort((a, b) => a.localeCompare(b)),
+    [models]
+  );
+  const [selectedBrand, setSelectedBrand] = useState("");
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLocaleLowerCase();
+  const visibleModels = models.filter((model) => {
+    const brand = brandOf(model.category, model.name);
+    const matchesBrand = !selectedBrand || selectedBrand === brand;
+    const matchesQuery = !query || `${brand} ${model.name} ${model.category}`.toLocaleLowerCase().includes(query);
+    return matchesBrand && matchesQuery;
+  });
+  const isUnavailable = !isLoading && !isUsingManagedCatalog;
+  return /* @__PURE__ */ jsxs("div", { className: "scooter-selector", dir: direction, children: [
+    /* @__PURE__ */ jsxs("div", { className: "selector-topline", children: [
+      /* @__PURE__ */ jsxs(Link, { href: "/", children: [
+        /* @__PURE__ */ jsx(ArrowLeft, { size: 15 }),
+        text2.back
+      ] }),
+      /* @__PURE__ */ jsxs("span", { children: [
+        "INTERPANCO / ",
+        text2.select
+      ] }),
+      /* @__PURE__ */ jsxs(Link, { href: "/trouver-mes-pieces", children: [
+        text2.parts,
+        /* @__PURE__ */ jsx(ArrowRight, { size: 14 })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("header", { className: "selector-nav", children: [
+      /* @__PURE__ */ jsx(Link, { href: "/", "aria-label": "Interpanco home", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
+      /* @__PURE__ */ jsxs("nav", { children: [
+        /* @__PURE__ */ jsx(Link, { href: "/ma-trottinette", children: text2.select }),
+        /* @__PURE__ */ jsx(Link, { href: "/trouver-mes-pieces", children: text2.parts }),
+        /* @__PURE__ */ jsx(Link, { href: "/contact", children: "Contact" })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("main", { children: [
+      /* @__PURE__ */ jsxs("section", { className: "selector-hero", children: [
+        /* @__PURE__ */ jsxs("div", { className: "selector-hero__copy", children: [
+          /* @__PURE__ */ jsxs("p", { className: "selector-kicker", children: [
+            /* @__PURE__ */ jsx("span", {}),
+            text2.eyebrow
+          ] }),
+          /* @__PURE__ */ jsx("h1", { children: text2.title }),
+          /* @__PURE__ */ jsx("p", { className: "selector-hero__intro", children: text2.intro }),
+          /* @__PURE__ */ jsxs("label", { className: "selector-search", children: [
+            /* @__PURE__ */ jsx(Search, { size: 19 }),
+            /* @__PURE__ */ jsx("span", { className: "sr-only", children: text2.search }),
+            /* @__PURE__ */ jsx(
+              "input",
+              {
+                type: "search",
+                value: search,
+                onChange: (event) => {
+                  setSearch(event.target.value);
+                  setSelectedBrand("");
+                },
+                placeholder: text2.searchPlaceholder,
+                autoComplete: "off"
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxs("p", { className: "selector-exact", children: [
+            /* @__PURE__ */ jsx(Sparkles, { size: 14 }),
+            text2.exact
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "selector-hero__visual", "aria-hidden": "true", children: [
+          /* @__PURE__ */ jsx("div", { className: "selector-orbit" }),
+          /* @__PURE__ */ jsxs("div", { className: "selector-hero__tile selector-hero__tile--one", children: [
+            /* @__PURE__ */ jsx(Zap, { size: 34 }),
+            /* @__PURE__ */ jsx("span", { children: "INTERPANCO" })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "selector-hero__tile selector-hero__tile--two", children: [
+            /* @__PURE__ */ jsx("b", { children: String(models.length).padStart(2, "0") }),
+            /* @__PURE__ */ jsx("span", { children: text2.models })
+          ] }),
+          /* @__PURE__ */ jsx("div", { className: "selector-hero__brandmark", children: "RIDE / SELECT / REPAIR" })
+        ] })
+      ] }),
+      isLoading ? /* @__PURE__ */ jsx("section", { className: "selector-empty", role: "status", children: /* @__PURE__ */ jsx("h2", { children: text2.loading }) }) : isUnavailable ? /* @__PURE__ */ jsxs("section", { className: "selector-empty", children: [
+        /* @__PURE__ */ jsx("h2", { children: text2.unavailable }),
+        /* @__PURE__ */ jsx("p", { children: text2.unavailableHint }),
+        /* @__PURE__ */ jsxs(Link, { href: "/", children: [
+          text2.back,
+          /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+        ] })
+      ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsxs(
+          "section",
+          {
+            className: "selector-brands",
+            "aria-labelledby": "selector-brands-title",
+            children: [
+              /* @__PURE__ */ jsxs("div", { className: "selector-section-head", children: [
+                /* @__PURE__ */ jsxs("div", { children: [
+                  /* @__PURE__ */ jsxs("p", { className: "selector-kicker", children: [
+                    "01 / ",
+                    text2.brands
+                  ] }),
+                  /* @__PURE__ */ jsx("h2", { id: "selector-brands-title", children: text2.brands })
+                ] }),
+                /* @__PURE__ */ jsx("span", { children: String(brands.length).padStart(2, "0") })
+              ] }),
+              /* @__PURE__ */ jsxs("div", { className: "selector-brand-grid", children: [
+                /* @__PURE__ */ jsxs(
+                  "button",
+                  {
+                    type: "button",
+                    className: !selectedBrand ? "is-active" : "",
+                    "aria-pressed": !selectedBrand,
+                    onClick: () => setSelectedBrand(""),
+                    children: [
+                      text2.all,
+                      /* @__PURE__ */ jsxs("small", { children: [
+                        models.length,
+                        " ",
+                        text2.models.toLocaleLowerCase()
+                      ] })
+                    ]
+                  }
+                ),
+                brands.map((brand, index2) => /* @__PURE__ */ jsxs(
+                  "button",
+                  {
+                    type: "button",
+                    className: selectedBrand === brand ? "is-active" : "",
+                    "aria-pressed": selectedBrand === brand,
+                    onClick: () => {
+                      setSelectedBrand(brand);
+                      setSearch("");
+                    },
+                    children: [
+                      /* @__PURE__ */ jsx("span", { className: "selector-brand-grid__index", children: String(index2 + 1).padStart(2, "0") }),
+                      /* @__PURE__ */ jsx("b", { children: brand }),
+                      /* @__PURE__ */ jsxs("small", { children: [
+                        models.filter(
+                          (model) => brandOf(model.category, model.name) === brand
+                        ).length,
+                        " ",
+                        text2.models.toLocaleLowerCase()
+                      ] }),
+                      /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+                    ]
+                  },
+                  brand
+                ))
+              ] })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxs(
+          "section",
+          {
+            className: "selector-models",
+            "aria-labelledby": "selector-models-title",
+            children: [
+              /* @__PURE__ */ jsxs("div", { className: "selector-section-head", children: [
+                /* @__PURE__ */ jsxs("div", { children: [
+                  /* @__PURE__ */ jsxs("p", { className: "selector-kicker", children: [
+                    "02 / ",
+                    text2.select
+                  ] }),
+                  /* @__PURE__ */ jsx("h2", { id: "selector-models-title", children: selectedBrand || text2.models })
+                ] }),
+                /* @__PURE__ */ jsx("span", { children: String(visibleModels.length).padStart(2, "0") })
+              ] }),
+              /* @__PURE__ */ jsxs("p", { className: "selector-result-count", "aria-live": "polite", children: [
+                visibleModels.length,
+                " ",
+                text2.found
+              ] }),
+              visibleModels.length ? /* @__PURE__ */ jsx("div", { className: "selector-model-grid", children: visibleModels.map((model, index2) => /* @__PURE__ */ jsxs("article", { className: "selector-model-card", children: [
+                /* @__PURE__ */ jsxs(
+                  Link,
+                  {
+                    href: `/trouver-mes-pieces/${encodeURIComponent(model.slug)}?lang=${locale}`,
+                    className: "selector-model-card__image",
+                    children: [
+                      /* @__PURE__ */ jsx(
+                        "img",
+                        {
+                          src: model.image,
+                          alt: model.name,
+                          loading: index2 > 3 ? "lazy" : "eager",
+                          decoding: "async"
+                        }
+                      ),
+                      /* @__PURE__ */ jsx("span", { children: brandOf(model.category, model.name) })
+                    ]
+                  }
+                ),
+                /* @__PURE__ */ jsxs("div", { className: "selector-model-card__body", children: [
+                  /* @__PURE__ */ jsx("p", { children: brandOf(model.category, model.name) }),
+                  /* @__PURE__ */ jsx("h3", { children: model.name }),
+                  /* @__PURE__ */ jsxs(
+                    Link,
+                    {
+                      className: "selector-model-card__parts",
+                      href: `/trouver-mes-pieces/${encodeURIComponent(model.slug)}?lang=${locale}`,
+                      children: [
+                        text2.parts,
+                        /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsx(
+                    Link,
+                    {
+                      className: "selector-model-card__product",
+                      href: `/products/${encodeURIComponent(model.slug)}?lang=${locale}`,
+                      children: text2.product
+                    }
+                  )
+                ] })
+              ] }, model.slug)) }) : /* @__PURE__ */ jsxs("div", { className: "selector-empty", children: [
+                /* @__PURE__ */ jsx("h2", { children: text2.empty }),
+                /* @__PURE__ */ jsx("p", { children: text2.emptyHint }),
+                /* @__PURE__ */ jsx(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => {
+                      setSearch("");
+                      setSelectedBrand("");
+                    },
+                    children: text2.all
+                  }
+                )
+              ] })
+            ]
+          }
+        )
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("footer", { className: "selector-footer", children: [
+      /* @__PURE__ */ jsx(Link, { href: "/", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "light" }) }),
+      /* @__PURE__ */ jsx("p", { children: text2.footer }),
+      /* @__PURE__ */ jsxs(Link, { href: "/trouver-mes-pieces", children: [
+        text2.parts,
+        /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+      ] })
+    ] })
+  ] });
+}
 function Head() {
   const [path2] = useLocation();
   const search = useSearch();
@@ -6129,6 +6630,7 @@ function Router() {
   return /* @__PURE__ */ jsxs(Switch, { children: [
     /* @__PURE__ */ jsx(Route, { path: "/", component: Home }),
     /* @__PURE__ */ jsx(Route, { path: "/products/:slug", component: ProductDetail }),
+    /* @__PURE__ */ jsx(Route, { path: "/ma-trottinette", component: ScooterSelector }),
     /* @__PURE__ */ jsx(Route, { path: "/trouver-mes-pieces/:slug", component: PartsFinder }),
     /* @__PURE__ */ jsx(Route, { path: "/trouver-mes-pieces", component: PartsFinder }),
     /* @__PURE__ */ jsx(Route, { path: "/contact", component: Contact }),
@@ -6147,7 +6649,7 @@ function App({ initialLocale = "en" }) {
 async function prefetchForPath(url, qc, prefetch) {
   const path2 = decodedPath(url);
   const locale = localeFromUrl(url);
-  const isPublic = path2 === "/" || path2.toLowerCase() === "/contact" || /^\/products\/[^/]+$/i.test(path2) || /^\/trouver-mes-pieces(?:\/[^/]+)?$/i.test(path2);
+  const isPublic = path2 === "/" || path2.toLowerCase() === "/contact" || path2.toLowerCase() === "/ma-trottinette" || /^\/products\/[^/]+$/i.test(path2) || /^\/trouver-mes-pieces(?:\/[^/]+)?$/i.test(path2);
   if (!isPublic) return buildPageSeo(url, locale);
   const records = await prefetch.catalog();
   qc.setQueryData(getQueryKey(trpc.catalog.publicList, void 0, "query"), records);
@@ -6540,6 +7042,8 @@ var seoCopy2 = {
     contactDescription: "Contact Interpanco in Morocco about electric scooter prices, specifications, availability and Cash on Delivery requests.",
     parts: "Find spare parts for your electric scooter | Interpanco",
     partsDescription: "Choose your scooter and ask Interpanco to confirm replacement-part compatibility and current availability before ordering.",
+    selector: "Choose your scooter model | Interpanco",
+    selectorDescription: "Search the electric scooters currently listed at Interpanco by brand or model, then continue to the relevant parts guide.",
     heading: "Electric scooters and electric mobility in Morocco",
     intro: "Explore electric scooters \u2014 trottinettes \xE9lectriques \u2014 for your everyday journeys. Compare the models, product photos and prices in Moroccan dirhams (DH) in the Interpanco catalog.",
     orderHeading: "How can I order a scooter?",
@@ -6557,6 +7061,8 @@ var seoCopy2 = {
     contactDescription: "Contactez Interpanco au Maroc pour conna\xEEtre les prix, les caract\xE9ristiques et la disponibilit\xE9 des trottinettes \xE9lectriques et les modalit\xE9s de livraison.",
     parts: "Trouver mes pi\xE8ces pour trottinette | Interpanco",
     partsDescription: "Choisissez votre trottinette et demandez \xE0 Interpanco de confirmer la compatibilit\xE9 et la disponibilit\xE9 des pi\xE8ces avant toute commande.",
+    selector: "Choisir ma trottinette | Interpanco",
+    selectorDescription: "Recherchez par marque ou mod\xE8le parmi les trottinettes publi\xE9es dans la boutique Interpanco et ouvrez le guide correspondant.",
     heading: "Trottinettes \xE9lectriques et mobilit\xE9 \xE9lectrique au Maroc",
     intro: "D\xE9couvrez nos trottinettes \xE9lectriques pour vos trajets quotidiens. Comparez les mod\xE8les, leurs photos et leurs prix en dirhams marocains (DH) dans le catalogue Interpanco.",
     orderHeading: "Comment commander une trottinette ?",
@@ -6574,6 +7080,8 @@ var seoCopy2 = {
     contactDescription: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628 \u0644\u0644\u0627\u0633\u062A\u0641\u0633\u0627\u0631 \u0639\u0646 \u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0648\u0645\u0648\u0627\u0635\u0641\u0627\u062A\u0647\u0627 \u0648\u062A\u0648\u0641\u0631\u0647\u0627 \u0648\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645.",
     parts: "\u0642\u0637\u0639 \u063A\u064A\u0627\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 | Interpanco",
     partsDescription: "\u0627\u062E\u062A\u0631 \u0633\u0643\u0648\u062A\u0631\u0643 \u0648\u0627\u0637\u0644\u0628 \u0645\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0627\u0641\u0642 \u0627\u0644\u0642\u0637\u0639\u0629 \u0648\u062A\u0648\u0641\u0631\u0647\u0627 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628.",
+    selector: "\u0627\u062E\u062A\u0631 \u0637\u0631\u0627\u0632 \u0633\u0643\u0648\u062A\u0631\u0643 | \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
+    selectorDescription: "\u0627\u0628\u062D\u062B \u062D\u0633\u0628 \u0627\u0644\u0645\u0627\u0631\u0643\u0629 \u0623\u0648 \u0627\u0644\u0637\u0631\u0627\u0632 \u0628\u064A\u0646 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0629 \u0641\u064A \u0645\u062A\u062C\u0631 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0648\u0627\u0646\u062A\u0642\u0644 \u0625\u0644\u0649 \u062F\u0644\u064A\u0644 \u0642\u0637\u0639 \u0627\u0644\u063A\u064A\u0627\u0631 \u0627\u0644\u0645\u0646\u0627\u0633\u0628.",
     heading: "\u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0648\u0627\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628",
     intro: "\u0627\u0643\u062A\u0634\u0641 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0644\u0645\u0634\u0627\u0648\u064A\u0631\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u0642\u0627\u0631\u0646 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u0635\u0648\u0631\u0647\u0627 \u0648\u0623\u0633\u0639\u0627\u0631\u0647\u0627 \u0628\u0627\u0644\u062F\u0631\u0647\u0645 \u0627\u0644\u0645\u063A\u0631\u0628\u064A \u0641\u064A \u0643\u062A\u0627\u0644\u0648\u062C \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.",
     orderHeading: "\u0643\u064A\u0641 \u0623\u0637\u0644\u0628 \u0633\u0643\u0648\u062A\u0631\u061F",
@@ -6624,6 +7132,7 @@ function buildPageSeo2(url, locale, products = [], managed = false) {
   }
   if (path2.toLowerCase() === "/contact") return { ...base, title: copy2.contact, description: copy2.contactDescription, canonicalPath: localizedPath2("/contact", locale) };
   if (path2.toLowerCase() === "/trouver-mes-pieces") return { ...base, title: copy2.parts, description: copy2.partsDescription, canonicalPath: localizedPath2("/trouver-mes-pieces", locale) };
+  if (path2.toLowerCase() === "/ma-trottinette") return { ...base, title: copy2.selector, description: copy2.selectorDescription, canonicalPath: localizedPath2("/ma-trottinette", locale) };
   const partsMatch = path2.match(/^\/trouver-mes-pieces\/([^/]+)$/i);
   if (partsMatch) {
     const product = partsFinderModels2(products).find((item) => item.slug === partsMatch[1]);
@@ -6724,13 +7233,13 @@ function normalizeSeoPath(req, res, next) {
     const target = (req.path.replace(/\/+$/, "") || "/").replace(/^\/\/+/, "/");
     return res.redirect(301, target + query);
   }
-  const normalized = req.path.replace(/^\/(products|contact|admin|trouver-mes-pieces)(?=\/|$)/i, (_, segment) => "/" + segment.toLowerCase());
+  const normalized = req.path.replace(/^\/(products|contact|admin|trouver-mes-pieces|ma-trottinette)(?=\/|$)/i, (_, segment) => "/" + segment.toLowerCase());
   if (normalized !== req.path) return res.redirect(301, normalized + query);
   next();
 }
 function buildSitemap(records) {
   const products = records.filter((product) => product.published && !isIllustrativeProduct2(product)).map(normalizeProductMedia2);
-  const pages = [{ path: "/", images: [] }, { path: "/contact", images: [] }, { path: "/trouver-mes-pieces", images: [] }, ...products.flatMap((product) => [{
+  const pages = [{ path: "/", images: [] }, { path: "/contact", images: [] }, { path: "/ma-trottinette", images: [] }, { path: "/trouver-mes-pieces", images: [] }, ...products.flatMap((product) => [{
     path: `/products/${encodeURIComponent(product.slug)}`,
     images: Array.from(new Set([product.image, ...product.gallery].map(absoluteSeoImage2).filter((image) => Boolean(image))))
   }, ...!/accessor|accessoire|ملحق/i.test(product.category) ? [{

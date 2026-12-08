@@ -208,6 +208,7 @@ export const appRouter = router({
         z.object({
           customerName: z.string().trim().min(2).max(120),
           email: z.string().trim().email().max(240),
+          phone: z.string().trim().max(40).optional(),
           topic: z.string().trim().min(2).max(120),
           message: z.string().trim().min(8).max(3000),
         })

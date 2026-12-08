@@ -51,6 +51,7 @@ const copy = {
     selectorTitle: "Where do you need a part?", selectorIntro: "Select a zone on the scooter or choose one below.",
     families: "Browse part families", partCount: "part families", allParts: "All families", inquiryTitle: "Ask about this part",
     inquiryBody: "We don’t show unverified parts or prices. Ask Interpanco to confirm whether this part fits your selected model and is currently available.",
+    referenceNotice: "Reference photos only—not confirmed fitment, stock or pricing for this exact 800W or 1000W model. Ask Interpanco to verify the version and availability before ordering.",
     ask: "Ask Interpanco", model: "Selected model", noModel: "No scooter models are available right now.",
     compatibility: "Compatibility note", compatibilityBody: "Model names and appearances can be similar while fittings differ. Please provide your scooter’s exact model and version; our team will confirm compatibility before any purchase.",
     help: "Not sure which part?", helpBody: "Describe the issue and share a photo in your message. We’ll help identify what to check.",
@@ -66,6 +67,7 @@ const copy = {
     selectorTitle: "Quelle pièce voulez-vous remplacer ?", selectorIntro: "Choisissez une zone sur la trottinette ou dans la liste ci-dessous.",
     families: "Parcourir les familles de pièces", partCount: "familles de pièces", allParts: "Toutes les familles", inquiryTitle: "Demander cette pièce",
     inquiryBody: "Nous n’affichons pas de pièces ni de prix non vérifiés. Demandez à Interpanco de confirmer la compatibilité avec votre modèle et la disponibilité actuelle.",
+    referenceNotice: "Photos de référence uniquement : compatibilité, stock et prix non confirmés pour ces versions 800W ou 1000W. Interpanco vérifiera le modèle exact et la disponibilité avant toute commande.",
     ask: "Demander à Interpanco", model: "Modèle sélectionné", noModel: "Aucun modèle de trottinette n’est disponible pour le moment.",
     compatibility: "À propos de la compatibilité", compatibilityBody: "Deux modèles peuvent se ressembler sans avoir les mêmes fixations. Indiquez le nom exact et la version de votre trottinette ; notre équipe vérifiera la compatibilité avant tout achat.",
     help: "Vous ne savez pas quelle pièce choisir ?", helpBody: "Décrivez le problème et joignez une photo à votre message. Nous vous aiderons à identifier les points à vérifier.",
@@ -81,6 +83,7 @@ const copy = {
     selectorTitle: "أين تحتاج إلى قطعة؟", selectorIntro: "اختر منطقة على السكوتر أو من القائمة أدناه.",
     families: "تصفّح فئات القطع", partCount: "فئة قطع", allParts: "كل الفئات", inquiryTitle: "اسأل عن هذه القطعة",
     inquiryBody: "لا نعرض قطعاً أو أسعاراً غير مؤكدة. اطلب من إنتر بانكو تأكيد ملاءمة القطعة للطراز المختار ومدى توفرها حالياً.",
+    referenceNotice: "هذه صور مرجعية فقط؛ لم يتم تأكيد التوافق أو المخزون أو السعر لطرازي 800W و1000W. تواصل مع إنتر بانكو للتحقق من النسخة والتوفر قبل الطلب.",
     ask: "اسأل إنتر بانكو", model: "الطراز المحدد", noModel: "لا تتوفر طرازات سكوتر حالياً.",
     compatibility: "ملاحظة حول التوافق", compatibilityBody: "قد تتشابه الطرازات في الاسم أو الشكل مع اختلاف المثبتات. يرجى تزويدنا بالطراز والنسخة بدقة؛ وسيتحقق فريقنا من التوافق قبل الشراء.",
     help: "غير متأكد من القطعة؟", helpBody: "اشرح المشكلة وأرفق صورة في رسالتك، وسنساعدك في تحديد ما يجب فحصه.",
@@ -106,8 +109,8 @@ export default function PartsFinder() {
   const selectedProduct = (routeSlug ? availableModels.find(item => item.slug === routeSlug) : defaultProduct) ?? defaultProduct;
   const unknownModel = Boolean(routeSlug && !availableModels.some(item => item.slug === routeSlug));
   const localizedProduct = selectedProduct;
-  const isBisonReference = selectedProduct?.slug === "bison-gt-800w";
-  const modelPhoto = isBisonReference ? BISON_REFERENCE_PHOTO : selectedProduct?.image;
+  const isBisonReference = selectedProduct?.slug === "bison-gt-800w" || selectedProduct?.slug === "bison-gt-1000w";
+  const modelPhoto = selectedProduct?.slug === "bison-gt-800w" ? BISON_REFERENCE_PHOTO : selectedProduct?.image;
   const accessories = products.filter(item => /accessor|accessoire|ملحق/i.test(item.category) && !/preview|illustrative/i.test(item.tag ?? ""));
   const [zoneId, setZoneId] = useState("rolling");
   const [familyId, setFamilyId] = useState("wheels");
@@ -229,7 +232,7 @@ export default function PartsFinder() {
               <div><p className="parts-kicker">BISON / {locale === "fr" ? "CATALOGUE VISUEL" : locale === "ar" ? "كتالوج بصري" : "VISUAL CATALOGUE"}</p><h2 id="parts-reference-title">{locale === "fr" ? "Les pièces de votre Bison" : locale === "ar" ? "قطع سكوتر Bison" : "Parts for your Bison"}</h2></div>
               <button type="button" onClick={() => { setReferenceFilter(null); setShowAllFamilies(true); }}>{locale === "fr" ? "Voir les 30 références" : locale === "ar" ? "عرض 30 مرجعاً" : "View all 30 references"}<ArrowRight size={16} /></button>
             </div>
-            <p className="parts-reference__notice"><ShieldCheck size={16} />{locale === "fr" ? "Catalogue photo de référence, pas un stock Interpanco. Le prix, la disponibilité et la compatibilité exacte sont à confirmer auprès de notre équipe avant toute commande." : locale === "ar" ? "كتالوج صور مرجعي، وليس مخزون إنتر بانكو. نؤكد السعر والتوفر والتوافق الدقيق قبل الطلب." : "Reference photo catalogue, not Interpanco stock. Our team must confirm price, availability and exact compatibility before any order."}</p>
+            <p className="parts-reference__notice"><ShieldCheck size={16} />{text.referenceNotice}</p>
             <div className="parts-reference__toolbar"><span>{referenceParts.length} {locale === "fr" ? "références affichées" : locale === "ar" ? "مراجع معروضة" : "references shown"}</span>{referenceFilter && <button type="button" onClick={() => setReferenceFilter(null)}>{locale === "fr" ? "Effacer le filtre" : locale === "ar" ? "مسح الفلتر" : "Clear filter"}</button>}</div>
             <div className="parts-reference__grid">
               {referenceParts.map(part => {
