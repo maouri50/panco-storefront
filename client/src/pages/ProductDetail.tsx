@@ -33,6 +33,7 @@ import { scooterProducts } from "@shared/scooterCatalog";
 import { formatOrderTotal, isOrderablePrice } from "@shared/orderMoney";
 import { PancoLogo } from "@/components/PancoLogo";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
+import { isWheelchairProduct } from "@shared/wheelchairCatalog";
 import "@/productDetailResponsive.css";
 
 const detailItems = [
@@ -92,6 +93,27 @@ const frenchDetailItems = [
   },
 ];
 
+const wheelchairDetailCopy = {
+  en: [
+    { title: "Specifications & equipment", text: "The specifications shown on this page come from the supplied J&J Mobility product card. Contact Interpanco to confirm the exact version and what is included before ordering." },
+    { title: "Battery & charging", text: "Check the battery type and capacity listed for this version. Follow the manufacturer’s instructions and use only a charger confirmed as compatible with the wheelchair." },
+    { title: "Use & care", text: "Review the manufacturer’s instructions before use. Ask Interpanco to confirm the model’s operating guidance and service information for your needs." },
+    { title: "Delivery & Cash on Delivery", text: "Cash on Delivery is available at checkout. Interpanco will confirm model availability, delivery to your city and delivery costs before dispatch." },
+  ],
+  fr: [
+    { title: "Spécifications et équipements", text: "Les caractéristiques affichées proviennent de la carte J&J Mobility fournie. Contactez Interpanco pour confirmer la version exacte et les éléments inclus avant de commander." },
+    { title: "Batterie et recharge", text: "Vérifiez le type et la capacité de batterie indiqués pour cette version. Suivez les instructions du fabricant et utilisez uniquement un chargeur déclaré compatible avec le fauteuil." },
+    { title: "Utilisation et entretien", text: "Consultez les instructions du fabricant avant l’utilisation. Demandez à Interpanco les conseils d’utilisation et les informations d’entretien adaptés à vos besoins." },
+    { title: "Livraison et paiement", text: "Le paiement à la livraison est disponible à la commande. Interpanco confirme la disponibilité du modèle, la livraison dans votre ville et les frais avant expédition." },
+  ],
+  ar: [
+    { title: "المواصفات والتجهيزات", text: "المواصفات المعروضة في هذه الصفحة مأخوذة من بطاقة منتج J&J Mobility المرفقة. تواصل مع إنتر بانكو لتأكيد النسخة والتجهيزات قبل الطلب." },
+    { title: "البطارية والشحن", text: "تحقق من نوع البطارية وسعتها المذكورين لهذه النسخة. اتبع تعليمات الشركة المصنّعة واستخدم شاحناً مؤكداً ومتوافقاً مع الكرسي فقط." },
+    { title: "الاستخدام والعناية", text: "راجع تعليمات الشركة المصنّعة قبل الاستخدام. اسأل إنتر بانكو عن إرشادات التشغيل ومعلومات الصيانة المناسبة لاحتياجاتك." },
+    { title: "التوصيل والدفع عند الاستلام", text: "الدفع عند الاستلام متاح عند الطلب. يؤكد إنتر بانكو توفر الطراز والتوصيل إلى مدينتك وتكلفته قبل الشحن." },
+  ],
+} as const;
+
 type CompletedOrder = {
   orderReference: string;
   productName: string;
@@ -111,11 +133,23 @@ export default function ProductDetail() {
   const search = useSearch();
   const { products } = useManagedCatalog();
   const { locale, direction, setLocale } = useLocale();
-  const copy = productCopy[locale];
   const isArabic = locale === "ar";
   const isFrench = locale === "fr";
   const requestedProduct = products.find(item => item.slug === params?.slug);
   const rawProduct = requestedProduct ?? products[0] ?? scooterProducts[0];
+  const isWheelchair = isWheelchairProduct(rawProduct);
+  const collectionPath = isWheelchair ? "/wheelchairs" : "/";
+  const shopPath = isWheelchair ? "/wheelchairs" : "/#shop";
+  const baseCopy = productCopy[locale];
+  const copy = isWheelchair ? {
+    ...baseCopy,
+    back: isArabic ? "العودة إلى الكراسي المتحركة" : isFrench ? "Retour aux fauteuils roulants" : "Back to wheelchairs",
+    object: isArabic ? "كرسي متحرك كهربائي من J&J Mobility" : isFrench ? "Fauteuil roulant électrique J&J Mobility" : "J&J Mobility electric wheelchair",
+    noNotesBody: isArabic ? "لا توجد تقييمات منشورة لهذا الكرسي حتى الآن. ستظهر آراء العملاء الحقيقية عند توفرها." : isFrench ? "Ce fauteuil ne compte pas encore d’avis publiés. Les retours authentiques apparaîtront ici lorsqu’ils seront disponibles." : "This wheelchair has no published reviews yet. Genuine customer feedback will appear here when available.",
+    related: isArabic ? "قد يناسبك أحد هذه الطرازات." : isFrench ? "Ces modèles pourraient vous convenir." : "Explore other wheelchair models.",
+    viewEdit: isArabic ? "عرض كل الكراسي المتحركة" : isFrench ? "Voir tous les fauteuils roulants" : "View all wheelchairs",
+    ask: isArabic ? "اسأل عن هذا الكرسي" : isFrench ? "Poser une question sur ce fauteuil" : "Ask about this wheelchair",
+  } : baseCopy;
   const product = localizeProduct(rawProduct, locale);
   const priceIsConfirmed = isOrderablePrice(rawProduct.price);
   const localizedProducts = products.map(item => localizeProduct(item, locale));
@@ -205,8 +239,9 @@ export default function ProductDetail() {
     ? {
         reference: "مرجع الطلب",
         thanks: "شكرًا،",
-        received:
-          "وصل طلب السكوتر إلى إنتر بانكو. سيتواصل فريقنا معك لتأكيد توفر الطراز وتفاصيل التوصيل.",
+        received: isWheelchair
+          ? "وصل طلب الكرسي المتحرك إلى إنتر بانكو. سيتواصل فريقنا معك لتأكيد توفر الطراز وتفاصيل التوصيل."
+          : "وصل طلب السكوتر إلى إنتر بانكو. سيتواصل فريقنا معك لتأكيد توفر الطراز وتفاصيل التوصيل.",
         status: "حالة الطلب",
         new: "تم استلام الطلب",
         confirm: "تأكيد إنتر بانكو",
@@ -226,8 +261,9 @@ export default function ProductDetail() {
       ? {
           reference: "Référence de commande",
           thanks: "Merci,",
-          received:
-            "Votre demande pour la trottinette est arrivée chez Interpanco. Notre équipe vous contactera pour confirmer le modèle et la livraison.",
+          received: isWheelchair
+            ? "Votre demande pour le fauteuil roulant est arrivée chez Interpanco. Notre équipe vous contactera pour confirmer le modèle et la livraison."
+            : "Votre demande pour la trottinette est arrivée chez Interpanco. Notre équipe vous contactera pour confirmer le modèle et la livraison.",
           status: "Statut de la demande",
           new: "Demande reçue",
           confirm: "Confirmation Interpanco",
@@ -246,8 +282,9 @@ export default function ProductDetail() {
       : {
           reference: "Order reference",
           thanks: "Thank you,",
-          received:
-            "Your scooter request has reached Interpanco. Our team will contact you to confirm model availability and delivery details.",
+          received: isWheelchair
+            ? "Your wheelchair request has reached Interpanco. Our team will contact you to confirm model availability and delivery details."
+            : "Your scooter request has reached Interpanco. Our team will contact you to confirm model availability and delivery details.",
           status: "Order status",
           new: "Request received",
           confirm: "Interpanco confirmation",
@@ -302,18 +339,18 @@ export default function ProductDetail() {
     return (
       <div className="product-page product-page--complete" dir={direction}>
         <div className="product-page__bar">
-          <Link href="/" className="product-page__back">
+          <Link href={collectionPath} className="product-page__back">
             <ArrowLeft size={14} /> {copy.back}
           </Link>
           <span>{priceIsConfirmed ? copy.available : copy.priceConfirm}</span>
           <span>{copy.ledger}</span>
         </div>
         <header className="product-page__nav">
-          <Link href="/" className="product-page__brand">
+          <Link href={collectionPath} className="product-page__brand">
             <PancoLogo variant="dark" />
           </Link>
           <div>
-            <Link href="/#shop">
+            <Link href={shopPath}>
               {isArabic ? "المتجر" : isFrench ? "Boutique" : "Shop"}
             </Link>
             <Link href="/#story">
@@ -413,18 +450,18 @@ export default function ProductDetail() {
   return (
     <div className="product-page" dir={direction}>
       <div className="product-page__bar">
-        <Link href="/" className="product-page__back">
+        <Link href={collectionPath} className="product-page__back">
           <ArrowLeft size={14} /> {copy.back}
         </Link>
         <span>{priceIsConfirmed ? copy.available : copy.priceConfirm}</span>
         <span>{copy.ledger}</span>
       </div>
       <header className="product-page__nav">
-        <Link href="/" className="product-page__brand">
+        <Link href={collectionPath} className="product-page__brand">
           <PancoLogo variant="dark" />
         </Link>
         <div>
-          <Link href="/#shop">
+          <Link href={shopPath}>
             {isArabic ? "المتجر" : isFrench ? "Boutique" : "Shop"}
           </Link>
           <Link href="/#story">
@@ -768,7 +805,7 @@ export default function ProductDetail() {
             ))}
           </ul>
 
-          {!/accessor|accessoire|ملحق/i.test(product.category) && !/preview\s+model|illustrative/i.test(product.tag ?? "") && <Link className="parts-product-cta" href={`/trouver-mes-pieces/${encodeURIComponent(product.slug)}`}>
+          {!isWheelchair && !/accessor|accessoire|ملحق/i.test(product.category) && !/preview\s+model|illustrative/i.test(product.tag ?? "") && <Link className="parts-product-cta" href={`/trouver-mes-pieces/${encodeURIComponent(product.slug)}`}>
             <Wrench size={17} />
             <span>
               <b>{isArabic ? "ابحث عن قطع الغيار" : isFrench ? "Trouver mes pièces" : "Find spare parts"}</b>
@@ -778,11 +815,13 @@ export default function ProductDetail() {
           </Link>}
 
           <div id="product-details" className="detail-accordions">
-            {(isArabic
-              ? arabicDetailItems
-              : isFrench
-                ? frenchDetailItems
-                : detailItems
+            {(isWheelchair
+              ? wheelchairDetailCopy[locale]
+              : isArabic
+                ? arabicDetailItems
+                : isFrench
+                  ? frenchDetailItems
+                  : detailItems
             ).map((item, index) => (
               <div
                 className={
@@ -854,13 +893,13 @@ export default function ProductDetail() {
               )}
             </h2>
           </div>
-          <Link href="/#shop">
+          <Link href={shopPath}>
             {copy.viewEdit} <ArrowRight size={15} />
           </Link>
         </div>
         <div className="related-grid">
           {localizedProducts
-            .filter(item => item.slug !== product.slug)
+            .filter(item => item.slug !== product.slug && isWheelchairProduct(item) === isWheelchair)
             .slice(0, 3)
             .map(item => (
               <Link
@@ -871,11 +910,9 @@ export default function ProductDetail() {
                 <div>
                   <img src={item.image} alt={item.name} />
                   <span>
-                    {isArabic
-                      ? "عرض السكوتر"
-                      : isFrench
-                        ? "Voir la trottinette"
-                        : "View scooter"}{" "}
+                    {isWheelchair
+                      ? (isArabic ? "عرض الكرسي" : isFrench ? "Voir le fauteuil roulant" : "View wheelchair")
+                      : isArabic ? "عرض السكوتر" : isFrench ? "Voir la trottinette" : "View scooter"}{" "}
                     <ArrowRight size={15} />
                   </span>
                 </div>
@@ -894,7 +931,7 @@ export default function ProductDetail() {
       </section>
       <footer className="product-footer product-footer--full">
         <div className="product-footer__statement">
-          <Link href="/">
+          <Link href={collectionPath}>
             <span
               className="brand-monogram brand-monogram--footer"
               aria-hidden="true"
@@ -904,11 +941,17 @@ export default function ProductDetail() {
             Interpanco
           </Link>
           <p>
-            {isArabic
-              ? "سكوترات كهربائية لمشاويرك اليومية. اختر الطراز المناسب لاحتياجاتك بعد مراجعة تفاصيله."
-              : isFrench
-                ? "Des trottinettes électriques pour vos trajets quotidiens. Choisissez votre modèle après avoir vérifié ses détails."
-                : "Electric scooters for everyday journeys. Choose a model after reviewing its details."}
+            {isWheelchair
+              ? isArabic
+                ? "كراسي متحركة كهربائية من J&J Mobility. راجع المواصفات المعروضة وتواصل معنا لتأكيد التوفر."
+                : isFrench
+                  ? "Fauteuils roulants électriques J&J Mobility. Consultez les caractéristiques affichées et contactez-nous pour confirmer la disponibilité."
+                  : "J&J Mobility electric wheelchairs. Review the listed specifications and contact us to confirm availability."
+              : isArabic
+                ? "سكوترات كهربائية لمشاويرك اليومية. اختر الطراز المناسب لاحتياجاتك بعد مراجعة تفاصيله."
+                : isFrench
+                  ? "Des trottinettes électriques pour vos trajets quotidiens. Choisissez votre modèle après avoir vérifié ses détails."
+                  : "Electric scooters for everyday journeys. Choose a model after reviewing its details."}
           </p>
           <button
             type="button"
@@ -923,12 +966,10 @@ export default function ProductDetail() {
         <div className="product-footer__links">
           <div>
             <p>{isArabic ? "استكشاف" : isFrench ? "Explorer" : "Explore"}</p>
-            <Link href="/#shop">
-              {isArabic
-                ? "تسوّق السكوترات"
-                : isFrench
-                  ? "Voir les trottinettes"
-                  : "Shop scooters"}
+            <Link href={shopPath}>
+              {isWheelchair
+                ? (isArabic ? "تسوّق الكراسي المتحركة" : isFrench ? "Voir les fauteuils roulants" : "Shop wheelchairs")
+                : isArabic ? "تسوّق السكوترات" : isFrench ? "Voir les trottinettes" : "Shop scooters"}
             </Link>
             <Link href="/#story">
               {isArabic

@@ -3,6 +3,7 @@ import { listCatalogItems } from "./catalogStore";
 import { normalizeProductMedia } from "../client/src/lib/catalog";
 import { SITE_ORIGIN, SEO_LOCALES, localizedPath, absoluteSeoImage, isIllustrativeProduct } from "../shared/seo";
 import { escapeHtml } from "./seoHtml";
+import { isWheelchairProduct } from "../shared/wheelchairCatalog";
 
 export const ROBOTS_TXT = `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /__manus__/\nDisallow: /panco-tidb-schema.sql\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`;
 
@@ -14,7 +15,7 @@ export function normalizeSeoPath(req: Request, res: Response, next: NextFunction
     const target = (req.path.replace(/\/+$/, "") || "/").replace(/^\/\/+/, "/");
     return res.redirect(301, target + query);
   }
-  const normalized = req.path.replace(/^\/(products|contact|admin|trouver-mes-pieces|ma-trottinette)(?=\/|$)/i, (_, segment: string) => "/" + segment.toLowerCase());
+  const normalized = req.path.replace(/^\/(products|contact|admin|trouver-mes-pieces|ma-trottinette|wheelchairs)(?=\/|$)/i, (_, segment: string) => "/" + segment.toLowerCase());
   if (normalized !== req.path) return res.redirect(301, normalized + query);
   next();
 }
@@ -22,10 +23,10 @@ export function normalizeSeoPath(req: Request, res: Response, next: NextFunction
 export function buildSitemap(records: Awaited<ReturnType<typeof listCatalogItems>>): string {
   // No fake timestamps or starter products. The live database is the source of truth.
   const products = records.filter(product => product.published && !isIllustrativeProduct(product)).map(normalizeProductMedia);
-  const pages = [{ path: "/", images: [] as string[] }, { path: "/contact", images: [] as string[] }, { path: "/ma-trottinette", images: [] as string[] }, { path: "/trouver-mes-pieces", images: [] as string[] }, ...products.flatMap(product => [{
+  const pages = [{ path: "/", images: [] as string[] }, { path: "/wheelchairs", images: [] as string[] }, { path: "/contact", images: [] as string[] }, { path: "/ma-trottinette", images: [] as string[] }, { path: "/trouver-mes-pieces", images: [] as string[] }, ...products.flatMap(product => [{
     path: `/products/${encodeURIComponent(product.slug)}`,
     images: Array.from(new Set([product.image, ...product.gallery].map(absoluteSeoImage).filter((image): image is string => Boolean(image)))),
-  }, ...(!/accessor|accessoire|ملحق/i.test(product.category) ? [{
+  }, ...(!isWheelchairProduct(product) && !/accessor|accessoire|ملحق/i.test(product.category) ? [{
     path: `/trouver-mes-pieces/${encodeURIComponent(product.slug)}`,
     images: [absoluteSeoImage(product.image)].filter((image): image is string => Boolean(image)),
   }] : [])])];

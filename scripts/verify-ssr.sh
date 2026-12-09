@@ -284,6 +284,7 @@ echo "== SSR crawler verification against $BASE =="
 check "/" "Looking for an electric bike?" "Electric scooters in Morocco" state
 check "/?lang=fr" "Vous cherchez un vélo électrique ?" "Trottinettes électriques au Maroc" state "?lang=fr"
 check "/?lang=ar" "هل تبحث عن دراجة كهربائية؟" "سكوترات كهربائية" state "?lang=ar"
+check "/wheelchairs" "Collection J&J Mobility" "J&J Mobility electric wheelchairs" state
 # Preview starter products are noindex; set PRODUCT_FLAGS=state,ogimage for managed inventory.
 check "${PRODUCT_PATH:-/products/panco-urban}" "Specification & equipment" "Interpanco" "${PRODUCT_FLAGS:-state,ogimage,noindex}"
 check "/contact" "Send a note" "Contact Interpanco" state

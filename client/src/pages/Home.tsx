@@ -42,6 +42,7 @@ import {
 } from "@/lib/storefrontCatalog";
 import { formatOrderTotal, isOrderablePrice } from "@shared/orderMoney";
 import { seoCopy } from "@shared/seo";
+import { isWheelchairProduct } from "@shared/wheelchairCatalog";
 import {
   Sheet,
   SheetContent,
@@ -65,6 +66,7 @@ const catalogCopy = {
     shop: "Shop scooters",
     choose: "Choose your scooter",
     parts: "Find spare parts",
+    wheelchairs: "Electric wheelchairs",
     contact: "Contact",
     language: "Language",
     filters: "Filters",
@@ -137,6 +139,7 @@ const catalogCopy = {
     shop: "Voir les trottinettes",
     choose: "Choisir ma trottinette",
     parts: "Trouver mes pièces",
+    wheelchairs: "Fauteuils roulants électriques",
     contact: "Contact",
     language: "Langue",
     filters: "Filtres",
@@ -210,6 +213,7 @@ const catalogCopy = {
     shop: "تسوّق السكوترات",
     choose: "اختر السكوتر",
     parts: "العثور على القطع",
+    wheelchairs: "الكراسي المتحركة الكهربائية",
     contact: "تواصل معنا",
     language: "اللغة",
     filters: "الفلاتر",
@@ -296,7 +300,8 @@ type CompletedRequest = {
 };
 
 export default function Home() {
-  const { products } = useManagedCatalog();
+  const { products: catalog } = useManagedCatalog();
+  const products = catalog.filter(product => !isWheelchairProduct(product));
   const { locale, direction, setLocale } = useLocale();
   const copy = catalogCopy[locale];
   const orderCopy = productCopy[locale];
@@ -620,6 +625,7 @@ export default function Home() {
           </Link>
           <nav className="catalog-nav-links" aria-label={copy.navigation}>
             <a href="#shop">{copy.shop}</a>
+            <Link href="/wheelchairs">{copy.wheelchairs}</Link>
             <Link href="/ma-trottinette">{copy.choose}</Link>
             <Link href="/trouver-mes-pieces">{copy.parts}</Link>
             <Link href="/contact">{copy.contact}</Link>
@@ -917,6 +923,10 @@ export default function Home() {
             </a>
             <Link href="/trouver-mes-pieces" onClick={() => setMenuOpen(false)}>
               {copy.parts}
+              <ArrowRight size={18} />
+            </Link>
+            <Link href="/wheelchairs" onClick={() => setMenuOpen(false)}>
+              {copy.wheelchairs}
               <ArrowRight size={18} />
             </Link>
             <Link href="/ma-trottinette" onClick={() => setMenuOpen(false)}>

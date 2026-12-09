@@ -1,4 +1,5 @@
 import type { Product } from "../client/src/lib/catalog";
+import { isWheelchairProduct } from "./wheelchairCatalog";
 
 export type PartsModel = Pick<Product, "slug" | "name" | "image" | "category">;
 
@@ -17,6 +18,6 @@ export const BISON_MODEL_REFERENCES: PartsModel[] = [
 ];
 
 export function partsFinderModels(products: Product[]): PartsModel[] {
-  const realModels = products.filter(item => !/preview\s+model|illustrative|mod[eè]le\s+(?:de\s+)?d[eé]monstration/i.test(item.tag ?? "") && !/accessor|accessoire|ملحق/i.test(item.category));
+  const realModels = products.filter(item => !isWheelchairProduct(item) && !/preview\s+model|illustrative|mod[eè]le\s+(?:de\s+)?d[eé]monstration/i.test(item.tag ?? "") && !/accessor|accessoire|ملحق/i.test(item.category));
   return realModels.length ? realModels : BISON_MODEL_REFERENCES;
 }

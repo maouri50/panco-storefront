@@ -2,6 +2,7 @@ import type { Product } from "../client/src/lib/catalog";
 import { numericCatalogPrice } from "../client/src/lib/storefrontCatalog";
 import { isOrderablePrice } from "./orderMoney";
 import { partsFinderModels } from "./partsFinderModels";
+import { isWheelchairProduct } from "./wheelchairCatalog";
 
 // Explicit production identity: never use a preview host or a client-supplied Host header.
 export const SITE_NAME = "Interpanco";
@@ -30,6 +31,8 @@ export const seoCopy = {
     partsDescription: "Choose your scooter and ask Interpanco to confirm replacement-part compatibility and current availability before ordering.",
     selector: "Choose your scooter model | Interpanco",
     selectorDescription: "Search the electric scooters currently listed at Interpanco by brand or model, then continue to the relevant parts guide.",
+    wheelchairs: "J&J Mobility electric wheelchairs in Morocco | Interpanco",
+    wheelchairsDescription: "Browse J&J Mobility powered wheelchairs at Interpanco in Morocco. Compare individual product photos, model specifications and retail prices in DH.",
     heading: "Electric scooters and electric mobility in Morocco",
     intro: "Explore electric scooters — trottinettes électriques — for your everyday journeys. Compare the models, product photos and prices in Moroccan dirhams (DH) in the Interpanco catalog.",
     orderHeading: "How can I order a scooter?",
@@ -49,6 +52,8 @@ export const seoCopy = {
     partsDescription: "Choisissez votre trottinette et demandez à Interpanco de confirmer la compatibilité et la disponibilité des pièces avant toute commande.",
     selector: "Choisir ma trottinette | Interpanco",
     selectorDescription: "Recherchez par marque ou modèle parmi les trottinettes publiées dans la boutique Interpanco et ouvrez le guide correspondant.",
+    wheelchairs: "Fauteuils roulants électriques J&J Mobility au Maroc | Interpanco",
+    wheelchairsDescription: "Découvrez les fauteuils roulants électriques J&J Mobility chez Interpanco au Maroc. Comparez les photos individuelles, les caractéristiques et les prix publics en DH.",
     heading: "Trottinettes électriques et mobilité électrique au Maroc",
     intro: "Découvrez nos trottinettes électriques pour vos trajets quotidiens. Comparez les modèles, leurs photos et leurs prix en dirhams marocains (DH) dans le catalogue Interpanco.",
     orderHeading: "Comment commander une trottinette ?",
@@ -68,6 +73,8 @@ export const seoCopy = {
     partsDescription: "اختر سكوترك واطلب من إنتر بانكو تأكيد توافق القطعة وتوفرها قبل الطلب.",
     selector: "اختر طراز سكوترك | إنتر بانكو",
     selectorDescription: "ابحث حسب الماركة أو الطراز بين السكوترات المنشورة في متجر إنتر بانكو وانتقل إلى دليل قطع الغيار المناسب.",
+    wheelchairs: "كراسي J&J Mobility المتحركة الكهربائية في المغرب | Interpanco",
+    wheelchairsDescription: "تصفّح الكراسي المتحركة الكهربائية من J&J Mobility لدى إنتر بانكو في المغرب، وقارن صور المنتجات ومواصفاتها وأسعار البيع بالدرهم.",
     heading: "السكوترات والتنقل الكهربائي في المغرب",
     intro: "اكتشف السكوترات الكهربائية لمشاويرك اليومية. قارن الطرازات وصورها وأسعارها بالدرهم المغربي في كتالوج إنتر بانكو.",
     orderHeading: "كيف أطلب سكوتر؟",
@@ -123,6 +130,7 @@ export function buildPageSeo(url: string, locale: SeoLocale, products: Product[]
     ] };
   }
   if (path.toLowerCase() === "/contact") return { ...base, title: copy.contact, description: copy.contactDescription, canonicalPath: localizedPath("/contact", locale) };
+  if (path.toLowerCase() === "/wheelchairs") return { ...base, title: copy.wheelchairs, description: copy.wheelchairsDescription, canonicalPath: localizedPath("/wheelchairs", locale) };
   if (path.toLowerCase() === "/trouver-mes-pieces") return { ...base, title: copy.parts, description: copy.partsDescription, canonicalPath: localizedPath("/trouver-mes-pieces", locale) };
   if (path.toLowerCase() === "/ma-trottinette") return { ...base, title: copy.selector, description: copy.selectorDescription, canonicalPath: localizedPath("/ma-trottinette", locale) };
   const partsMatch = path.match(/^\/trouver-mes-pieces\/([^/]+)$/i);
@@ -142,7 +150,10 @@ export function buildPageSeo(url: string, locale: SeoLocale, products: Product[]
     const canonicalPath = localizedPath(`/products/${encodeURIComponent(product.slug)}`, locale);
     const url = SITE_ORIGIN + canonicalPath;
     const images = Array.from(new Set([product.image, ...product.gallery].map(absoluteSeoImage).filter((value): value is string => Boolean(value))));
-    const titleCategory = locale === "fr" ? "Trottinette électrique" : locale === "ar" ? "سكوتر كهربائي" : "Electric scooter";
+    const wheelchair = isWheelchairProduct(product);
+    const titleCategory = wheelchair
+      ? locale === "fr" ? "Fauteuil roulant électrique" : locale === "ar" ? "كرسي متحرك كهربائي" : "Electric wheelchair"
+      : locale === "fr" ? "Trottinette électrique" : locale === "ar" ? "سكوتر كهربائي" : "Electric scooter";
     const description = textSummary(`${product.name} — ${product.price}. ${product.description}`);
     const structuredData: Record<string, unknown>[] = [];
     // Starter models/photos/prices are explicitly illustrative, not merchant offers.

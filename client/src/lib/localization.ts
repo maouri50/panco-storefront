@@ -1,6 +1,7 @@
 import type { Locale } from "@/contexts/LocaleContext";
 import type { Product } from "@/lib/catalog";
 import { scooterProducts } from "@shared/scooterCatalog";
+import { isWheelchairProduct, WHEELCHAIR_CATEGORY_AR, WHEELCHAIR_CATEGORY_FR } from "@shared/wheelchairCatalog";
 
 type ProductCopy = Pick<Product, "name" | "category" | "description" | "highlights"> & {
   colors: Record<string, string>;
@@ -69,6 +70,35 @@ const frenchProducts: Record<string, ProductCopy> = {
 };
 
 export function localizeProduct(product: Product, locale: Locale): Product {
+  if (isWheelchairProduct(product) && locale !== "en") {
+    const arabic = locale === "ar";
+    const replace = (value: string) => {
+      const pairs = arabic ? [
+        [/^Dual motors: /, "محركان: "], [/^Lithium battery: /, "بطارية ليثيوم: "], [/^Lead-acid battery: /, "بطارية رصاص-حمض: "],
+        [/^Battery capacity: /, "سعة البطارية: "], [/^Carbon-steel frame$/, "هيكل من الفولاذ الكربوني"], [/^Aluminium frame$/, "هيكل من الألومنيوم"],
+        [/^Aluminium hubs$/, "محاور من الألومنيوم"], [/^Brushed-motor controller$/, "وحدة تحكم لمحركات بفرش"], [/^Electromagnetic brake$/, "مكابح كهرومغناطيسية"],
+        [/^Net weight: /, "الوزن الصافي: "], [/^BMW grey finish · black cushion$/, "رمادي BMW · وسادة سوداء"], [/^Black finish · black cushion$/, "أسود · وسادة سوداء"], [/^Blue finish · black cushion$/, "أزرق · وسادة سوداء"],
+      ] as const : [
+        [/^Dual motors: /, "Double motorisation : "], [/^Lithium battery: /, "Batterie lithium : "], [/^Lead-acid battery: /, "Batterie au plomb : "],
+        [/^Battery capacity: /, "Capacité de la batterie : "], [/^Carbon-steel frame$/, "Cadre en acier au carbone"], [/^Aluminium frame$/, "Cadre en aluminium"],
+        [/^Aluminium hubs$/, "Moyeux en aluminium"], [/^Brushed-motor controller$/, "Contrôleur pour moteurs à balais"], [/^Electromagnetic brake$/, "Frein électromagnétique"],
+        [/^Net weight: /, "Poids net : "], [/^BMW grey finish · black cushion$/, "Gris BMW · coussin noir"], [/^Black finish · black cushion$/, "Noir · coussin noir"], [/^Blue finish · black cushion$/, "Bleu · coussin noir"],
+      ] as const;
+      let translated = value;
+      for (const [pattern, text] of pairs) translated = translated.replace(pattern, text);
+      return translated;
+    };
+    const highlights = product.highlights.map(replace);
+    return {
+      ...product,
+      category: arabic ? WHEELCHAIR_CATEGORY_AR : WHEELCHAIR_CATEGORY_FR,
+      description: arabic
+        ? `كرسي متحرك كهربائي من J&J Mobility، الطراز ${product.name.replace("J&J Mobility ", "")}. المواصفات المذكورة: ${highlights.join("، ")}.`
+        : `Fauteuil roulant électrique J&J Mobility, modèle ${product.name.replace("J&J Mobility ", "")}. Caractéristiques indiquées : ${highlights.join(" ; ")}.`,
+      highlights,
+      colors: product.colors.map(color => ({ ...color, name: replace(color.name) })),
+    };
+  }
   const collection = locale === "ar" ? arabicProducts : locale === "fr" ? frenchProducts : undefined;
   if (!collection?.[product.slug]) return product;
   const copy = collection[product.slug];

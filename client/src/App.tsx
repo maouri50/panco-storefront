@@ -13,6 +13,7 @@ import Admin from "./pages/Admin";
 import Contact from "@/pages/Contact";
 import PartsFinder from "@/pages/PartsFinder";
 import ScooterSelector from "@/pages/ScooterSelector";
+import Wheelchairs from "@/pages/Wheelchairs";
 import { Head } from "./components/Head";
 import type { SeoLocale } from "@shared/seo";
 function Router() {
@@ -35,6 +36,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/wheelchairs" component={Wheelchairs} />
       <Route path="/products/:slug" component={ProductDetail} />
       <Route path="/ma-trottinette" component={ScooterSelector} />
       <Route path="/trouver-mes-pieces/:slug" component={PartsFinder} />
