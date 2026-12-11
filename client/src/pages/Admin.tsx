@@ -5,8 +5,10 @@ import {
 } from "@/lib/imageCompression";
 import AdminDiscounts from "@/components/AdminDiscounts";
 import AdminPromoCodes from "@/components/AdminPromoCodes";
+import AdminAnalytics from "@/components/AdminAnalytics";
 import {
   ArrowLeft,
+  BarChart3,
   Check,
   ChevronRight,
   ClipboardList,
@@ -535,6 +537,9 @@ export default function Admin() {
         </Link>
         <div>
           <p>Catalog desk / owner access</p>
+          <a href="#admin-analytics" className="admin-discounts-link">
+            <BarChart3 size={14} /> Visitors
+          </a>
           <a href="#admin-discounts" className="admin-discounts-link">
             <Percent size={14} /> Discounts
           </a>
@@ -572,6 +577,7 @@ export default function Admin() {
           </span>
         </div>
       </section>
+      <AdminAnalytics />
       <AdminDiscounts
         items={items}
         selectedId={form.id}

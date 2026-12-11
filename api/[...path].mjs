@@ -1,11 +1,11 @@
 // server/vercelApiApp.ts
 import "dotenv/config";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import express from "express";
+import express2 from "express";
 
 // server/routers.ts
-import { TRPCError as TRPCError4 } from "@trpc/server";
-import { z as z4 } from "zod";
+import { TRPCError as TRPCError5 } from "@trpc/server";
+import { z as z5 } from "zod";
 
 // server/adminAuth.ts
 import crypto2 from "node:crypto";
@@ -474,42 +474,42 @@ function isOrderablePrice(price) {
   const value = price.trim();
   const match = value.match(/^(?:(?:MAD|\$)\s*)?(\d(?:[\d\s\u00a0\u202f.,]*\d)?)(?:\s*(?:MAD|DH|د\.م\.|\$))?$/i);
   if (!match) return false;
-  let numeric = match[1].replace(/[\s\u00a0\u202f]/g, "");
-  const comma = numeric.lastIndexOf(",");
-  const dot = numeric.lastIndexOf(".");
+  let numeric2 = match[1].replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric2.lastIndexOf(",");
+  const dot = numeric2.lastIndexOf(".");
   if (comma !== -1 && dot !== -1) {
     const decimal = comma > dot ? "," : ".";
     const grouping = decimal === "," ? "." : ",";
-    numeric = numeric.split(grouping).join("").replace(decimal, ".");
+    numeric2 = numeric2.split(grouping).join("").replace(decimal, ".");
   } else if (comma !== -1 || dot !== -1) {
     const separator = comma !== -1 ? "," : ".";
-    const parts = numeric.split(separator);
+    const parts = numeric2.split(separator);
     const grouped = parts[0].length >= 1 && parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
-    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+    numeric2 = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
   }
-  if (!/^\d+(\.\d+)?$/.test(numeric)) return false;
-  const amount = Number(numeric);
+  if (!/^\d+(\.\d+)?$/.test(numeric2)) return false;
+  const amount = Number(numeric2);
   return Number.isFinite(amount) && amount > 0;
 }
 function formatOrderTotal(price, quantity) {
   const match = price.match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
   if (!match || !Number.isInteger(quantity) || quantity < 1) return `${price} \xD7 ${quantity}`;
   const [, prefix, raw, suffix] = match;
-  let numeric = raw.replace(/[\s\u00a0\u202f]/g, "");
-  const comma = numeric.lastIndexOf(",");
-  const dot = numeric.lastIndexOf(".");
+  let numeric2 = raw.replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric2.lastIndexOf(",");
+  const dot = numeric2.lastIndexOf(".");
   if (comma !== -1 && dot !== -1) {
     const decimal = comma > dot ? "," : ".";
     const grouping = decimal === "," ? "." : ",";
-    numeric = numeric.split(grouping).join("").replace(decimal, ".");
+    numeric2 = numeric2.split(grouping).join("").replace(decimal, ".");
   } else if (comma !== -1 || dot !== -1) {
     const separator = comma !== -1 ? "," : ".";
-    const parts = numeric.split(separator);
+    const parts = numeric2.split(separator);
     const grouped = parts[0].length >= 1 && parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
-    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+    numeric2 = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
   }
-  if (!/^\d+(\.\d+)?$/.test(numeric)) return `${price} \xD7 ${quantity}`;
-  const total = Number(numeric) * quantity;
+  if (!/^\d+(\.\d+)?$/.test(numeric2)) return `${price} \xD7 ${quantity}`;
+  const total = Number(numeric2) * quantity;
   if (!Number.isFinite(total)) return `${price} \xD7 ${quantity}`;
   return `${prefix}${total.toFixed(Number.isInteger(total) ? 0 : 2)}${suffix}`;
 }
@@ -540,20 +540,20 @@ function parsePrice(price) {
   const match = price.trim().match(/^(\D*?)(\d(?:[\d\s\u00a0\u202f.,]*\d)?)([^\d]*)$/);
   if (!match) return null;
   const [, prefix, raw, suffix] = match;
-  let numeric = raw.replace(/[\s\u00a0\u202f]/g, "");
-  const comma = numeric.lastIndexOf(",");
-  const dot = numeric.lastIndexOf(".");
+  let numeric2 = raw.replace(/[\s\u00a0\u202f]/g, "");
+  const comma = numeric2.lastIndexOf(",");
+  const dot = numeric2.lastIndexOf(".");
   if (comma !== -1 && dot !== -1) {
     const decimal = comma > dot ? "," : ".";
-    numeric = numeric.split(decimal === "," ? "." : ",").join("").replace(decimal, ".");
+    numeric2 = numeric2.split(decimal === "," ? "." : ",").join("").replace(decimal, ".");
   } else if (comma !== -1 || dot !== -1) {
     const separator = comma !== -1 ? "," : ".";
-    const parts = numeric.split(separator);
+    const parts = numeric2.split(separator);
     const grouped = parts[0].length <= 3 && parts.slice(1).every((part) => part.length === 3);
-    numeric = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
+    numeric2 = grouped ? parts.join("") : parts.length === 2 ? parts.join(".") : "invalid";
   }
-  if (!/^\d+(?:\.\d{1,2})?$/.test(numeric)) return null;
-  const [whole, fraction = ""] = numeric.split(".");
+  if (!/^\d+(?:\.\d{1,2})?$/.test(numeric2)) return null;
+  const [whole, fraction = ""] = numeric2.split(".");
   const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
   if (!Number.isSafeInteger(cents) || cents <= 0 || cents > Number.MAX_SAFE_INTEGER / 100)
     return null;
@@ -1116,46 +1116,435 @@ var promoCodesRouter = router({
   })
 });
 
+// server/analyticsRouter.ts
+import { TRPCError as TRPCError4 } from "@trpc/server";
+import express from "express";
+import { isIP as isIP2 } from "node:net";
+import { z as z4 } from "zod";
+
+// server/visitorAnalytics.ts
+import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
+import { sql } from "drizzle-orm";
+var ANALYTICS_RETENTION_DAYS = 30;
+var SESSION_INACTIVITY_MINUTES = 30;
+var SAME_PATH_DEDUP_SECONDS = 2;
+var MAX_USER_AGENT_LENGTH = 512;
+var AnalyticsUnavailableError = class extends Error {
+  constructor() {
+    super("Visitor analytics are temporarily unavailable.");
+    this.name = "AnalyticsUnavailableError";
+  }
+};
+var CREATE_DAILY_TABLE = `
+CREATE TABLE IF NOT EXISTS visitor_analytics_daily (
+  dailyFingerprint CHAR(64) NOT NULL,
+  visitDate DATE NOT NULL,
+  firstSeen DATETIME(3) NOT NULL,
+  lastSeen DATETIME(3) NOT NULL,
+  visits INT UNSIGNED NOT NULL DEFAULT 1,
+  pageViews INT UNSIGNED NOT NULL DEFAULT 1,
+  lastPath VARCHAR(256) NOT NULL,
+  city VARCHAR(100) NOT NULL,
+  country CHAR(2) NOT NULL,
+  maskedIp VARCHAR(64) NOT NULL,
+  device VARCHAR(16) NOT NULL,
+  PRIMARY KEY (dailyFingerprint),
+  KEY visitor_analytics_date_seen (visitDate, lastSeen),
+  KEY visitor_analytics_last_seen (lastSeen),
+  KEY visitor_analytics_city_date (visitDate, country, city)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+`;
+var CREATE_PAGES_TABLE = `
+CREATE TABLE IF NOT EXISTS visitor_analytics_pages (
+  visitDate DATE NOT NULL,
+  path VARCHAR(256) NOT NULL,
+  pageViews INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (visitDate, path)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+`;
+function isAllowedAnalyticsPath(path) {
+  if (path !== path.trim() || /[\u0000-\u001f\u007f]/.test(path)) return false;
+  if (path === "/" || path === "/wheelchairs" || path === "/contact" || path === "/ma-trottinette") return true;
+  const slug = "[a-z0-9]+(?:-[a-z0-9]+)*";
+  return new RegExp(`^/products/${slug}$`).test(path) || new RegExp(`^/trouver-mes-pieces(?:/${slug})?$`).test(path);
+}
+function normalizedIp(ip) {
+  const kind = isIP(ip);
+  if (kind === 4) return ip.split(".").map((part) => String(Number(part))).join(".");
+  if (kind !== 6) return null;
+  let address = ip.toLowerCase();
+  if (address.includes(".")) {
+    const lastColon = address.lastIndexOf(":");
+    const ipv4 = address.slice(lastColon + 1).split(".").map(Number);
+    if (ipv4.length !== 4) return null;
+    address = `${address.slice(0, lastColon + 1)}${(ipv4[0] << 8 | ipv4[1]).toString(16)}:${(ipv4[2] << 8 | ipv4[3]).toString(16)}`;
+  }
+  const [leftPart, rightPart, extra] = address.split("::");
+  if (extra !== void 0) return null;
+  const left = leftPart ? leftPart.split(":") : [];
+  const right = rightPart ? rightPart.split(":") : [];
+  const missing = 8 - left.length - right.length;
+  const groups = address.includes("::") ? [...left, ...Array(Math.max(0, missing)).fill("0"), ...right] : left;
+  if (groups.length !== 8 || groups.some((group) => !/^[\da-f]{1,4}$/.test(group))) return null;
+  return groups.map((group) => Number.parseInt(group, 16).toString(16)).join(":");
+}
+function maskIpAddress(ip) {
+  const normalized = normalizedIp(ip);
+  if (!normalized) return null;
+  if (isIP(normalized) === 4) {
+    const octets = normalized.split(".");
+    octets[3] = "0";
+    return { normalized, masked: octets.join(".") };
+  }
+  return { normalized, masked: `${normalized.split(":").slice(0, 3).join(":")}::/48` };
+}
+function dateString(date) {
+  return date.toISOString().slice(0, 10);
+}
+function mysqlUtcDate(value) {
+  if (value instanceof Date && Number.isFinite(value.getTime())) return value.toISOString();
+  if (typeof value !== "string" || !value) return null;
+  const source = value.includes("T") ? value : value.replace(" ", "T");
+  const parsed = new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(source) ? source : `${source}Z`);
+  return Number.isFinite(parsed.getTime()) ? parsed.toISOString() : null;
+}
+function numeric(value) {
+  const parsed = typeof value === "number" ? value : Number(value ?? 0);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+function resultRows(result) {
+  const first = Array.isArray(result) ? result[0] : result;
+  return Array.isArray(first) ? first.filter((row) => Boolean(row) && typeof row === "object") : [];
+}
+function makeFingerprint(secret, date, ip, userAgent) {
+  return createHmac("sha256", secret).update(date).update("\0").update(ip).update("\0").update(userAgent.slice(0, MAX_USER_AGENT_LENGTH)).digest("hex");
+}
+function cleanCountry(country) {
+  const value = country.trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(value) ? value : "ZZ";
+}
+function summaryCountry(value) {
+  return typeof value === "string" && value !== "ZZ" ? value : "Unknown";
+}
+function safeCity(value) {
+  if (typeof value !== "string") return "Unknown";
+  return value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 100) || "Unknown";
+}
+function utcDayRange(days, now) {
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  return Array.from({ length: days }, (_, index2) => {
+    const date = new Date(today);
+    date.setUTCDate(today.getUTCDate() - (days - index2 - 1));
+    return dateString(date);
+  });
+}
+function createVisitorAnalyticsService(dependencies = {}) {
+  const getDatabase = dependencies.getDatabase ?? (async () => await getDb());
+  const getSecret = dependencies.getSecret ?? (() => process.env.ADMIN_SESSION_SECRET);
+  const now = dependencies.now ?? (() => /* @__PURE__ */ new Date());
+  let setupPromise = null;
+  async function requireDatabase() {
+    const database = await getDatabase();
+    if (!database) throw new AnalyticsUnavailableError();
+    if (!setupPromise) {
+      setupPromise = (async () => {
+        await database.execute(sql.raw(CREATE_DAILY_TABLE));
+        await database.execute(sql.raw(CREATE_PAGES_TABLE));
+      })().catch((error) => {
+        setupPromise = null;
+        throw error;
+      });
+    }
+    try {
+      await setupPromise;
+    } catch {
+      throw new AnalyticsUnavailableError();
+    }
+    return database;
+  }
+  async function recordVisit(input) {
+    if (!isAllowedAnalyticsPath(input.path)) return;
+    const ip = maskIpAddress(input.ip);
+    const secret = getSecret();
+    if (!ip || !secret || secret.length < 32) throw new AnalyticsUnavailableError();
+    const database = await requireDatabase();
+    const seenAt = input.now ?? now();
+    const date = dateString(seenAt);
+    const mysqlSeenAt = seenAt.toISOString().slice(0, 23).replace("T", " ");
+    const userAgent = input.userAgent.slice(0, MAX_USER_AGENT_LENGTH);
+    const fingerprint2 = makeFingerprint(secret, date, ip.normalized, userAgent);
+    const city = safeCity(input.city);
+    const country = cleanCountry(input.country);
+    const device = input.device === "desktop" || input.device === "mobile" || input.device === "tablet" ? input.device : "unknown";
+    if (!("transaction" in database)) throw new AnalyticsUnavailableError();
+    try {
+      await database.transaction(async (transaction) => {
+        const existing = resultRows(await transaction.execute(sql`
+          SELECT lastPath, lastSeen FROM visitor_analytics_daily
+          WHERE dailyFingerprint = ${fingerprint2} FOR UPDATE
+        `))[0];
+        const priorLastSeen = mysqlUtcDate(existing?.lastSeen);
+        const duplicate = existing?.lastPath === input.path && priorLastSeen !== null && seenAt.getTime() - Date.parse(priorLastSeen) >= 0 && seenAt.getTime() - Date.parse(priorLastSeen) <= SAME_PATH_DEDUP_SECONDS * 1e3;
+        const increment = duplicate ? 0 : 1;
+        await transaction.execute(sql`
+          INSERT INTO visitor_analytics_daily
+            (dailyFingerprint, visitDate, firstSeen, lastSeen, visits, pageViews, lastPath, city, country, maskedIp, device)
+          VALUES
+            (${fingerprint2}, ${date}, ${mysqlSeenAt}, ${mysqlSeenAt}, 1, 1, ${input.path}, ${city}, ${country}, ${ip.masked}, ${device})
+          ON DUPLICATE KEY UPDATE
+            visits = visits + IF(lastSeen < DATE_SUB(VALUES(lastSeen), INTERVAL ${SESSION_INACTIVITY_MINUTES} MINUTE), 1, 0),
+            pageViews = pageViews + ${increment},
+            lastPath = VALUES(lastPath),
+            lastSeen = GREATEST(lastSeen, VALUES(lastSeen)),
+            city = VALUES(city), country = VALUES(country), maskedIp = VALUES(maskedIp), device = VALUES(device)
+        `);
+        if (increment) {
+          await transaction.execute(sql`
+            INSERT INTO visitor_analytics_pages (visitDate, path, pageViews)
+            VALUES (${date}, ${input.path}, 1)
+            ON DUPLICATE KEY UPDATE pageViews = pageViews + 1
+          `);
+        }
+        await transaction.execute(sql.raw(
+          "DELETE FROM visitor_analytics_daily WHERE visitDate < DATE_SUB(UTC_DATE(), INTERVAL 29 DAY) ORDER BY visitDate LIMIT 500"
+        ));
+        await transaction.execute(sql.raw(
+          "DELETE FROM visitor_analytics_pages WHERE visitDate < DATE_SUB(UTC_DATE(), INTERVAL 29 DAY) ORDER BY visitDate LIMIT 500"
+        ));
+      });
+    } catch {
+      throw new AnalyticsUnavailableError();
+    }
+  }
+  async function summary(days) {
+    const database = await requireDatabase();
+    const current = now();
+    const dates = utcDayRange(days, current);
+    const startDate = dates[0];
+    const retentionDates = utcDayRange(30, current);
+    const retentionStart = retentionDates[0];
+    try {
+      const [startedResult, totalsResult, dailyResult, cityResult, recentResult, pagesResult] = await Promise.all([
+        database.execute(sql`
+          SELECT MIN(firstSeen) AS startedAt FROM visitor_analytics_daily
+          WHERE visitDate >= ${retentionStart} AND visitDate <= ${retentionDates[29]}
+        `),
+        database.execute(sql`
+          SELECT COUNT(*) AS estimatedVisitors, COALESCE(SUM(pageViews), 0) AS pageViews,
+                 COALESCE(SUM(visits), 0) AS visits,
+                 COALESCE(SUM(CASE WHEN lastSeen >= DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 5 MINUTE) THEN 1 ELSE 0 END), 0) AS activeNow
+          FROM visitor_analytics_daily WHERE visitDate >= ${startDate} AND visitDate <= ${dates[days - 1]}
+        `),
+        database.execute(sql`
+          SELECT visitDate AS date, COUNT(*) AS estimatedVisitors, COALESCE(SUM(pageViews), 0) AS pageViews,
+                 COALESCE(SUM(visits), 0) AS visits FROM visitor_analytics_daily
+          WHERE visitDate >= ${startDate} AND visitDate <= ${dates[days - 1]} GROUP BY visitDate
+        `),
+        database.execute(sql`
+          SELECT city, country, COALESCE(SUM(visits), 0) AS visits, COALESCE(SUM(pageViews), 0) AS pageViews
+          FROM visitor_analytics_daily WHERE visitDate >= ${startDate} AND visitDate <= ${dates[days - 1]}
+          GROUP BY city, country ORDER BY visits DESC, pageViews DESC LIMIT 10
+        `),
+        database.execute(sql`
+          SELECT dailyFingerprint AS id, lastSeen, city, country, maskedIp, device, lastPath AS path, pageViews, visits
+          FROM visitor_analytics_daily WHERE visitDate >= ${startDate} AND visitDate <= ${dates[days - 1]}
+          ORDER BY lastSeen DESC LIMIT 50
+        `),
+        database.execute(sql`
+          SELECT path, SUM(pageViews) AS pageViews FROM visitor_analytics_pages
+          WHERE visitDate >= ${startDate} AND visitDate <= ${dates[days - 1]}
+          GROUP BY path ORDER BY pageViews DESC LIMIT 10
+        `)
+      ]);
+      const totalsRow = resultRows(totalsResult)[0] ?? {};
+      const byDate = /* @__PURE__ */ new Map();
+      for (const row of resultRows(dailyResult)) {
+        const date = row.date instanceof Date ? dateString(row.date) : String(row.date ?? "").slice(0, 10);
+        if (date) byDate.set(date, row);
+      }
+      return {
+        startedAt: mysqlUtcDate(resultRows(startedResult)[0]?.startedAt ?? null),
+        retentionDays: ANALYTICS_RETENTION_DAYS,
+        totals: {
+          pageViews: numeric(totalsRow.pageViews),
+          visits: numeric(totalsRow.visits),
+          estimatedVisitors: numeric(totalsRow.estimatedVisitors),
+          activeNow: numeric(totalsRow.activeNow)
+        },
+        daily: dates.map((date) => {
+          const row = byDate.get(date) ?? {};
+          return { date, pageViews: numeric(row.pageViews), visits: numeric(row.visits), estimatedVisitors: numeric(row.estimatedVisitors) };
+        }),
+        cities: resultRows(cityResult).map((row) => ({
+          city: safeCity(row.city),
+          country: summaryCountry(row.country),
+          visits: numeric(row.visits),
+          pageViews: numeric(row.pageViews)
+        })),
+        pages: resultRows(pagesResult).map((row) => ({ path: String(row.path ?? "/"), pageViews: numeric(row.pageViews) })),
+        recent: resultRows(recentResult).map((row) => ({
+          id: String(row.id ?? ""),
+          lastSeen: mysqlUtcDate(row.lastSeen) ?? "",
+          city: safeCity(row.city),
+          country: summaryCountry(row.country),
+          maskedIp: String(row.maskedIp ?? ""),
+          device: String(row.device ?? "unknown"),
+          path: isAllowedAnalyticsPath(String(row.path ?? "")) ? String(row.path) : "/",
+          pageViews: numeric(row.pageViews),
+          visits: numeric(row.visits)
+        }))
+      };
+    } catch {
+      throw new AnalyticsUnavailableError();
+    }
+  }
+  return { recordVisit, summary };
+}
+var defaultService = createVisitorAnalyticsService();
+var recordVisitorPage = defaultService.recordVisit;
+var getVisitorAnalyticsSummary = defaultService.summary;
+
+// server/analyticsRouter.ts
+function createAnalyticsRouter(getSummary = getVisitorAnalyticsSummary) {
+  return router({
+    summary: adminProcedure.input(z4.object({ days: z4.union([z4.literal(1), z4.literal(7), z4.literal(30)]) })).query(async ({ input, ctx }) => {
+      ctx.res.setHeader("Cache-Control", "private, no-store");
+      ctx.res.setHeader("Vary", "Cookie");
+      try {
+        return await getSummary(input.days);
+      } catch {
+        throw new TRPCError4({ code: "SERVICE_UNAVAILABLE", message: "Visitor analytics are temporarily unavailable." });
+      }
+    })
+  });
+}
+var analyticsRouter = createAnalyticsRouter();
+var ALLOWED_HOSTS = /* @__PURE__ */ new Set(["interpanco.com", "www.interpanco.com"]);
+var ALLOWED_ORIGINS = /* @__PURE__ */ new Set(["https://interpanco.com", "https://www.interpanco.com"]);
+var BOT_USER_AGENT = /bot|crawler|spider|slurp|preview|headless|lighthouse|monitor|uptime|facebookexternalhit|whatsapp|telegrambot/i;
+function getHeader(req, name) {
+  const value = req.headers[name.toLowerCase()];
+  return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+}
+function getTrustedClientIp(req) {
+  const forwarded = getHeader(req, "x-vercel-forwarded-for") || getHeader(req, "x-forwarded-for");
+  for (const candidate of forwarded.split(",")) {
+    let value = candidate.trim();
+    if (value.startsWith("[") && value.includes("]")) value = value.slice(1, value.indexOf("]"));
+    else if (isIP2(value) === 0 && /^\d{1,3}(?:\.\d{1,3}){3}:\d+$/.test(value)) value = value.slice(0, value.lastIndexOf(":"));
+    if (isIP2(value)) return value;
+  }
+  return null;
+}
+function trustedLocation(req) {
+  const rawCity = getHeader(req, "x-vercel-ip-city");
+  let city = rawCity;
+  if (rawCity) {
+    try {
+      city = decodeURIComponent(rawCity);
+    } catch {
+      city = rawCity;
+    }
+  }
+  const safeCity2 = city.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 100) || "Unknown";
+  const rawCountry = getHeader(req, "x-vercel-ip-country").trim().toUpperCase();
+  return { city: safeCity2, country: /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : "ZZ" };
+}
+function deviceCategory(userAgent) {
+  if (/tablet|ipad/i.test(userAgent)) return "tablet";
+  if (/mobile|iphone|android/i.test(userAgent)) return "mobile";
+  if (/windows|macintosh|linux|x11/i.test(userAgent)) return "desktop";
+  return "unknown";
+}
+function isAllowedProductionRequest(req) {
+  if (process.env.VERCEL !== "1" || process.env.VERCEL_ENV !== "production") return false;
+  const host = getHeader(req, "host").trim().toLowerCase();
+  const origin = getHeader(req, "origin").trim();
+  if (!ALLOWED_HOSTS.has(host) || !ALLOWED_ORIGINS.has(origin)) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+function registerAnalyticsVisitRoute(app2, dependencies = {
+  recordVisit: recordVisitorPage,
+  getOwnerSession: getAdminSession
+}) {
+  const smallJsonBody = express.json({ limit: "1kb", strict: true });
+  app2.post("/api/analytics/visit", smallJsonBody, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!isAllowedProductionRequest(req)) return res.status(204).end();
+    if (getHeader(req, "x-interpanco-analytics-consent").trim() !== "1") return res.status(204).end();
+    const path = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body.path : void 0;
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body) || Object.keys(req.body).length !== 1 || typeof path !== "string" || path.length > 256 || path.includes("?") || path.includes("#") || !isAllowedAnalyticsPath(path)) {
+      return res.status(204).end();
+    }
+    const userAgent = getHeader(req, "user-agent").slice(0, 512);
+    if (!userAgent || BOT_USER_AGENT.test(userAgent) || getHeader(req, "dnt").trim() === "1" || getHeader(req, "sec-gpc").trim() === "1") {
+      return res.status(204).end();
+    }
+    try {
+      if (await dependencies.getOwnerSession(req)) return res.status(204).end();
+    } catch {
+    }
+    const ip = getTrustedClientIp(req);
+    if (!ip) return res.status(204).end();
+    const { city, country } = trustedLocation(req);
+    try {
+      await dependencies.recordVisit({ path, ip, userAgent, city, country, device: deviceCategory(userAgent) });
+      return res.status(204).end();
+    } catch {
+      return res.status(503).json({ error: "Analytics temporarily unavailable" });
+    }
+  }, (_error, _req, res, _next) => {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(204).end();
+  });
+}
+
 // server/routers.ts
-var catalogInput = z4.object({
-  slug: z4.string().trim().min(2).max(160).regex(
+var catalogInput = z5.object({
+  slug: z5.string().trim().min(2).max(160).regex(
     /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
     "Use lowercase letters, numbers, and hyphens only."
   ),
-  name: z4.string().trim().min(2).max(160),
-  category: z4.string().trim().min(2).max(120),
-  price: z4.string().trim().min(1).max(32),
-  was: z4.string().trim().max(32).optional(),
-  image: z4.string().trim().min(1).max(2e3),
-  gallery: z4.array(z4.string().trim().min(1).max(2e3)).min(1).max(8),
-  swatches: z4.array(z4.string().trim().max(32)).max(8),
-  colors: z4.array(
-    z4.object({
-      name: z4.string().trim().min(1).max(80),
-      color: z4.string().trim().min(1).max(32),
-      image: z4.string().trim().min(1).max(2e3)
+  name: z5.string().trim().min(2).max(160),
+  category: z5.string().trim().min(2).max(120),
+  price: z5.string().trim().min(1).max(32),
+  was: z5.string().trim().max(32).optional(),
+  image: z5.string().trim().min(1).max(2e3),
+  gallery: z5.array(z5.string().trim().min(1).max(2e3)).min(1).max(8),
+  swatches: z5.array(z5.string().trim().max(32)).max(8),
+  colors: z5.array(
+    z5.object({
+      name: z5.string().trim().min(1).max(80),
+      color: z5.string().trim().min(1).max(32),
+      image: z5.string().trim().min(1).max(2e3)
     })
   ).max(8),
-  tag: z4.string().trim().max(80).optional(),
-  description: z4.string().trim().min(12).max(2e3),
-  highlights: z4.array(z4.string().trim().min(1).max(240)).min(1).max(12),
-  published: z4.boolean(),
-  displayOrder: z4.number().int().min(0).max(9999)
+  tag: z5.string().trim().max(80).optional(),
+  description: z5.string().trim().min(12).max(2e3),
+  highlights: z5.array(z5.string().trim().min(1).max(240)).min(1).max(12),
+  published: z5.boolean(),
+  displayOrder: z5.number().int().min(0).max(9999)
 });
-var announcementInput = z4.object({
-  enabled: z4.boolean(),
-  messages: z4.array(z4.string().trim().min(1).max(120)).min(1).max(12),
-  backgroundColor: z4.string().regex(/^#[0-9a-fA-F]{6}$/),
-  textColor: z4.string().regex(/^#[0-9a-fA-F]{6}$/),
-  fontStyle: z4.enum(["mono", "serif", "sans"]),
-  rotationSeconds: z4.number().int().min(2).max(20)
+var announcementInput = z5.object({
+  enabled: z5.boolean(),
+  messages: z5.array(z5.string().trim().min(1).max(120)).min(1).max(12),
+  backgroundColor: z5.string().regex(/^#[0-9a-fA-F]{6}$/),
+  textColor: z5.string().regex(/^#[0-9a-fA-F]{6}$/),
+  fontStyle: z5.enum(["mono", "serif", "sans"]),
+  rotationSeconds: z5.number().int().min(2).max(20)
 });
-var catalogImageUploadInput = z4.object({
-  fileName: z4.string().trim().min(1).max(160),
-  contentType: z4.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]),
-  data: z4.string().min(1).max(36e5)
+var catalogImageUploadInput = z5.object({
+  fileName: z5.string().trim().min(1).max(160),
+  contentType: z5.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]),
+  data: z5.string().min(1).max(36e5)
 });
 var appRouter = router({
+  analytics: analyticsRouter,
   promoCodes: promoCodesRouter,
   adminAuth: router({
     status: publicProcedure.query(({ ctx }) => ({
@@ -1165,18 +1554,18 @@ var appRouter = router({
       email: ctx.admin?.email ?? null
     })),
     login: publicProcedure.input(
-      z4.object({
-        email: z4.string().trim().email().max(320),
-        password: z4.string().min(1).max(128)
+      z5.object({
+        email: z5.string().trim().email().max(320),
+        password: z5.string().min(1).max(128)
       })
     ).mutation(async ({ ctx, input }) => {
       if (!isAdminConfigured())
-        throw new TRPCError4({
+        throw new TRPCError5({
           code: "PRECONDITION_FAILED",
           message: "Owner sign-in is not configured in Vercel yet."
         });
       if (!verifyAdminCredentials(input.email, input.password))
-        throw new TRPCError4({
+        throw new TRPCError5({
           code: "UNAUTHORIZED",
           message: "The email or password is incorrect."
         });
@@ -1190,43 +1579,43 @@ var appRouter = router({
   }),
   orders: router({
     submitCashOnDelivery: publicProcedure.input(
-      z4.object({
-        productSlug: z4.string().trim().min(2).max(160),
-        productName: z4.string().min(1).max(120),
-        productPrice: z4.string().min(1).max(32),
-        productImageUrl: z4.string().url().max(2e3),
-        color: z4.string().min(1).max(80),
-        quantity: z4.number().int().min(1).max(9),
-        customerName: z4.string().trim().min(2).max(120),
-        phone: z4.string().trim().min(6).max(40),
-        address: z4.string().trim().min(6).max(240),
-        city: z4.string().trim().min(2).max(100),
-        note: z4.string().trim().max(500).optional(),
+      z5.object({
+        productSlug: z5.string().trim().min(2).max(160),
+        productName: z5.string().min(1).max(120),
+        productPrice: z5.string().min(1).max(32),
+        productImageUrl: z5.string().url().max(2e3),
+        color: z5.string().min(1).max(80),
+        quantity: z5.number().int().min(1).max(9),
+        customerName: z5.string().trim().min(2).max(120),
+        phone: z5.string().trim().min(6).max(40),
+        address: z5.string().trim().min(6).max(240),
+        city: z5.string().trim().min(2).max(100),
+        note: z5.string().trim().max(500).optional(),
         promoCode: promoCodeInput.optional(),
-        expectedPromoTotal: z4.string().trim().min(1).max(64).optional()
+        expectedPromoTotal: z5.string().trim().min(1).max(64).optional()
       })
     ).mutation(async ({ input }) => {
       const product = (await listCatalogItems(true)).find(
         (item) => item.slug === input.productSlug
       );
       if (!product)
-        throw new TRPCError4({
+        throw new TRPCError5({
           code: "NOT_FOUND",
           message: "This scooter is not available for ordering."
         });
       if (!isOrderablePrice(product.price))
-        throw new TRPCError4({
+        throw new TRPCError5({
           code: "PRECONDITION_FAILED",
           message: "This model\u2019s price is not confirmed yet. Please contact Interpanco before placing an order."
         });
       if (input.productPrice !== product.price || input.productName !== product.name)
-        throw new TRPCError4({
+        throw new TRPCError5({
           code: "BAD_REQUEST",
           message: "The product details changed. Refresh the page and try again."
         });
       const pricing = input.promoCode ? await resolvePromoPricing(input.promoCode, product, input.quantity) : baseOrderPricing(product.price, input.quantity);
       if (input.promoCode && input.expectedPromoTotal !== pricing.total)
-        throw new TRPCError4({ code: "BAD_REQUEST", message: "The promo total changed. Apply the code again before confirming your order." });
+        throw new TRPCError5({ code: "BAD_REQUEST", message: "The promo total changed. Apply the code again before confirming your order." });
       const orderReference = createCashOnDeliveryReference();
       try {
         const { productSlug: _productSlug, promoCode: _promoCode, expectedPromoTotal: _expectedTotal, ...orderInput } = input;
@@ -1238,7 +1627,7 @@ var appRouter = router({
           orderReference
         });
         if (notifications.email !== "sent")
-          throw new TRPCError4({
+          throw new TRPCError5({
             code: "PRECONDITION_FAILED",
             message: "The order desk is not configured yet. Please try again shortly."
           });
@@ -1249,9 +1638,9 @@ var appRouter = router({
           pricing
         };
       } catch (error) {
-        if (error instanceof TRPCError4) throw error;
+        if (error instanceof TRPCError5) throw error;
         console.error("[COD order notification]", error);
-        throw new TRPCError4({
+        throw new TRPCError5({
           code: "INTERNAL_SERVER_ERROR",
           message: "We could not send your request. Please try again shortly."
         });
@@ -1260,26 +1649,26 @@ var appRouter = router({
   }),
   contact: router({
     submit: publicProcedure.input(
-      z4.object({
-        customerName: z4.string().trim().min(2).max(120),
-        email: z4.string().trim().email().max(240),
-        phone: z4.string().trim().max(40).optional(),
-        topic: z4.string().trim().min(2).max(120),
-        message: z4.string().trim().min(8).max(3e3)
+      z5.object({
+        customerName: z5.string().trim().min(2).max(120),
+        email: z5.string().trim().email().max(240),
+        phone: z5.string().trim().max(40).optional(),
+        topic: z5.string().trim().min(2).max(120),
+        message: z5.string().trim().min(8).max(3e3)
       })
     ).mutation(async ({ input }) => {
       try {
         const notifications = await sendContactNotifications(input);
         if (notifications.email !== "sent" && notifications.telegram !== "sent")
-          throw new TRPCError4({
+          throw new TRPCError5({
             code: "PRECONDITION_FAILED",
             message: "The Interpanco contact desk is not configured yet. Please try again shortly."
           });
         return { success: true };
       } catch (error) {
-        if (error instanceof TRPCError4) throw error;
+        if (error instanceof TRPCError5) throw error;
         console.error("[Interpanco contact notification]", error);
-        throw new TRPCError4({
+        throw new TRPCError5({
           code: "INTERNAL_SERVER_ERROR",
           message: "We could not send your message. Please try again shortly."
         });
@@ -1304,13 +1693,13 @@ var appRouter = router({
         /^data:(image\/(?:jpeg|png|webp|avif));base64,(.+)$/
       );
       if (!match || match[1] !== input.contentType)
-        throw new TRPCError4({
+        throw new TRPCError5({
           code: "BAD_REQUEST",
           message: "Choose a valid JPEG, PNG, WebP, or AVIF image."
         });
       const buffer = Buffer.from(match[2], "base64");
       if (!buffer.length || buffer.length > 25e5)
-        throw new TRPCError4({
+        throw new TRPCError5({
           code: "PAYLOAD_TOO_LARGE",
           message: "Images must be 2.5 MB or smaller."
         });
@@ -1323,15 +1712,15 @@ var appRouter = router({
         );
       } catch (error) {
         console.error("[Interpanco catalog image upload]", error);
-        throw new TRPCError4({
+        throw new TRPCError5({
           code: "PRECONDITION_FAILED",
           message: "Image storage is not available yet. You can still paste a public image URL."
         });
       }
     }),
     create: adminProcedure.input(catalogInput).mutation(({ input }) => createCatalogItem(input)),
-    update: adminProcedure.input(z4.object({ id: z4.number().int().positive(), item: catalogInput })).mutation(({ input }) => updateCatalogItem(input.id, input.item)),
-    remove: adminProcedure.input(z4.object({ id: z4.number().int().positive() })).mutation(({ input }) => deleteCatalogItem(input.id)),
+    update: adminProcedure.input(z5.object({ id: z5.number().int().positive(), item: catalogInput })).mutation(({ input }) => updateCatalogItem(input.id, input.item)),
+    remove: adminProcedure.input(z5.object({ id: z5.number().int().positive() })).mutation(({ input }) => deleteCatalogItem(input.id)),
     importCurrentCatalog: adminProcedure.mutation(
       () => seedCatalogItems(initialCatalogItems)
     )
@@ -1391,9 +1780,10 @@ function registerStorageProxy(app2) {
 }
 
 // server/vercelApiApp.ts
-var app = express();
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ limit: "50mb", extended: true }));
+var app = express2();
+registerAnalyticsVisitRoute(app);
+app.use(express2.json({ limit: "50mb" }));
+app.use(express2.urlencoded({ limit: "50mb", extended: true }));
 registerStorageProxy(app);
 app.use(
   "/api/trpc",

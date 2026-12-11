@@ -37,6 +37,7 @@ import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 import { isOrderablePrice } from "../shared/orderMoney";
 import { baseOrderPricing } from "../shared/promoMoney";
 import { promoCodeInput, promoCodesRouter, resolvePromoPricing } from "./promoCodes";
+import { analyticsRouter } from "./analyticsRouter";
 
 const catalogInput = z.object({
   slug: z
@@ -87,6 +88,7 @@ const catalogImageUploadInput = z.object({
 });
 
 export const appRouter = router({
+  analytics: analyticsRouter,
   promoCodes: promoCodesRouter,
   adminAuth: router({
     status: publicProcedure.query(({ ctx }) => ({

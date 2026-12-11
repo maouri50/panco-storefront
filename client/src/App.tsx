@@ -14,6 +14,10 @@ import Contact from "@/pages/Contact";
 import PartsFinder from "@/pages/PartsFinder";
 import ScooterSelector from "@/pages/ScooterSelector";
 import Wheelchairs from "@/pages/Wheelchairs";
+import Privacy from "@/pages/Privacy";
+import VisitorTracker from "@/components/VisitorTracker";
+import AnalyticsPrivacyFooter from "@/components/AnalyticsPrivacyFooter";
+import AnalyticsConsentBanner from "@/components/AnalyticsConsentBanner";
 import { Head } from "./components/Head";
 import type { SeoLocale } from "@shared/seo";
 function Router() {
@@ -42,6 +46,7 @@ function Router() {
       <Route path="/trouver-mes-pieces/:slug" component={PartsFinder} />
       <Route path="/trouver-mes-pieces" component={PartsFinder} />
       <Route path="/contact" component={Contact} />
+      <Route path="/privacy" component={Privacy} />
       <Route path="/admin" component={Admin} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
@@ -58,6 +63,9 @@ function App({ initialLocale = "en" }: { initialLocale?: SeoLocale }) {
             <Head />
             <Toaster />
             <Router />
+            <VisitorTracker />
+            <AnalyticsPrivacyFooter />
+            <AnalyticsConsentBanner />
           </TooltipProvider>
         </LocaleProvider>
       </ThemeProvider>

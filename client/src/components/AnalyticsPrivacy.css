@@ -1,0 +1,24 @@
+.analytics-privacy-footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 20px; padding: 18px 24px; border-top: 1px solid var(--line); background: var(--shell); color: var(--muted); font-size: 9px; line-height: 1.7; text-align: center; }
+.analytics-privacy-footer a { text-decoration: underline; text-underline-offset: 3px; }
+.analytics-privacy-page { max-width: 830px; margin: 0 auto; padding: 40px 24px 70px; }
+.analytics-privacy-back { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 11px; }
+.analytics-privacy-eyebrow { display: flex; align-items: center; gap: 8px; margin-top: 50px; color: var(--order-confirm); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.analytics-privacy-page h1 { max-width: 750px; margin: 20px 0; font-family: "Playfair Display", Georgia, serif; font-weight: 400; font-size: clamp(35px, 6vw, 60px); letter-spacing: -.045em; line-height: 1.12; }
+.analytics-privacy-page p { color: var(--muted); font-size: 12px; line-height: 1.95; }
+.analytics-privacy-intro { margin-bottom: 36px; }
+.analytics-privacy-page section { border-top: 1px solid var(--line); padding: 24px 0; }
+.analytics-privacy-page h2 { margin: 0 0 12px; font-size: 17px; font-weight: 500; }
+.analytics-privacy-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.analytics-privacy-page button { padding: 13px 18px; min-height: 44px; border: 1px solid var(--order-confirm); background: var(--order-confirm); color: white; font-size: 11px; }
+.analytics-privacy-actions button:first-child:not(:last-child) { background: transparent; color: var(--ink); }
+.analytics-privacy-page section a { font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+.analytics-consent-banner { position: fixed; z-index: 120; inset: auto 18px 18px; display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(760px, calc(100vw - 36px)); margin-inline: auto; padding: 17px 19px; border: 1px solid var(--line); background: var(--bone); color: var(--ink); box-shadow: 0 12px 36px rgba(33, 27, 22, .16); }
+.analytics-consent-banner > div:first-child { min-width: 0; }
+.analytics-consent-banner strong { display: block; font-size: 11px; font-weight: 500; }
+.analytics-consent-banner p { margin: 5px 0 0; color: var(--muted); font-size: 9px; line-height: 1.7; }
+.analytics-consent-banner p a { text-decoration: underline; text-underline-offset: 2px; }
+.analytics-consent-banner small { display: block; margin-top: 5px; color: #9a4b39; font-size: 9px; }
+.analytics-consent-banner__actions { display: flex; flex: 0 0 auto; align-items: center; gap: 7px; }
+.analytics-consent-banner__actions button { min-height: 38px; padding: 8px 11px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 9px; white-space: nowrap; }
+.analytics-consent-banner__actions button:last-child { border-color: var(--order-confirm); background: var(--order-confirm); color: white; }
+@media (max-width: 600px) { .analytics-consent-banner { inset: auto 10px 10px; width: calc(100vw - 20px); align-items: flex-start; flex-direction: column; gap: 12px; padding: 14px; } .analytics-consent-banner__actions { width: 100%; } .analytics-consent-banner__actions button { flex: 1; } }

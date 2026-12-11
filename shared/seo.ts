@@ -130,6 +130,11 @@ export function buildPageSeo(url: string, locale: SeoLocale, products: Product[]
     ] };
   }
   if (path.toLowerCase() === "/contact") return { ...base, title: copy.contact, description: copy.contactDescription, canonicalPath: localizedPath("/contact", locale) };
+  if (path.toLowerCase() === "/privacy") return { ...base,
+    title: locale === "fr" ? "Confidentialité et statistiques de visite | Interpanco" : locale === "ar" ? "الخصوصية وإحصاءات الزيارات | Interpanco" : "Privacy & visitor analytics choices | Interpanco",
+    description: locale === "fr" ? "Découvrez les statistiques internes Interpanco, les IP masquées, les villes approximatives et vos choix de confidentialité." : locale === "ar" ? "تعرّف على إحصاءات إنتر بانكو الداخلية وعناوين IP المخفية والمدن التقريبية وخيارات الخصوصية." : "Learn about Interpanco first-party visit statistics, masked IPs, approximate cities, retention and your privacy choices.",
+    canonicalPath: localizedPath("/privacy", locale),
+  };
   if (path.toLowerCase() === "/wheelchairs") return { ...base, title: copy.wheelchairs, description: copy.wheelchairsDescription, canonicalPath: localizedPath("/wheelchairs", locale) };
   if (path.toLowerCase() === "/trouver-mes-pieces") return { ...base, title: copy.parts, description: copy.partsDescription, canonicalPath: localizedPath("/trouver-mes-pieces", locale) };
   if (path.toLowerCase() === "/ma-trottinette") return { ...base, title: copy.selector, description: copy.selectorDescription, canonicalPath: localizedPath("/ma-trottinette", locale) };

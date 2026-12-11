@@ -4,6 +4,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import { appRouter } from "./routers";
 import { createContext } from "./_core/context";
 import { registerStorageProxy } from "./_core/storageProxy";
+import { registerAnalyticsVisitRoute } from "./analyticsRouter";
 
 /**
  * Production-only HTTP app for Vercel. This source is bundled into
@@ -12,6 +13,7 @@ import { registerStorageProxy } from "./_core/storageProxy";
  */
 const app = express();
 
+registerAnalyticsVisitRoute(app);
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 registerStorageProxy(app);

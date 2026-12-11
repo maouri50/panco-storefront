@@ -21,7 +21,7 @@ import { clsx } from "clsx";
 import { Slot } from "@radix-ui/react-slot";
 import { cva } from "class-variance-authority";
 import { twMerge } from "tailwind-merge";
-import { AlertCircle, Home as Home$1, AlertTriangle, RotateCcw, ArrowRight, XIcon, Menu, Search, Globe2, ShoppingCart, SlidersHorizontal, LayoutGrid, Heart, PackageCheck, Truck, Minus, Plus, Trash2, Check, ArrowLeft, ShoppingBag, ChevronDown, ClipboardCheck, Wrench, Percent, Tag, LoaderCircle, Pencil, ChevronRight, LogOut, ClipboardList, Save, Mail, PackagePlus, Upload, LockKeyhole, MessageSquareText, Send, CircleDot, ShieldCheck, Bolt, Gauge, Lightbulb, Cog, PackageSearch, BatteryCharging, Cable, Cpu, Sparkles, Zap } from "lucide-react";
+import { AlertCircle, Home as Home$1, AlertTriangle, RotateCcw, ArrowRight, XIcon, Menu, Search, Globe2, ShoppingCart, SlidersHorizontal, LayoutGrid, Heart, PackageCheck, Truck, Minus, Plus, Trash2, Check, ArrowLeft, ShoppingBag, ChevronDown, ClipboardCheck, Wrench, Percent, Tag, LoaderCircle, Pencil, RefreshCw, Activity, BarChart3, Users, MapPin, ChevronRight, LogOut, ClipboardList, Save, Mail, PackagePlus, Upload, LockKeyhole, MessageSquareText, Send, CircleDot, ShieldCheck, Bolt, Gauge, Lightbulb, Cog, PackageSearch, BatteryCharging, Cable, Cpu, Sparkles, Zap } from "lucide-react";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 var trpc = createTRPCReact();
 var Toaster = ({ ...props }) => {
@@ -381,6 +381,9 @@ function useManagedCatalog() {
     isLoading: catalogQuery.isLoading
   };
 }
+var WHEELCHAIR_CATEGORY_FR = "Fauteuil roulant \xE9lectrique";
+var WHEELCHAIR_CATEGORY_AR = "\u0643\u0631\u0633\u064A \u0645\u062A\u062D\u0631\u0643 \u0643\u0647\u0631\u0628\u0627\u0626\u064A";
+var isWheelchairProduct = (product) => /wheelchair|fauteuil\s+roulant|كرسي\s+متحرك/i.test(`${product.category} ${product.name}`);
 var scooterSlugs = {
   urban: "panco-urban",
   cityPro: "panco-city-pro",
@@ -456,6 +459,51 @@ var frenchProducts = {
   }
 };
 function localizeProduct(product, locale) {
+  if (isWheelchairProduct(product) && locale !== "en") {
+    const arabic = locale === "ar";
+    const replace = (value) => {
+      const pairs = arabic ? [
+        [/^Dual motors: /, "\u0645\u062D\u0631\u0643\u0627\u0646: "],
+        [/^Lithium battery: /, "\u0628\u0637\u0627\u0631\u064A\u0629 \u0644\u064A\u062B\u064A\u0648\u0645: "],
+        [/^Lead-acid battery: /, "\u0628\u0637\u0627\u0631\u064A\u0629 \u0631\u0635\u0627\u0635-\u062D\u0645\u0636: "],
+        [/^Battery capacity: /, "\u0633\u0639\u0629 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629: "],
+        [/^Carbon-steel frame$/, "\u0647\u064A\u0643\u0644 \u0645\u0646 \u0627\u0644\u0641\u0648\u0644\u0627\u0630 \u0627\u0644\u0643\u0631\u0628\u0648\u0646\u064A"],
+        [/^Aluminium frame$/, "\u0647\u064A\u0643\u0644 \u0645\u0646 \u0627\u0644\u0623\u0644\u0648\u0645\u0646\u064A\u0648\u0645"],
+        [/^Aluminium hubs$/, "\u0645\u062D\u0627\u0648\u0631 \u0645\u0646 \u0627\u0644\u0623\u0644\u0648\u0645\u0646\u064A\u0648\u0645"],
+        [/^Brushed-motor controller$/, "\u0648\u062D\u062F\u0629 \u062A\u062D\u0643\u0645 \u0644\u0645\u062D\u0631\u0643\u0627\u062A \u0628\u0641\u0631\u0634"],
+        [/^Electromagnetic brake$/, "\u0645\u0643\u0627\u0628\u062D \u0643\u0647\u0631\u0648\u0645\u063A\u0646\u0627\u0637\u064A\u0633\u064A\u0629"],
+        [/^Net weight: /, "\u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u0635\u0627\u0641\u064A: "],
+        [/^BMW grey finish · black cushion$/, "\u0631\u0645\u0627\u062F\u064A BMW \xB7 \u0648\u0633\u0627\u062F\u0629 \u0633\u0648\u062F\u0627\u0621"],
+        [/^Black finish · black cushion$/, "\u0623\u0633\u0648\u062F \xB7 \u0648\u0633\u0627\u062F\u0629 \u0633\u0648\u062F\u0627\u0621"],
+        [/^Blue finish · black cushion$/, "\u0623\u0632\u0631\u0642 \xB7 \u0648\u0633\u0627\u062F\u0629 \u0633\u0648\u062F\u0627\u0621"]
+      ] : [
+        [/^Dual motors: /, "Double motorisation : "],
+        [/^Lithium battery: /, "Batterie lithium : "],
+        [/^Lead-acid battery: /, "Batterie au plomb : "],
+        [/^Battery capacity: /, "Capacit\xE9 de la batterie : "],
+        [/^Carbon-steel frame$/, "Cadre en acier au carbone"],
+        [/^Aluminium frame$/, "Cadre en aluminium"],
+        [/^Aluminium hubs$/, "Moyeux en aluminium"],
+        [/^Brushed-motor controller$/, "Contr\xF4leur pour moteurs \xE0 balais"],
+        [/^Electromagnetic brake$/, "Frein \xE9lectromagn\xE9tique"],
+        [/^Net weight: /, "Poids net : "],
+        [/^BMW grey finish · black cushion$/, "Gris BMW \xB7 coussin noir"],
+        [/^Black finish · black cushion$/, "Noir \xB7 coussin noir"],
+        [/^Blue finish · black cushion$/, "Bleu \xB7 coussin noir"]
+      ];
+      let translated = value;
+      for (const [pattern, text2] of pairs) translated = translated.replace(pattern, text2);
+      return translated;
+    };
+    const highlights = product.highlights.map(replace);
+    return {
+      ...product,
+      category: arabic ? WHEELCHAIR_CATEGORY_AR : WHEELCHAIR_CATEGORY_FR,
+      description: arabic ? `\u0643\u0631\u0633\u064A \u0645\u062A\u062D\u0631\u0643 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0645\u0646 J&J Mobility\u060C \u0627\u0644\u0637\u0631\u0627\u0632 ${product.name.replace("J&J Mobility ", "")}. \u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0645\u0630\u0643\u0648\u0631\u0629: ${highlights.join("\u060C ")}.` : `Fauteuil roulant \xE9lectrique J&J Mobility, mod\xE8le ${product.name.replace("J&J Mobility ", "")}. Caract\xE9ristiques indiqu\xE9es : ${highlights.join(" ; ")}.`,
+      highlights,
+      colors: product.colors.map((color) => ({ ...color, name: replace(color.name) }))
+    };
+  }
   const collection = locale === "ar" ? arabicProducts : locale === "fr" ? frenchProducts : void 0;
   if (!collection?.[product.slug]) return product;
   const copy2 = collection[product.slug];
@@ -787,7 +835,7 @@ function nextAnnouncementIndex(current, count) {
   if (count <= 1) return 0;
   return (current + 1) % count;
 }
-var copy$2 = {
+var copy$5 = {
   en: { intro: "Scooter model notes, product details, and Interpanco updates. No noise.", label: "Email address", placeholder: "you@example.com", consent: "I agree to receive Interpanco product updates. I can unsubscribe at any time.", submit: "Subscribe", success: "You are on the Interpanco list.", unavailable: "The newsletter list will open shortly." },
   fr: { intro: "Informations sur les mod\xE8les, d\xE9tails produits et nouvelles de Interpanco. Sans bruit.", label: "Adresse e-mail", placeholder: "nom@example.com", consent: "J\u2019accepte de recevoir les actualit\xE9s produits de Interpanco. D\xE9sinscription \xE0 tout moment.", submit: "S\u2019inscrire", success: "Vous \xEAtes inscrit \xE0 la liste Interpanco.", unavailable: "La liste d\u2019information ouvrira bient\xF4t." },
   ar: { intro: "\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0639\u0646 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0648\u0623\u062E\u0628\u0627\u0631 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0628\u0644\u0627 \u0636\u062C\u064A\u062C.", label: "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A", placeholder: "name@example.com", consent: "\u0623\u0648\u0627\u0641\u0642 \u0639\u0644\u0649 \u062A\u0644\u0642\u064A \u062A\u062D\u062F\u064A\u062B\u0627\u062A \u0645\u0646\u062A\u062C\u0627\u062A \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0648\u064A\u0645\u0643\u0646\u0646\u064A \u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A.", submit: "\u0627\u0634\u062A\u0631\u0643", success: "\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u062A\u0643 \u0625\u0644\u0649 \u0642\u0627\u0626\u0645\u0629 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.", unavailable: "\u0633\u062A\u062A\u0648\u0641\u0631 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0642\u0631\u064A\u0628\u0627\u064B." }
@@ -798,13 +846,13 @@ function NewsletterSignup({ locale, compact = false }) {
   const [notice, setNotice] = useState("");
   const signup = trpc.newsletter.subscribe.useMutation({
     onSuccess: () => {
-      setNotice(copy$2[locale].success);
+      setNotice(copy$5[locale].success);
       setEmail("");
       setConsent(false);
     },
-    onError: (error) => setNotice(error.message.includes("not configured") ? copy$2[locale].unavailable : error.message)
+    onError: (error) => setNotice(error.message.includes("not configured") ? copy$5[locale].unavailable : error.message)
   });
-  const text2 = copy$2[locale];
+  const text2 = copy$5[locale];
   return /* @__PURE__ */ jsxs("form", { className: `${compact ? "product-footer__newsletter" : "newsletter-form"} newsletter-signup`, onSubmit: (event) => {
     event.preventDefault();
     setNotice("");
@@ -1234,7 +1282,7 @@ var BISON_MODEL_REFERENCES = [
   }
 ];
 function partsFinderModels(products) {
-  const realModels = products.filter((item) => !/preview\s+model|illustrative|mod[eè]le\s+(?:de\s+)?d[eé]monstration/i.test(item.tag ?? "") && !/accessor|accessoire|ملحق/i.test(item.category));
+  const realModels = products.filter((item) => !isWheelchairProduct(item) && !/preview\s+model|illustrative|mod[eè]le\s+(?:de\s+)?d[eé]monstration/i.test(item.tag ?? "") && !/accessor|accessoire|ملحق/i.test(item.category));
   return realModels.length ? realModels : BISON_MODEL_REFERENCES;
 }
 var SITE_NAME = "Interpanco";
@@ -1250,6 +1298,8 @@ var seoCopy = {
     partsDescription: "Choose your scooter and ask Interpanco to confirm replacement-part compatibility and current availability before ordering.",
     selector: "Choose your scooter model | Interpanco",
     selectorDescription: "Search the electric scooters currently listed at Interpanco by brand or model, then continue to the relevant parts guide.",
+    wheelchairs: "J&J Mobility electric wheelchairs in Morocco | Interpanco",
+    wheelchairsDescription: "Browse J&J Mobility powered wheelchairs at Interpanco in Morocco. Compare individual product photos, model specifications and retail prices in DH.",
     heading: "Electric scooters and electric mobility in Morocco",
     intro: "Explore electric scooters \u2014 trottinettes \xE9lectriques \u2014 for your everyday journeys. Compare the models, product photos and prices in Moroccan dirhams (DH) in the Interpanco catalog.",
     orderHeading: "How can I order a scooter?",
@@ -1269,6 +1319,8 @@ var seoCopy = {
     partsDescription: "Choisissez votre trottinette et demandez \xE0 Interpanco de confirmer la compatibilit\xE9 et la disponibilit\xE9 des pi\xE8ces avant toute commande.",
     selector: "Choisir ma trottinette | Interpanco",
     selectorDescription: "Recherchez par marque ou mod\xE8le parmi les trottinettes publi\xE9es dans la boutique Interpanco et ouvrez le guide correspondant.",
+    wheelchairs: "Fauteuils roulants \xE9lectriques J&J Mobility au Maroc | Interpanco",
+    wheelchairsDescription: "D\xE9couvrez les fauteuils roulants \xE9lectriques J&J Mobility chez Interpanco au Maroc. Comparez les photos individuelles, les caract\xE9ristiques et les prix publics en DH.",
     heading: "Trottinettes \xE9lectriques et mobilit\xE9 \xE9lectrique au Maroc",
     intro: "D\xE9couvrez nos trottinettes \xE9lectriques pour vos trajets quotidiens. Comparez les mod\xE8les, leurs photos et leurs prix en dirhams marocains (DH) dans le catalogue Interpanco.",
     orderHeading: "Comment commander une trottinette ?",
@@ -1288,6 +1340,8 @@ var seoCopy = {
     partsDescription: "\u0627\u062E\u062A\u0631 \u0633\u0643\u0648\u062A\u0631\u0643 \u0648\u0627\u0637\u0644\u0628 \u0645\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0627\u0641\u0642 \u0627\u0644\u0642\u0637\u0639\u0629 \u0648\u062A\u0648\u0641\u0631\u0647\u0627 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628.",
     selector: "\u0627\u062E\u062A\u0631 \u0637\u0631\u0627\u0632 \u0633\u0643\u0648\u062A\u0631\u0643 | \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
     selectorDescription: "\u0627\u0628\u062D\u062B \u062D\u0633\u0628 \u0627\u0644\u0645\u0627\u0631\u0643\u0629 \u0623\u0648 \u0627\u0644\u0637\u0631\u0627\u0632 \u0628\u064A\u0646 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0629 \u0641\u064A \u0645\u062A\u062C\u0631 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0648\u0627\u0646\u062A\u0642\u0644 \u0625\u0644\u0649 \u062F\u0644\u064A\u0644 \u0642\u0637\u0639 \u0627\u0644\u063A\u064A\u0627\u0631 \u0627\u0644\u0645\u0646\u0627\u0633\u0628.",
+    wheelchairs: "\u0643\u0631\u0627\u0633\u064A J&J Mobility \u0627\u0644\u0645\u062A\u062D\u0631\u0643\u0629 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628 | Interpanco",
+    wheelchairsDescription: "\u062A\u0635\u0641\u0651\u062D \u0627\u0644\u0643\u0631\u0627\u0633\u064A \u0627\u0644\u0645\u062A\u062D\u0631\u0643\u0629 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0645\u0646 J&J Mobility \u0644\u062F\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628\u060C \u0648\u0642\u0627\u0631\u0646 \u0635\u0648\u0631 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0648\u0645\u0648\u0627\u0635\u0641\u0627\u062A\u0647\u0627 \u0648\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0628\u064A\u0639 \u0628\u0627\u0644\u062F\u0631\u0647\u0645.",
     heading: "\u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0648\u0627\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628",
     intro: "\u0627\u0643\u062A\u0634\u0641 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0644\u0645\u0634\u0627\u0648\u064A\u0631\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u0642\u0627\u0631\u0646 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u0635\u0648\u0631\u0647\u0627 \u0648\u0623\u0633\u0639\u0627\u0631\u0647\u0627 \u0628\u0627\u0644\u062F\u0631\u0647\u0645 \u0627\u0644\u0645\u063A\u0631\u0628\u064A \u0641\u064A \u0643\u062A\u0627\u0644\u0648\u062C \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.",
     orderHeading: "\u0643\u064A\u0641 \u0623\u0637\u0644\u0628 \u0633\u0643\u0648\u062A\u0631\u061F",
@@ -1341,6 +1395,13 @@ function buildPageSeo(url, locale, products = [], managed = false) {
     ] };
   }
   if (path2.toLowerCase() === "/contact") return { ...base, title: copy2.contact, description: copy2.contactDescription, canonicalPath: localizedPath("/contact", locale) };
+  if (path2.toLowerCase() === "/privacy") return {
+    ...base,
+    title: locale === "fr" ? "Confidentialit\xE9 et statistiques de visite | Interpanco" : locale === "ar" ? "\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629 \u0648\u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0627\u0644\u0632\u064A\u0627\u0631\u0627\u062A | Interpanco" : "Privacy & visitor analytics choices | Interpanco",
+    description: locale === "fr" ? "D\xE9couvrez les statistiques internes Interpanco, les IP masqu\xE9es, les villes approximatives et vos choix de confidentialit\xE9." : locale === "ar" ? "\u062A\u0639\u0631\u0651\u0641 \u0639\u0644\u0649 \u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0627\u0644\u062F\u0627\u062E\u0644\u064A\u0629 \u0648\u0639\u0646\u0627\u0648\u064A\u0646 IP \u0627\u0644\u0645\u062E\u0641\u064A\u0629 \u0648\u0627\u0644\u0645\u062F\u0646 \u0627\u0644\u062A\u0642\u0631\u064A\u0628\u064A\u0629 \u0648\u062E\u064A\u0627\u0631\u0627\u062A \u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629." : "Learn about Interpanco first-party visit statistics, masked IPs, approximate cities, retention and your privacy choices.",
+    canonicalPath: localizedPath("/privacy", locale)
+  };
+  if (path2.toLowerCase() === "/wheelchairs") return { ...base, title: copy2.wheelchairs, description: copy2.wheelchairsDescription, canonicalPath: localizedPath("/wheelchairs", locale) };
   if (path2.toLowerCase() === "/trouver-mes-pieces") return { ...base, title: copy2.parts, description: copy2.partsDescription, canonicalPath: localizedPath("/trouver-mes-pieces", locale) };
   if (path2.toLowerCase() === "/ma-trottinette") return { ...base, title: copy2.selector, description: copy2.selectorDescription, canonicalPath: localizedPath("/ma-trottinette", locale) };
   const partsMatch = path2.match(/^\/trouver-mes-pieces\/([^/]+)$/i);
@@ -1360,7 +1421,8 @@ function buildPageSeo(url, locale, products = [], managed = false) {
     const canonicalPath = localizedPath(`/products/${encodeURIComponent(product.slug)}`, locale);
     const url2 = SITE_ORIGIN + canonicalPath;
     const images = Array.from(new Set([product.image, ...product.gallery].map(absoluteSeoImage).filter((value) => Boolean(value))));
-    const titleCategory = locale === "fr" ? "Trottinette \xE9lectrique" : locale === "ar" ? "\u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A" : "Electric scooter";
+    const wheelchair = isWheelchairProduct(product);
+    const titleCategory = wheelchair ? locale === "fr" ? "Fauteuil roulant \xE9lectrique" : locale === "ar" ? "\u0643\u0631\u0633\u064A \u0645\u062A\u062D\u0631\u0643 \u0643\u0647\u0631\u0628\u0627\u0626\u064A" : "Electric wheelchair" : locale === "fr" ? "Trottinette \xE9lectrique" : locale === "ar" ? "\u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A" : "Electric scooter";
     const description = textSummary(`${product.name} \u2014 ${product.price}. ${product.description}`);
     const structuredData = [];
     const isRealProduct = managed && !isIllustrativeProduct(product);
@@ -1621,6 +1683,7 @@ var catalogCopy = {
     shop: "Shop scooters",
     choose: "Choose your scooter",
     parts: "Find spare parts",
+    wheelchairs: "Electric wheelchairs",
     contact: "Contact",
     language: "Language",
     filters: "Filters",
@@ -1687,6 +1750,7 @@ var catalogCopy = {
     shop: "Voir les trottinettes",
     choose: "Choisir ma trottinette",
     parts: "Trouver mes pi\xE8ces",
+    wheelchairs: "Fauteuils roulants \xE9lectriques",
     contact: "Contact",
     language: "Langue",
     filters: "Filtres",
@@ -1753,6 +1817,7 @@ var catalogCopy = {
     shop: "\u062A\u0633\u0648\u0651\u0642 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A",
     choose: "\u0627\u062E\u062A\u0631 \u0627\u0644\u0633\u0643\u0648\u062A\u0631",
     parts: "\u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u0649 \u0627\u0644\u0642\u0637\u0639",
+    wheelchairs: "\u0627\u0644\u0643\u0631\u0627\u0633\u064A \u0627\u0644\u0645\u062A\u062D\u0631\u0643\u0629 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629",
     contact: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627",
     language: "\u0627\u0644\u0644\u063A\u0629",
     filters: "\u0627\u0644\u0641\u0644\u0627\u062A\u0631",
@@ -1822,7 +1887,8 @@ function storedValue(key) {
   }
 }
 function Home() {
-  const { products } = useManagedCatalog();
+  const { products: catalog } = useManagedCatalog();
+  const products = catalog.filter((product) => !isWheelchairProduct(product));
   const { locale, direction, setLocale } = useLocale();
   const copy2 = catalogCopy[locale];
   const orderCopy = productCopy[locale];
@@ -2134,6 +2200,7 @@ function Home() {
         /* @__PURE__ */ jsx(Link, { className: "catalog-brand", href: "/", "aria-label": "Interpanco home", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
         /* @__PURE__ */ jsxs("nav", { className: "catalog-nav-links", "aria-label": copy2.navigation, children: [
           /* @__PURE__ */ jsx("a", { href: "#shop", children: copy2.shop }),
+          /* @__PURE__ */ jsx(Link, { href: "/wheelchairs", children: copy2.wheelchairs }),
           /* @__PURE__ */ jsx(Link, { href: "/ma-trottinette", children: copy2.choose }),
           /* @__PURE__ */ jsx(Link, { href: "/trouver-mes-pieces", children: copy2.parts }),
           /* @__PURE__ */ jsx(Link, { href: "/contact", children: copy2.contact })
@@ -2445,6 +2512,10 @@ function Home() {
             ] }),
             /* @__PURE__ */ jsxs(Link, { href: "/trouver-mes-pieces", onClick: () => setMenuOpen(false), children: [
               copy2.parts,
+              /* @__PURE__ */ jsx(ArrowRight, { size: 18 })
+            ] }),
+            /* @__PURE__ */ jsxs(Link, { href: "/wheelchairs", onClick: () => setMenuOpen(false), children: [
+              copy2.wheelchairs,
               /* @__PURE__ */ jsx(ArrowRight, { size: 18 })
             ] }),
             /* @__PURE__ */ jsxs(Link, { href: "/ma-trottinette", onClick: () => setMenuOpen(false), children: [
@@ -2828,16 +2899,48 @@ var frenchDetailItems = [
     text: "Le paiement \xE0 la livraison est disponible \xE0 la commande. Nous confirmons votre nom, votre adresse, votre t\xE9l\xE9phone, la disponibilit\xE9 du mod\xE8le et les d\xE9tails de commande avant l\u2019exp\xE9dition ; le paiement est collect\xE9 \xE0 l\u2019arriv\xE9e."
   }
 ];
+var wheelchairDetailCopy = {
+  en: [
+    { title: "Specifications & equipment", text: "The specifications shown on this page come from the supplied J&J Mobility product card. Contact Interpanco to confirm the exact version and what is included before ordering." },
+    { title: "Battery & charging", text: "Check the battery type and capacity listed for this version. Follow the manufacturer\u2019s instructions and use only a charger confirmed as compatible with the wheelchair." },
+    { title: "Use & care", text: "Review the manufacturer\u2019s instructions before use. Ask Interpanco to confirm the model\u2019s operating guidance and service information for your needs." },
+    { title: "Delivery & Cash on Delivery", text: "Cash on Delivery is available at checkout. Interpanco will confirm model availability, delivery to your city and delivery costs before dispatch." }
+  ],
+  fr: [
+    { title: "Sp\xE9cifications et \xE9quipements", text: "Les caract\xE9ristiques affich\xE9es proviennent de la carte J&J Mobility fournie. Contactez Interpanco pour confirmer la version exacte et les \xE9l\xE9ments inclus avant de commander." },
+    { title: "Batterie et recharge", text: "V\xE9rifiez le type et la capacit\xE9 de batterie indiqu\xE9s pour cette version. Suivez les instructions du fabricant et utilisez uniquement un chargeur d\xE9clar\xE9 compatible avec le fauteuil." },
+    { title: "Utilisation et entretien", text: "Consultez les instructions du fabricant avant l\u2019utilisation. Demandez \xE0 Interpanco les conseils d\u2019utilisation et les informations d\u2019entretien adapt\xE9s \xE0 vos besoins." },
+    { title: "Livraison et paiement", text: "Le paiement \xE0 la livraison est disponible \xE0 la commande. Interpanco confirme la disponibilit\xE9 du mod\xE8le, la livraison dans votre ville et les frais avant exp\xE9dition." }
+  ],
+  ar: [
+    { title: "\u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A", text: "\u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0645\u0639\u0631\u0648\u0636\u0629 \u0641\u064A \u0647\u0630\u0647 \u0627\u0644\u0635\u0641\u062D\u0629 \u0645\u0623\u062E\u0648\u0630\u0629 \u0645\u0646 \u0628\u0637\u0627\u0642\u0629 \u0645\u0646\u062A\u062C J&J Mobility \u0627\u0644\u0645\u0631\u0641\u0642\u0629. \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0644\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0646\u0633\u062E\u0629 \u0648\u0627\u0644\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628." },
+    { title: "\u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0627\u0644\u0634\u062D\u0646", text: "\u062A\u062D\u0642\u0642 \u0645\u0646 \u0646\u0648\u0639 \u0627\u0644\u0628\u0637\u0627\u0631\u064A\u0629 \u0648\u0633\u0639\u062A\u0647\u0627 \u0627\u0644\u0645\u0630\u0643\u0648\u0631\u064A\u0646 \u0644\u0647\u0630\u0647 \u0627\u0644\u0646\u0633\u062E\u0629. \u0627\u062A\u0628\u0639 \u062A\u0639\u0644\u064A\u0645\u0627\u062A \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u0635\u0646\u0651\u0639\u0629 \u0648\u0627\u0633\u062A\u062E\u062F\u0645 \u0634\u0627\u062D\u0646\u0627\u064B \u0645\u0624\u0643\u062F\u0627\u064B \u0648\u0645\u062A\u0648\u0627\u0641\u0642\u0627\u064B \u0645\u0639 \u0627\u0644\u0643\u0631\u0633\u064A \u0641\u0642\u0637." },
+    { title: "\u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0648\u0627\u0644\u0639\u0646\u0627\u064A\u0629", text: "\u0631\u0627\u062C\u0639 \u062A\u0639\u0644\u064A\u0645\u0627\u062A \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u0635\u0646\u0651\u0639\u0629 \u0642\u0628\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645. \u0627\u0633\u0623\u0644 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0639\u0646 \u0625\u0631\u0634\u0627\u062F\u0627\u062A \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0648\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0627\u0644\u0635\u064A\u0627\u0646\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0627\u062D\u062A\u064A\u0627\u062C\u0627\u062A\u0643." },
+    { title: "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645", text: "\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u062A\u0627\u062D \u0639\u0646\u062F \u0627\u0644\u0637\u0644\u0628. \u064A\u0624\u0643\u062F \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u062A\u0648\u0641\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0625\u0644\u0649 \u0645\u062F\u064A\u0646\u062A\u0643 \u0648\u062A\u0643\u0644\u0641\u062A\u0647 \u0642\u0628\u0644 \u0627\u0644\u0634\u062D\u0646." }
+  ]
+};
 function ProductDetail() {
   const [, params] = useRoute("/products/:slug");
   useSearch();
   const { products } = useManagedCatalog();
   const { locale, direction, setLocale } = useLocale();
-  const copy2 = productCopy[locale];
   const isArabic = locale === "ar";
   const isFrench = locale === "fr";
   const requestedProduct = products.find((item) => item.slug === params?.slug);
   const rawProduct = requestedProduct ?? products[0] ?? scooterProducts[0];
+  const isWheelchair = isWheelchairProduct(rawProduct);
+  const collectionPath = isWheelchair ? "/wheelchairs" : "/";
+  const shopPath = isWheelchair ? "/wheelchairs" : "/#shop";
+  const baseCopy = productCopy[locale];
+  const copy2 = isWheelchair ? {
+    ...baseCopy,
+    back: isArabic ? "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0643\u0631\u0627\u0633\u064A \u0627\u0644\u0645\u062A\u062D\u0631\u0643\u0629" : isFrench ? "Retour aux fauteuils roulants" : "Back to wheelchairs",
+    object: isArabic ? "\u0643\u0631\u0633\u064A \u0645\u062A\u062D\u0631\u0643 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0645\u0646 J&J Mobility" : isFrench ? "Fauteuil roulant \xE9lectrique J&J Mobility" : "J&J Mobility electric wheelchair",
+    noNotesBody: isArabic ? "\u0644\u0627 \u062A\u0648\u062C\u062F \u062A\u0642\u064A\u064A\u0645\u0627\u062A \u0645\u0646\u0634\u0648\u0631\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0643\u0631\u0633\u064A \u062D\u062A\u0649 \u0627\u0644\u0622\u0646. \u0633\u062A\u0638\u0647\u0631 \u0622\u0631\u0627\u0621 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u062D\u0642\u064A\u0642\u064A\u0629 \u0639\u0646\u062F \u062A\u0648\u0641\u0631\u0647\u0627." : isFrench ? "Ce fauteuil ne compte pas encore d\u2019avis publi\xE9s. Les retours authentiques appara\xEEtront ici lorsqu\u2019ils seront disponibles." : "This wheelchair has no published reviews yet. Genuine customer feedback will appear here when available.",
+    related: isArabic ? "\u0642\u062F \u064A\u0646\u0627\u0633\u0628\u0643 \u0623\u062D\u062F \u0647\u0630\u0647 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A." : isFrench ? "Ces mod\xE8les pourraient vous convenir." : "Explore other wheelchair models.",
+    viewEdit: isArabic ? "\u0639\u0631\u0636 \u0643\u0644 \u0627\u0644\u0643\u0631\u0627\u0633\u064A \u0627\u0644\u0645\u062A\u062D\u0631\u0643\u0629" : isFrench ? "Voir tous les fauteuils roulants" : "View all wheelchairs",
+    ask: isArabic ? "\u0627\u0633\u0623\u0644 \u0639\u0646 \u0647\u0630\u0627 \u0627\u0644\u0643\u0631\u0633\u064A" : isFrench ? "Poser une question sur ce fauteuil" : "Ask about this wheelchair"
+  } : baseCopy;
   const product = localizeProduct(rawProduct, locale);
   const priceIsConfirmed = isOrderablePrice(rawProduct.price);
   const localizedProducts = products.map((item) => localizeProduct(item, locale));
@@ -2897,7 +3000,7 @@ function ProductDetail() {
   const successCopy = isArabic ? {
     reference: "\u0645\u0631\u062C\u0639 \u0627\u0644\u0637\u0644\u0628",
     thanks: "\u0634\u0643\u0631\u064B\u0627\u060C",
-    received: "\u0648\u0635\u0644 \u0637\u0644\u0628 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0625\u0644\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0633\u064A\u062A\u0648\u0627\u0635\u0644 \u0641\u0631\u064A\u0642\u0646\u0627 \u0645\u0639\u0643 \u0644\u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0641\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062A\u0648\u0635\u064A\u0644.",
+    received: isWheelchair ? "\u0648\u0635\u0644 \u0637\u0644\u0628 \u0627\u0644\u0643\u0631\u0633\u064A \u0627\u0644\u0645\u062A\u062D\u0631\u0643 \u0625\u0644\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0633\u064A\u062A\u0648\u0627\u0635\u0644 \u0641\u0631\u064A\u0642\u0646\u0627 \u0645\u0639\u0643 \u0644\u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0641\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062A\u0648\u0635\u064A\u0644." : "\u0648\u0635\u0644 \u0637\u0644\u0628 \u0627\u0644\u0633\u0643\u0648\u062A\u0631 \u0625\u0644\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648. \u0633\u064A\u062A\u0648\u0627\u0635\u0644 \u0641\u0631\u064A\u0642\u0646\u0627 \u0645\u0639\u0643 \u0644\u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0641\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u062A\u0648\u0635\u064A\u0644.",
     status: "\u062D\u0627\u0644\u0629 \u0627\u0644\u0637\u0644\u0628",
     new: "\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0627\u0644\u0637\u0644\u0628",
     confirm: "\u062A\u0623\u0643\u064A\u062F \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
@@ -2909,7 +3012,7 @@ function ProductDetail() {
   } : isFrench ? {
     reference: "R\xE9f\xE9rence de commande",
     thanks: "Merci,",
-    received: "Votre demande pour la trottinette est arriv\xE9e chez Interpanco. Notre \xE9quipe vous contactera pour confirmer le mod\xE8le et la livraison.",
+    received: isWheelchair ? "Votre demande pour le fauteuil roulant est arriv\xE9e chez Interpanco. Notre \xE9quipe vous contactera pour confirmer le mod\xE8le et la livraison." : "Votre demande pour la trottinette est arriv\xE9e chez Interpanco. Notre \xE9quipe vous contactera pour confirmer le mod\xE8le et la livraison.",
     status: "Statut de la demande",
     new: "Demande re\xE7ue",
     confirm: "Confirmation Interpanco",
@@ -2921,7 +3024,7 @@ function ProductDetail() {
   } : {
     reference: "Order reference",
     thanks: "Thank you,",
-    received: "Your scooter request has reached Interpanco. Our team will contact you to confirm model availability and delivery details.",
+    received: isWheelchair ? "Your wheelchair request has reached Interpanco. Our team will contact you to confirm model availability and delivery details." : "Your scooter request has reached Interpanco. Our team will contact you to confirm model availability and delivery details.",
     status: "Order status",
     new: "Request received",
     confirm: "Interpanco confirmation",
@@ -2955,7 +3058,7 @@ function ProductDetail() {
   if (completedOrder) {
     return /* @__PURE__ */ jsxs("div", { className: "product-page product-page--complete", dir: direction, children: [
       /* @__PURE__ */ jsxs("div", { className: "product-page__bar", children: [
-        /* @__PURE__ */ jsxs(Link, { href: "/", className: "product-page__back", children: [
+        /* @__PURE__ */ jsxs(Link, { href: collectionPath, className: "product-page__back", children: [
           /* @__PURE__ */ jsx(ArrowLeft, { size: 14 }),
           " ",
           copy2.back
@@ -2964,9 +3067,9 @@ function ProductDetail() {
         /* @__PURE__ */ jsx("span", { children: copy2.ledger })
       ] }),
       /* @__PURE__ */ jsxs("header", { className: "product-page__nav", children: [
-        /* @__PURE__ */ jsx(Link, { href: "/", className: "product-page__brand", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
+        /* @__PURE__ */ jsx(Link, { href: collectionPath, className: "product-page__brand", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx(Link, { href: "/#shop", children: isArabic ? "\u0627\u0644\u0645\u062A\u062C\u0631" : isFrench ? "Boutique" : "Shop" }),
+          /* @__PURE__ */ jsx(Link, { href: shopPath, children: isArabic ? "\u0627\u0644\u0645\u062A\u062C\u0631" : isFrench ? "Boutique" : "Shop" }),
           /* @__PURE__ */ jsx(Link, { href: "/#story", children: isArabic ? "\u0639\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648" : isFrench ? "\xC0 propos d\u2019Interpanco" : "About Interpanco" }),
           /* @__PURE__ */ jsx(Link, { href: "/contact", children: isArabic ? "\u062A\u0648\u0627\u0635\u0644" : isFrench ? "Contact" : "Contact" }),
           /* @__PURE__ */ jsx("button", { type: "button", onClick: () => setBagOpen(true), children: /* @__PURE__ */ jsx(ShoppingBag, { size: 19 }) })
@@ -3066,7 +3169,7 @@ function ProductDetail() {
   }
   return /* @__PURE__ */ jsxs("div", { className: "product-page", dir: direction, children: [
     /* @__PURE__ */ jsxs("div", { className: "product-page__bar", children: [
-      /* @__PURE__ */ jsxs(Link, { href: "/", className: "product-page__back", children: [
+      /* @__PURE__ */ jsxs(Link, { href: collectionPath, className: "product-page__back", children: [
         /* @__PURE__ */ jsx(ArrowLeft, { size: 14 }),
         " ",
         copy2.back
@@ -3075,9 +3178,9 @@ function ProductDetail() {
       /* @__PURE__ */ jsx("span", { children: copy2.ledger })
     ] }),
     /* @__PURE__ */ jsxs("header", { className: "product-page__nav", children: [
-      /* @__PURE__ */ jsx(Link, { href: "/", className: "product-page__brand", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
+      /* @__PURE__ */ jsx(Link, { href: collectionPath, className: "product-page__brand", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
       /* @__PURE__ */ jsxs("div", { children: [
-        /* @__PURE__ */ jsx(Link, { href: "/#shop", children: isArabic ? "\u0627\u0644\u0645\u062A\u062C\u0631" : isFrench ? "Boutique" : "Shop" }),
+        /* @__PURE__ */ jsx(Link, { href: shopPath, children: isArabic ? "\u0627\u0644\u0645\u062A\u062C\u0631" : isFrench ? "Boutique" : "Shop" }),
         /* @__PURE__ */ jsx(Link, { href: "/#story", children: isArabic ? "\u0639\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648" : isFrench ? "\xC0 propos d\u2019Interpanco" : "About Interpanco" }),
         /* @__PURE__ */ jsx(Link, { href: "/contact", children: isArabic ? "\u062A\u0648\u0627\u0635\u0644" : isFrench ? "Contact" : "Contact" }),
         priceIsConfirmed ? /* @__PURE__ */ jsxs("button", { type: "button", onClick: () => setBagOpen(true), children: [
@@ -3393,7 +3496,7 @@ function ProductDetail() {
           " ",
           item
         ] }, item)) }),
-        !/accessor|accessoire|ملحق/i.test(product.category) && !/preview\s+model|illustrative/i.test(product.tag ?? "") && /* @__PURE__ */ jsxs(Link, { className: "parts-product-cta", href: `/trouver-mes-pieces/${encodeURIComponent(product.slug)}`, children: [
+        !isWheelchair && !/accessor|accessoire|ملحق/i.test(product.category) && !/preview\s+model|illustrative/i.test(product.tag ?? "") && /* @__PURE__ */ jsxs(Link, { className: "parts-product-cta", href: `/trouver-mes-pieces/${encodeURIComponent(product.slug)}`, children: [
           /* @__PURE__ */ jsx(Wrench, { size: 17 }),
           /* @__PURE__ */ jsxs("span", { children: [
             /* @__PURE__ */ jsx("b", { children: isArabic ? "\u0627\u0628\u062D\u062B \u0639\u0646 \u0642\u0637\u0639 \u0627\u0644\u063A\u064A\u0627\u0631" : isFrench ? "Trouver mes pi\xE8ces" : "Find spare parts" }),
@@ -3401,7 +3504,7 @@ function ProductDetail() {
           ] }),
           /* @__PURE__ */ jsx(ArrowRight, { size: 16 })
         ] }),
-        /* @__PURE__ */ jsx("div", { id: "product-details", className: "detail-accordions", children: (isArabic ? arabicDetailItems : isFrench ? frenchDetailItems : detailItems).map((item, index2) => /* @__PURE__ */ jsxs(
+        /* @__PURE__ */ jsx("div", { id: "product-details", className: "detail-accordions", children: (isWheelchair ? wheelchairDetailCopy[locale] : isArabic ? arabicDetailItems : isFrench ? frenchDetailItems : detailItems).map((item, index2) => /* @__PURE__ */ jsxs(
           "div",
           {
             className: openDetail === index2 ? "detail-accordion detail-accordion--open" : "detail-accordion",
@@ -3453,13 +3556,13 @@ function ProductDetail() {
             ] }, line)
           ) })
         ] }),
-        /* @__PURE__ */ jsxs(Link, { href: "/#shop", children: [
+        /* @__PURE__ */ jsxs(Link, { href: shopPath, children: [
           copy2.viewEdit,
           " ",
           /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
         ] })
       ] }),
-      /* @__PURE__ */ jsx("div", { className: "related-grid", children: localizedProducts.filter((item) => item.slug !== product.slug).slice(0, 3).map((item) => /* @__PURE__ */ jsxs(
+      /* @__PURE__ */ jsx("div", { className: "related-grid", children: localizedProducts.filter((item) => item.slug !== product.slug && isWheelchairProduct(item) === isWheelchair).slice(0, 3).map((item) => /* @__PURE__ */ jsxs(
         Link,
         {
           href: `/products/${item.slug}`,
@@ -3468,7 +3571,7 @@ function ProductDetail() {
             /* @__PURE__ */ jsxs("div", { children: [
               /* @__PURE__ */ jsx("img", { src: item.image, alt: item.name }),
               /* @__PURE__ */ jsxs("span", { children: [
-                isArabic ? "\u0639\u0631\u0636 \u0627\u0644\u0633\u0643\u0648\u062A\u0631" : isFrench ? "Voir la trottinette" : "View scooter",
+                isWheelchair ? isArabic ? "\u0639\u0631\u0636 \u0627\u0644\u0643\u0631\u0633\u064A" : isFrench ? "Voir le fauteuil roulant" : "View wheelchair" : isArabic ? "\u0639\u0631\u0636 \u0627\u0644\u0633\u0643\u0648\u062A\u0631" : isFrench ? "Voir la trottinette" : "View scooter",
                 " ",
                 /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
               ] })
@@ -3490,7 +3593,7 @@ function ProductDetail() {
     ] }),
     /* @__PURE__ */ jsxs("footer", { className: "product-footer product-footer--full", children: [
       /* @__PURE__ */ jsxs("div", { className: "product-footer__statement", children: [
-        /* @__PURE__ */ jsxs(Link, { href: "/", children: [
+        /* @__PURE__ */ jsxs(Link, { href: collectionPath, children: [
           /* @__PURE__ */ jsx(
             "span",
             {
@@ -3502,7 +3605,7 @@ function ProductDetail() {
           " ",
           "Interpanco"
         ] }),
-        /* @__PURE__ */ jsx("p", { children: isArabic ? "\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0644\u0645\u0634\u0627\u0648\u064A\u0631\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u0627\u062E\u062A\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0627\u0644\u0645\u0646\u0627\u0633\u0628 \u0644\u0627\u062D\u062A\u064A\u0627\u062C\u0627\u062A\u0643 \u0628\u0639\u062F \u0645\u0631\u0627\u062C\u0639\u0629 \u062A\u0641\u0627\u0635\u064A\u0644\u0647." : isFrench ? "Des trottinettes \xE9lectriques pour vos trajets quotidiens. Choisissez votre mod\xE8le apr\xE8s avoir v\xE9rifi\xE9 ses d\xE9tails." : "Electric scooters for everyday journeys. Choose a model after reviewing its details." }),
+        /* @__PURE__ */ jsx("p", { children: isWheelchair ? isArabic ? "\u0643\u0631\u0627\u0633\u064A \u0645\u062A\u062D\u0631\u0643\u0629 \u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0645\u0646 J&J Mobility. \u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0645\u0639\u0631\u0648\u0636\u0629 \u0648\u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627 \u0644\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u062A\u0648\u0641\u0631." : isFrench ? "Fauteuils roulants \xE9lectriques J&J Mobility. Consultez les caract\xE9ristiques affich\xE9es et contactez-nous pour confirmer la disponibilit\xE9." : "J&J Mobility electric wheelchairs. Review the listed specifications and contact us to confirm availability." : isArabic ? "\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0644\u0645\u0634\u0627\u0648\u064A\u0631\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u0627\u062E\u062A\u0631 \u0627\u0644\u0637\u0631\u0627\u0632 \u0627\u0644\u0645\u0646\u0627\u0633\u0628 \u0644\u0627\u062D\u062A\u064A\u0627\u062C\u0627\u062A\u0643 \u0628\u0639\u062F \u0645\u0631\u0627\u062C\u0639\u0629 \u062A\u0641\u0627\u0635\u064A\u0644\u0647." : isFrench ? "Des trottinettes \xE9lectriques pour vos trajets quotidiens. Choisissez votre mod\xE8le apr\xE8s avoir v\xE9rifi\xE9 ses d\xE9tails." : "Electric scooters for everyday journeys. Choose a model after reviewing its details." }),
         /* @__PURE__ */ jsxs(
           "button",
           {
@@ -3519,7 +3622,7 @@ function ProductDetail() {
       /* @__PURE__ */ jsxs("div", { className: "product-footer__links", children: [
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx("p", { children: isArabic ? "\u0627\u0633\u062A\u0643\u0634\u0627\u0641" : isFrench ? "Explorer" : "Explore" }),
-          /* @__PURE__ */ jsx(Link, { href: "/#shop", children: isArabic ? "\u062A\u0633\u0648\u0651\u0642 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A" : isFrench ? "Voir les trottinettes" : "Shop scooters" }),
+          /* @__PURE__ */ jsx(Link, { href: shopPath, children: isWheelchair ? isArabic ? "\u062A\u0633\u0648\u0651\u0642 \u0627\u0644\u0643\u0631\u0627\u0633\u064A \u0627\u0644\u0645\u062A\u062D\u0631\u0643\u0629" : isFrench ? "Voir les fauteuils roulants" : "Shop wheelchairs" : isArabic ? "\u062A\u0633\u0648\u0651\u0642 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A" : isFrench ? "Voir les trottinettes" : "Shop scooters" }),
           /* @__PURE__ */ jsx(Link, { href: "/#story", children: isArabic ? "\u0639\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648" : isFrench ? "\xC0 propos d\u2019Interpanco" : "About Interpanco" }),
           /* @__PURE__ */ jsx(Link, { href: "/#journal", children: isArabic ? "\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0627\u0644\u0642\u064A\u0627\u062F\u0629" : isFrench ? "Notes de conduite" : "Ride notes" }),
           /* @__PURE__ */ jsx(Link, { href: "/contact", children: isArabic ? "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627" : isFrench ? "Contacter Interpanco" : "Contact Interpanco" })
@@ -4240,6 +4343,130 @@ function AdminPromoCodes({ items }) {
     }
   );
 }
+var number = (value) => value.toLocaleString("en-US");
+var dayLabel = (value) => (/* @__PURE__ */ new Date(value + "T00:00:00Z")).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+var timeLabel = (value) => new Date(value).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+function AnalyticsReport({ data }) {
+  const maxViews = Math.max(1, ...data.daily.map((day) => day.pageViews));
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx("div", { className: "admin-analytics__metrics", children: [
+      { label: "Visits", value: data.totals.visits, hint: "Estimated browsing sessions", icon: Activity },
+      { label: "Page views", value: data.totals.pageViews, hint: "Store pages opened", icon: BarChart3 },
+      { label: "Daily visitor estimates", value: data.totals.estimatedVisitors, hint: "Sum of daily network/browser estimates", icon: Users },
+      { label: "Active now", value: data.totals.activeNow, hint: "Seen in the last 5 minutes", icon: Activity }
+    ].map(({ label, value, hint, icon: Icon }) => /* @__PURE__ */ jsxs("div", { className: "admin-analytics__metric", children: [
+      /* @__PURE__ */ jsxs("span", { children: [
+        /* @__PURE__ */ jsx(Icon, { size: 15, "aria-hidden": "true" }),
+        label
+      ] }),
+      /* @__PURE__ */ jsx("strong", { children: number(value) }),
+      /* @__PURE__ */ jsx("small", { children: hint })
+    ] }, label)) }),
+    data.totals.pageViews === 0 && /* @__PURE__ */ jsx("p", { className: "admin-analytics__empty", role: "status", children: "No visits recorded in this period yet. Counting starts after this update is live. Historical traffic and preview visits are not included." }),
+    /* @__PURE__ */ jsxs("div", { className: "admin-analytics__columns", children: [
+      /* @__PURE__ */ jsxs("section", { className: "admin-analytics__box", "aria-labelledby": "analytics-trend-title", children: [
+        /* @__PURE__ */ jsxs("h3", { id: "analytics-trend-title", children: [
+          "Daily page views ",
+          /* @__PURE__ */ jsx("small", { children: "UTC" })
+        ] }),
+        /* @__PURE__ */ jsx("div", { className: "admin-analytics__chart", role: "img", "aria-label": data.daily.length ? data.daily.map((day) => `${day.date}: ${day.pageViews} page views`).join("; ") : "No daily page views recorded", children: data.daily.map((day) => /* @__PURE__ */ jsxs("div", { className: "admin-analytics__bar", title: `${dayLabel(day.date)} \xB7 ${number(day.pageViews)} page views \xB7 ${number(day.visits)} visits`, children: [
+          /* @__PURE__ */ jsx("span", { className: "admin-analytics__bar-value", children: number(day.pageViews) }),
+          /* @__PURE__ */ jsx("div", { style: { height: `${Math.max(2, day.pageViews / maxViews * 100)}%` }, className: day.pageViews ? "" : "is-zero" }),
+          /* @__PURE__ */ jsx("small", { children: dayLabel(day.date) })
+        ] }, day.date)) })
+      ] }),
+      /* @__PURE__ */ jsxs("section", { className: "admin-analytics__box", "aria-labelledby": "analytics-cities-title", children: [
+        /* @__PURE__ */ jsxs("h3", { id: "analytics-cities-title", children: [
+          /* @__PURE__ */ jsx(MapPin, { size: 15, "aria-hidden": "true" }),
+          " Top cities ",
+          /* @__PURE__ */ jsx("small", { children: "Approximate" })
+        ] }),
+        data.cities.length ? /* @__PURE__ */ jsx("ol", { className: "admin-analytics__ranking", children: data.cities.map((city, index2) => /* @__PURE__ */ jsxs("li", { children: [
+          /* @__PURE__ */ jsxs("span", { children: [
+            city.city || "Unknown city",
+            /* @__PURE__ */ jsx("small", { children: city.country || "Unknown country" })
+          ] }),
+          /* @__PURE__ */ jsxs("b", { children: [
+            number(city.visits),
+            /* @__PURE__ */ jsx("small", { children: "visits" })
+          ] })
+        ] }, `${city.city}-${city.country}-${index2}`)) }) : /* @__PURE__ */ jsx("p", { className: "admin-analytics__muted", children: "City information appears when visitors arrive. Unknown locations are shown honestly." })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("section", { className: "admin-analytics__box", "aria-labelledby": "analytics-pages-title", children: [
+      /* @__PURE__ */ jsx("h3", { id: "analytics-pages-title", children: "Most viewed pages" }),
+      data.pages.length ? /* @__PURE__ */ jsx("ol", { className: "admin-analytics__ranking admin-analytics__ranking--pages", children: data.pages.map((page) => /* @__PURE__ */ jsxs("li", { children: [
+        /* @__PURE__ */ jsx("span", { children: page.path }),
+        /* @__PURE__ */ jsxs("b", { children: [
+          number(page.pageViews),
+          /* @__PURE__ */ jsx("small", { children: "views" })
+        ] })
+      ] }, page.path)) }) : /* @__PURE__ */ jsx("p", { className: "admin-analytics__muted", children: "No page activity in this period." })
+    ] }),
+    /* @__PURE__ */ jsxs("section", { className: "admin-analytics__box admin-analytics__recent", "aria-labelledby": "analytics-recent-title", children: [
+      /* @__PURE__ */ jsxs("h3", { id: "analytics-recent-title", children: [
+        "Recent visitors ",
+        /* @__PURE__ */ jsx("small", { children: "Latest 50 daily visitor records" })
+      ] }),
+      data.recent.length ? /* @__PURE__ */ jsx("div", { className: "admin-analytics__table-wrap", tabIndex: 0, role: "region", "aria-label": "Recent visitor activity, scroll horizontally on a phone", children: /* @__PURE__ */ jsxs("table", { children: [
+        /* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", { children: [
+          /* @__PURE__ */ jsx("th", { children: "Last seen \xB7 UTC" }),
+          /* @__PURE__ */ jsx("th", { children: "City / country" }),
+          /* @__PURE__ */ jsx("th", { children: "Masked IP" }),
+          /* @__PURE__ */ jsx("th", { children: "Device" }),
+          /* @__PURE__ */ jsx("th", { children: "Last page" }),
+          /* @__PURE__ */ jsx("th", { children: "Page views" })
+        ] }) }),
+        /* @__PURE__ */ jsx("tbody", { children: data.recent.map((visitor) => /* @__PURE__ */ jsxs("tr", { children: [
+          /* @__PURE__ */ jsx("td", { children: timeLabel(visitor.lastSeen) }),
+          /* @__PURE__ */ jsxs("td", { children: [
+            visitor.city || "Unknown city",
+            /* @__PURE__ */ jsx("small", { children: visitor.country || "Unknown country" })
+          ] }),
+          /* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx("code", { children: visitor.maskedIp || "Unavailable" }) }),
+          /* @__PURE__ */ jsx("td", { children: visitor.device }),
+          /* @__PURE__ */ jsx("td", { className: "admin-analytics__path", children: visitor.path }),
+          /* @__PURE__ */ jsx("td", { children: number(visitor.pageViews) })
+        ] }, visitor.id)) })
+      ] }) }) : /* @__PURE__ */ jsx("p", { className: "admin-analytics__muted", children: "No recent visitors recorded." })
+    ] }),
+    /* @__PURE__ */ jsxs("p", { className: "admin-analytics__privacy", children: [
+      "Counts include only visitors who allow optional analytics. Private to the owner. IPs are masked before storage; records are retained for ",
+      data.retentionDays,
+      " days. No tracking cookies or GPS location requests. Cities may reflect a mobile provider or VPN, not the visitor\u2019s actual city. Visitors and sessions are estimates: shared networks can merge visitors, and the same visitor on different days is counted again. Authenticated owner visits, known bots, opt-outs and preview traffic are excluded."
+    ] })
+  ] });
+}
+function AdminAnalytics() {
+  const [days, setDays] = useState(7);
+  const query = trpc.analytics.summary.useQuery({ days }, { retry: false, refetchInterval: 3e4, refetchIntervalInBackground: false, staleTime: 1e4 });
+  return /* @__PURE__ */ jsxs("section", { id: "admin-analytics", className: "admin-analytics", "aria-labelledby": "admin-analytics-title", children: [
+    /* @__PURE__ */ jsxs("div", { className: "admin-analytics__heading", children: [
+      /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsx("p", { className: "admin-eyebrow", children: "Visitor analytics / owner only" }),
+        /* @__PURE__ */ jsxs("h2", { id: "admin-analytics-title", children: [
+          "Your store,",
+          /* @__PURE__ */ jsx("br", {}),
+          /* @__PURE__ */ jsx("em", { children: "in numbers." })
+        ] }),
+        /* @__PURE__ */ jsx("p", { children: "See consenting visits to Interpanco, where visitors are approximately located, and which pages they open." })
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "admin-analytics__controls", children: [
+        /* @__PURE__ */ jsx("div", { role: "group", "aria-label": "Analytics date range", children: [1, 7, 30].map((value) => /* @__PURE__ */ jsx("button", { type: "button", "aria-pressed": days === value, onClick: () => setDays(value), children: value === 1 ? "Today" : `Last ${value} days` }, value)) }),
+        /* @__PURE__ */ jsxs("button", { type: "button", className: "admin-secondary", disabled: query.isFetching, onClick: () => query.refetch(), children: [
+          /* @__PURE__ */ jsx(RefreshCw, { size: 14, "aria-hidden": "true" }),
+          query.isFetching ? "Refreshing\u2026" : "Refresh"
+        ] }),
+        /* @__PURE__ */ jsx("small", { children: "Refreshes every 30 seconds \xB7 UTC" })
+      ] })
+    ] }),
+    query.isLoading ? /* @__PURE__ */ jsx("p", { role: "status", className: "admin-analytics__empty", children: "Loading visitor analytics\u2026" }) : query.error ? /* @__PURE__ */ jsxs("div", { role: "alert", className: "admin-error", children: [
+      /* @__PURE__ */ jsx("p", { children: "Visitor analytics are temporarily unavailable. Existing products and checkout are unchanged." }),
+      /* @__PURE__ */ jsx("p", { children: query.error.message }),
+      /* @__PURE__ */ jsx("button", { className: "admin-secondary", type: "button", onClick: () => query.refetch(), children: "Try again" })
+    ] }) : query.data ? /* @__PURE__ */ jsx(AnalyticsReport, { data: query.data }) : null
+  ] });
+}
 var imageTypes = [
   "image/jpeg",
   "image/png",
@@ -4648,6 +4875,10 @@ function Admin() {
       ] }),
       /* @__PURE__ */ jsxs("div", { children: [
         /* @__PURE__ */ jsx("p", { children: "Catalog desk / owner access" }),
+        /* @__PURE__ */ jsxs("a", { href: "#admin-analytics", className: "admin-discounts-link", children: [
+          /* @__PURE__ */ jsx(BarChart3, { size: 14 }),
+          " Visitors"
+        ] }),
         /* @__PURE__ */ jsxs("a", { href: "#admin-discounts", className: "admin-discounts-link", children: [
           /* @__PURE__ */ jsx(Percent, { size: 14 }),
           " Discounts"
@@ -4690,6 +4921,7 @@ function Admin() {
         ] })
       ] })
     ] }),
+    /* @__PURE__ */ jsx(AdminAnalytics, {}),
     /* @__PURE__ */ jsx(
       AdminDiscounts,
       {
@@ -5744,7 +5976,7 @@ var families = [
   { id: "handlebar", zone: "controls", icon: Cog, en: "Handlebar & switches", fr: "Guidon et commandes", ar: "\u0627\u0644\u0645\u0642\u0648\u062F \u0648\u0623\u0632\u0631\u0627\u0631 \u0627\u0644\u062A\u062D\u0643\u0645" },
   { id: "lights", zone: "lighting", icon: Lightbulb, en: "Lights & reflectors", fr: "Feux et r\xE9flecteurs", ar: "\u0627\u0644\u0623\u0636\u0648\u0627\u0621 \u0648\u0627\u0644\u0639\u0627\u0643\u0633\u0627\u062A" }
 ];
-var copy$1 = {
+var copy$4 = {
   en: {
     back: "Back to scooters",
     shop: "Shop scooters",
@@ -5859,7 +6091,7 @@ function PartsFinder() {
   const [, params] = useRoute("/trouver-mes-pieces/:slug");
   const [location, navigate] = useLocation();
   const { locale, direction } = useLocale();
-  const text2 = copy$1[locale];
+  const text2 = copy$4[locale];
   const { products } = useManagedCatalog();
   const availableModels = useMemo2(() => partsFinderModels(products), [products]);
   const defaultProduct = availableModels.find((item) => /bison-gt-800w|bison.*800/i.test(`${item.slug} ${item.name}`)) ?? availableModels[0];
@@ -6222,7 +6454,7 @@ function PartsFinder() {
     ] })
   ] });
 }
-var copy = {
+var copy$3 = {
   en: {
     back: "Back to the shop",
     eyebrow: "INTERPANCO \xB7 MODEL SELECTOR",
@@ -6298,7 +6530,7 @@ function brandOf(category, name) {
 }
 function ScooterSelector() {
   const { locale, direction } = useLocale();
-  const text2 = copy[locale];
+  const text2 = copy$3[locale];
   const { products, isUsingManagedCatalog, isLoading } = useManagedCatalog();
   const models = useMemo2(
     () => isUsingManagedCatalog ? partsFinderModels(products) : [],
@@ -6552,6 +6784,332 @@ function ScooterSelector() {
     ] })
   ] });
 }
+var copy$2 = {
+  en: {
+    home: "Home",
+    scooters: "Electric scooters",
+    title: "Electric wheelchairs",
+    intro: "Explore J&J Mobility powered wheelchairs. Each listing shows its product photo, confirmed card specifications and retail price.",
+    label: "J&J Mobility collection",
+    details: "View product details",
+    back: "Back to Interpanco",
+    empty: "Wheelchairs will appear here when their listings are published.",
+    info: "Specifications shown are taken from the supplied model cards. Ask Interpanco to confirm availability and delivery details before ordering."
+  },
+  fr: {
+    home: "Accueil",
+    scooters: "Trottinettes \xE9lectriques",
+    title: "Fauteuils roulants \xE9lectriques",
+    intro: "D\xE9couvrez les fauteuils roulants \xE9lectriques J&J Mobility. Chaque fiche pr\xE9sente une photo, les caract\xE9ristiques indiqu\xE9es sur sa carte et le prix public.",
+    label: "Collection J&J Mobility",
+    details: "Voir les d\xE9tails",
+    back: "Retour \xE0 Interpanco",
+    empty: "Les fauteuils appara\xEEtront ici lorsque leurs fiches seront publi\xE9es.",
+    info: "Les caract\xE9ristiques proviennent des cartes produit fournies. Contactez Interpanco pour confirmer la disponibilit\xE9 et la livraison avant de commander."
+  },
+  ar: {
+    home: "\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629",
+    scooters: "\u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629",
+    title: "\u0627\u0644\u0643\u0631\u0627\u0633\u064A \u0627\u0644\u0645\u062A\u062D\u0631\u0643\u0629 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629",
+    intro: "\u0627\u0643\u062A\u0634\u0641 \u0627\u0644\u0643\u0631\u0627\u0633\u064A \u0627\u0644\u0645\u062A\u062D\u0631\u0643\u0629 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0645\u0646 J&J Mobility. \u062A\u0639\u0631\u0636 \u0643\u0644 \u0628\u0637\u0627\u0642\u0629 \u0635\u0648\u0631\u0629 \u0627\u0644\u0645\u0646\u062A\u062C \u0648\u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0648\u0627\u0631\u062F\u0629 \u0641\u064A \u0628\u0637\u0627\u0642\u062A\u0647 \u0648\u0633\u0639\u0631 \u0627\u0644\u0628\u064A\u0639.",
+    label: "\u062A\u0634\u0643\u064A\u0644\u0629 J&J Mobility",
+    details: "\u0639\u0631\u0636 \u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0645\u0646\u062A\u062C",
+    back: "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
+    empty: "\u0633\u062A\u0638\u0647\u0631 \u0627\u0644\u0643\u0631\u0627\u0633\u064A \u0647\u0646\u0627 \u0628\u0639\u062F \u0646\u0634\u0631 \u0645\u0646\u062A\u062C\u0627\u062A\u0647\u0627.",
+    info: "\u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0627\u062A \u0627\u0644\u0645\u0639\u0631\u0648\u0636\u0629 \u0645\u0623\u062E\u0648\u0630\u0629 \u0645\u0646 \u0628\u0637\u0627\u0642\u0627\u062A \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0627\u0644\u0645\u0631\u0641\u0642\u0629. \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0644\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u062A\u0648\u0641\u0631 \u0648\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628."
+  }
+};
+function Wheelchairs() {
+  const { products, isLoading } = useManagedCatalog();
+  const { locale, direction, setLocale } = useLocale();
+  const [activeLocale, setActiveLocale] = useState(locale);
+  const text2 = copy$2[activeLocale];
+  const items = products.filter(isWheelchairProduct).map((product) => localizeProduct(product, activeLocale));
+  const changeLocale = (value) => {
+    setActiveLocale(value);
+    setLocale(value);
+  };
+  return /* @__PURE__ */ jsxs("div", { className: "wheelchairs-page", dir: direction, children: [
+    /* @__PURE__ */ jsxs("header", { className: "wheelchairs-header", children: [
+      /* @__PURE__ */ jsx(Link, { className: "wheelchairs-brand", href: "/", "aria-label": "Interpanco home", children: /* @__PURE__ */ jsx(PancoLogo, { variant: "dark" }) }),
+      /* @__PURE__ */ jsxs("nav", { "aria-label": "Main navigation", children: [
+        /* @__PURE__ */ jsx(Link, { href: "/", children: text2.home }),
+        /* @__PURE__ */ jsx(Link, { href: "/#shop", children: text2.scooters }),
+        /* @__PURE__ */ jsx(Link, { href: "/wheelchairs", "aria-current": "page", children: text2.title }),
+        /* @__PURE__ */ jsx(Link, { href: "/contact", children: "Contact" })
+      ] }),
+      /* @__PURE__ */ jsxs("label", { className: "wheelchairs-language", children: [
+        /* @__PURE__ */ jsx(Globe2, { size: 15 }),
+        /* @__PURE__ */ jsx("span", { className: "sr-only", children: "Language" }),
+        /* @__PURE__ */ jsxs("select", { "aria-label": "Language", value: activeLocale, onChange: (event) => changeLocale(event.target.value), children: [
+          /* @__PURE__ */ jsx("option", { value: "en", children: "EN" }),
+          /* @__PURE__ */ jsx("option", { value: "fr", children: "FR" }),
+          /* @__PURE__ */ jsx("option", { value: "ar", children: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629" })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs("main", { children: [
+      /* @__PURE__ */ jsxs("section", { className: "wheelchairs-heading", children: [
+        /* @__PURE__ */ jsx("p", { className: "wheelchairs-eyebrow", children: text2.label }),
+        /* @__PURE__ */ jsx("h1", { children: text2.title }),
+        /* @__PURE__ */ jsx("p", { children: text2.intro })
+      ] }),
+      /* @__PURE__ */ jsxs("section", { className: "wheelchairs-grid", "aria-label": text2.title, children: [
+        items.map((item, index2) => /* @__PURE__ */ jsxs("article", { className: "wheelchair-card", children: [
+          /* @__PURE__ */ jsxs(Link, { className: "wheelchair-card__image", href: `/products/${item.slug}`, "aria-label": `${text2.details}: ${item.name}`, children: [
+            /* @__PURE__ */ jsx("img", { src: item.image, alt: item.name, loading: index2 < 2 ? "eager" : "lazy", decoding: "async" }),
+            /* @__PURE__ */ jsxs("span", { children: [
+              text2.details,
+              /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "wheelchair-card__body", children: [
+            /* @__PURE__ */ jsx("p", { className: "wheelchair-card__category", children: item.category }),
+            /* @__PURE__ */ jsx("h2", { children: /* @__PURE__ */ jsx(Link, { href: `/products/${item.slug}`, children: item.name }) }),
+            /* @__PURE__ */ jsx("p", { className: "wheelchair-card__description", children: item.description }),
+            /* @__PURE__ */ jsx("ul", { children: item.highlights.map((highlight) => /* @__PURE__ */ jsx("li", { children: highlight }, highlight)) }),
+            /* @__PURE__ */ jsx("div", { className: "wheelchair-card__price", children: /* @__PURE__ */ jsx(CatalogPrice, { price: item.price, currentAs: "b" }) }),
+            /* @__PURE__ */ jsxs(Link, { className: "wheelchair-card__link", href: `/products/${item.slug}`, children: [
+              text2.details,
+              /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+            ] })
+          ] })
+        ] }, item.slug)),
+        !isLoading && items.length === 0 && /* @__PURE__ */ jsx("p", { className: "wheelchairs-empty", children: text2.empty })
+      ] }),
+      /* @__PURE__ */ jsx("p", { className: "wheelchairs-note", children: text2.info })
+    ] }),
+    /* @__PURE__ */ jsxs("footer", { className: "wheelchairs-footer", children: [
+      /* @__PURE__ */ jsxs(Link, { href: "/", children: [
+        /* @__PURE__ */ jsx(ArrowLeft, { size: 15 }),
+        text2.back
+      ] }),
+      /* @__PURE__ */ jsx("span", { children: "\xA9 2026 Interpanco" }),
+      /* @__PURE__ */ jsxs(Link, { href: "/#shop", children: [
+        text2.scooters,
+        /* @__PURE__ */ jsx(ArrowRight, { size: 15 })
+      ] })
+    ] })
+  ] });
+}
+var ANALYTICS_CONSENT_KEY = "interpanco-analytics-consent";
+var ANALYTICS_PREFERENCE_EVENT = "interpanco-analytics-preference";
+function isTrackedStorePath(path2) {
+  return path2 === "/" || /^\/(wheelchairs|contact|ma-trottinette|trouver-mes-pieces)$/.test(path2) || /^\/(products|trouver-mes-pieces)\/[a-z0-9][a-z0-9-]{0,190}$/.test(path2);
+}
+function canTrackVisitor(browser) {
+  return ["www.interpanco.com", "interpanco.com"].includes(browser.hostname) && browser.protocol === "https:" && browser.consent === "allow" && browser.doNotTrack !== "1" && browser.doNotTrack !== "yes" && !browser.globalPrivacyControl;
+}
+function getVisitorConsent() {
+  try {
+    const value = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
+    return value === "allow" || value === "deny" ? value : "unset";
+  } catch {
+    return "deny";
+  }
+}
+function setVisitorConsent(value) {
+  try {
+    window.localStorage.setItem(ANALYTICS_CONSENT_KEY, value);
+    window.dispatchEvent(new Event(ANALYTICS_PREFERENCE_EVENT));
+    return true;
+  } catch {
+    return false;
+  }
+}
+var copy$1 = {
+  en: {
+    back: "Back to Interpanco",
+    eyebrow: "Privacy / visitor analytics",
+    title: "A clearer store. Less personal data.",
+    intro: "Interpanco uses first-party visit statistics to understand how its storefront is used. These statistics are private to the signed-in store owner.",
+    collectedTitle: "What the visit statistics contain",
+    collected: "Public page paths, visit and page-view counts, times, a broad device category, an approximate city/country and a masked IP address. Your full IP and raw browser user-agent are not stored in the analytics table. URL queries, order details and contact-form content are not sent by the analytics tracker.",
+    locationTitle: "Locations are approximate",
+    location: "The hosting provider, Vercel, estimates city and country from your network IP. We do not ask for GPS or browser location permission. A mobile network, shared connection or VPN can show another city, or no city at all.",
+    retentionTitle: "Short-lived, first-party statistics",
+    retention: "Visitor records are kept within a rolling 30-day window. No advertising or analytics tracking cookies are used. A daily-changing keyed network/browser estimate helps count visits; it cannot tell us the exact number of people. The same person may be counted again on another day and people on a shared network may be grouped. No external IP-lookup service is contacted.",
+    choiceTitle: "Your choice",
+    choice: "We respect Do Not Track and Global Privacy Control signals. You can also stop this browser from sending future analytics visits below. This choice does not affect shopping, checkout or contact forms. Your preference is saved in this browser\u2019s local storage; clearing browser data resets it.",
+    enabled: "You have allowed optional visit statistics in this browser.",
+    disabled: "You have declined visit statistics in this browser.",
+    unset: "No choice is saved. Visit statistics stay off unless you allow them.",
+    stop: "Decline visit statistics",
+    allow: "Allow visit statistics",
+    error: "This browser could not save the preference. Visit statistics remain off.",
+    contact: "For privacy questions, contact Interpanco.",
+    contactLink: "Contact the store"
+  },
+  fr: {
+    back: "Retour \xE0 Interpanco",
+    eyebrow: "Confidentialit\xE9 / statistiques de visite",
+    title: "Une boutique plus claire. Moins de donn\xE9es personnelles.",
+    intro: "Interpanco utilise des statistiques internes pour comprendre l\u2019utilisation de sa boutique. Elles sont accessibles uniquement au propri\xE9taire connect\xE9.",
+    collectedTitle: "Donn\xE9es contenues dans les statistiques",
+    collected: "Pages publiques consult\xE9es, nombres de visites et de pages vues, horaires, cat\xE9gorie g\xE9n\xE9rale d\u2019appareil, ville/pays approximatifs et adresse IP partiellement masqu\xE9e. L\u2019adresse IP compl\xE8te et l\u2019identifiant brut du navigateur ne sont pas stock\xE9s dans la table statistique. Les param\xE8tres d\u2019URL, les commandes et le contenu du formulaire de contact ne sont pas envoy\xE9s par le suivi statistique.",
+    locationTitle: "Des emplacements approximatifs",
+    location: "L\u2019h\xE9bergeur Vercel estime la ville et le pays \xE0 partir de l\u2019adresse IP du r\xE9seau. Aucune autorisation GPS ou de g\xE9olocalisation du navigateur n\u2019est demand\xE9e. Un r\xE9seau mobile, une connexion partag\xE9e ou un VPN peut indiquer une autre ville, ou aucune ville.",
+    retentionTitle: "Statistiques internes de courte dur\xE9e",
+    retention: "Les donn\xE9es de visiteurs sont limit\xE9es aux 30 derniers jours. Aucun cookie publicitaire ou de suivi statistique n\u2019est utilis\xE9. Une estimation r\xE9seau/navigateur chiffr\xE9e qui change chaque jour permet d\u2019estimer les visites, pas le nombre exact de personnes. Une m\xEAme personne peut \xEAtre compt\xE9e \xE0 nouveau un autre jour et un r\xE9seau partag\xE9 peut regrouper plusieurs personnes. Aucun service externe de recherche IP n\u2019est contact\xE9.",
+    choiceTitle: "Votre choix",
+    choice: "Nous respectons Do Not Track et Global Privacy Control. Vous pouvez aussi arr\xEAter l\u2019envoi de nouvelles visites depuis ce navigateur. Ce choix ne change pas les achats, le paiement ou les formulaires de contact. Il est enregistr\xE9 dans le stockage local du navigateur ; effacer ses donn\xE9es r\xE9initialise ce choix.",
+    enabled: "Vous avez autoris\xE9 les statistiques facultatives dans ce navigateur.",
+    disabled: "Vous avez refus\xE9 les statistiques de visite dans ce navigateur.",
+    unset: "Aucun choix n\u2019est enregistr\xE9. Les statistiques restent d\xE9sactiv\xE9es tant que vous ne les autorisez pas.",
+    stop: "Refuser les statistiques",
+    allow: "Autoriser les statistiques",
+    error: "Le navigateur n\u2019a pas pu enregistrer ce choix. Les statistiques restent d\xE9sactiv\xE9es.",
+    contact: "Pour toute question sur la confidentialit\xE9, contactez Interpanco.",
+    contactLink: "Contacter la boutique"
+  },
+  ar: {
+    back: "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
+    eyebrow: "\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629 / \u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0627\u0644\u0632\u064A\u0627\u0631\u0627\u062A",
+    title: "\u0645\u062A\u062C\u0631 \u0623\u0648\u0636\u062D. \u0628\u064A\u0627\u0646\u0627\u062A \u0634\u062E\u0635\u064A\u0629 \u0623\u0642\u0644.",
+    intro: "\u062A\u0633\u062A\u062E\u062F\u0645 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0632\u064A\u0627\u0631\u0627\u062A \u062F\u0627\u062E\u0644\u064A\u0629 \u0644\u0641\u0647\u0645 \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0645\u062A\u062C\u0631. \u0644\u0627 \u064A\u0637\u0644\u0639 \u0639\u0644\u064A\u0647\u0627 \u0625\u0644\u0627 \u0635\u0627\u062D\u0628 \u0627\u0644\u0645\u062A\u062C\u0631 \u0628\u0639\u062F \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644.",
+    collectedTitle: "\u0645\u0627 \u062A\u062A\u0636\u0645\u0646\u0647 \u0627\u0644\u0625\u062D\u0635\u0627\u0621\u0627\u062A",
+    collected: "\u0645\u0633\u0627\u0631\u0627\u062A \u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0627\u0644\u0639\u0627\u0645\u0629 \u0648\u0639\u062F\u062F \u0627\u0644\u0632\u064A\u0627\u0631\u0627\u062A \u0648\u0627\u0644\u0645\u0634\u0627\u0647\u062F\u0627\u062A \u0648\u0627\u0644\u0623\u0648\u0642\u0627\u062A \u0648\u0641\u0626\u0629 \u0639\u0627\u0645\u0629 \u0644\u0644\u062C\u0647\u0627\u0632 \u0648\u0645\u062F\u064A\u0646\u0629 \u0648\u0628\u0644\u062F \u062A\u0642\u0631\u064A\u0628\u064A\u0627\u0646 \u0648\u0639\u0646\u0648\u0627\u0646 IP \u0645\u062E\u0641\u064A \u062C\u0632\u0626\u064A\u0627\u064B. \u0644\u0627 \u0646\u062E\u0632\u0646 \u0639\u0646\u0648\u0627\u0646 IP \u0627\u0644\u0643\u0627\u0645\u0644 \u0623\u0648 \u0628\u064A\u0627\u0646\u0627\u062A \u062A\u0639\u0631\u064A\u0641 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0627\u0644\u062E\u0627\u0645 \u0641\u064A \u062C\u062F\u0648\u0644 \u0627\u0644\u0625\u062D\u0635\u0627\u0621\u0627\u062A. \u0644\u0627 \u064A\u0631\u0633\u0644 \u0645\u062A\u062A\u0628\u0639 \u0627\u0644\u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0645\u0639\u0627\u0645\u0644\u0627\u062A \u0627\u0644\u0631\u0648\u0627\u0628\u0637 \u0623\u0648 \u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0623\u0648 \u0645\u062D\u062A\u0648\u0649 \u0646\u0645\u0648\u0630\u062C \u0627\u0644\u0627\u062A\u0635\u0627\u0644.",
+    locationTitle: "\u0627\u0644\u0645\u0648\u0627\u0642\u0639 \u062A\u0642\u0631\u064A\u0628\u064A\u0629",
+    location: "\u064A\u0642\u062F\u0651\u0631 \u0645\u0632\u0648\u062F \u0627\u0644\u0627\u0633\u062A\u0636\u0627\u0641\u0629 Vercel \u0627\u0644\u0645\u062F\u064A\u0646\u0629 \u0648\u0627\u0644\u0628\u0644\u062F \u0645\u0646 \u0639\u0646\u0648\u0627\u0646 IP \u0644\u0644\u0634\u0628\u0643\u0629. \u0644\u0627 \u0646\u0637\u0644\u0628 \u0625\u0630\u0646 GPS \u0623\u0648 \u062A\u062D\u062F\u064A\u062F \u0627\u0644\u0645\u0648\u0642\u0639 \u0645\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D. \u0642\u062F \u062A\u0634\u064A\u0631 \u0634\u0628\u0643\u0629 \u0627\u0644\u0647\u0627\u062A\u0641 \u0623\u0648 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0627\u0644\u0645\u0634\u062A\u0631\u0643 \u0623\u0648 VPN \u0625\u0644\u0649 \u0645\u062F\u064A\u0646\u0629 \u0623\u062E\u0631\u0649 \u0623\u0648 \u0644\u0627 \u062A\u0648\u0641\u0631 \u0645\u062F\u064A\u0646\u0629.",
+    retentionTitle: "\u0625\u062D\u0635\u0627\u0621\u0627\u062A \u062F\u0627\u062E\u0644\u064A\u0629 \u0642\u0635\u064A\u0631\u0629 \u0627\u0644\u0645\u062F\u0629",
+    retention: "\u062A\u0642\u062A\u0635\u0631 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0632\u0648\u0627\u0631 \u0639\u0644\u0649 \u0622\u062E\u0631 30 \u064A\u0648\u0645\u0627\u064B. \u0644\u0627 \u0646\u0633\u062A\u062E\u062F\u0645 \u0645\u0644\u0641\u0627\u062A \u062A\u0639\u0631\u064A\u0641 \u0627\u0631\u062A\u0628\u0627\u0637 \u0644\u0644\u0625\u0639\u0644\u0627\u0646\u0627\u062A \u0623\u0648 \u0627\u0644\u062A\u062A\u0628\u0639 \u0627\u0644\u0625\u062D\u0635\u0627\u0626\u064A. \u064A\u0633\u0627\u0639\u062F \u062A\u0642\u062F\u064A\u0631 \u0644\u0644\u0634\u0628\u0643\u0629 \u0648\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0628\u0645\u0641\u062A\u0627\u062D \u064A\u062A\u063A\u064A\u0631 \u064A\u0648\u0645\u064A\u0627\u064B \u0641\u064A \u062A\u0642\u062F\u064A\u0631 \u0627\u0644\u0632\u064A\u0627\u0631\u0627\u062A\u060C \u0648\u0644\u064A\u0633 \u0645\u0639\u0631\u0641\u0629 \u0639\u062F\u062F \u0627\u0644\u0623\u0634\u062E\u0627\u0635 \u0628\u062F\u0642\u0629. \u0642\u062F \u064A\u064F\u062D\u0633\u0628 \u0627\u0644\u0634\u062E\u0635 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649 \u0641\u064A \u064A\u0648\u0645 \u0622\u062E\u0631 \u0648\u0642\u062F \u062A\u0636\u0645 \u0627\u0644\u0634\u0628\u0643\u0629 \u0627\u0644\u0645\u0634\u062A\u0631\u0643\u0629 \u0639\u062F\u0629 \u0623\u0634\u062E\u0627\u0635. \u0644\u0627 \u0646\u062A\u0635\u0644 \u0628\u062E\u062F\u0645\u0629 \u062E\u0627\u0631\u062C\u064A\u0629 \u0644\u0644\u0628\u062D\u062B \u0639\u0646 \u0639\u0646\u0627\u0648\u064A\u0646 IP.",
+    choiceTitle: "\u0627\u062E\u062A\u064A\u0627\u0631\u0643",
+    choice: "\u0646\u062D\u062A\u0631\u0645 \u0625\u0634\u0627\u0631\u0627\u062A Do Not Track \u0648Global Privacy Control. \u0648\u064A\u0645\u0643\u0646\u0643 \u0623\u064A\u0636\u0627\u064B \u0625\u064A\u0642\u0627\u0641 \u0625\u0631\u0633\u0627\u0644 \u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0632\u064A\u0627\u0631\u0627\u062A \u0645\u0633\u062A\u0642\u0628\u0644\u064A\u0629 \u0645\u0646 \u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D. \u0644\u0627 \u064A\u0624\u062B\u0631 \u0630\u0644\u0643 \u0639\u0644\u0649 \u0627\u0644\u062A\u0633\u0648\u0642 \u0623\u0648 \u0627\u0644\u062F\u0641\u0639 \u0623\u0648 \u0646\u0645\u0627\u0630\u062C \u0627\u0644\u0627\u062A\u0635\u0627\u0644. \u064A\u064F\u062D\u0641\u0638 \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631 \u0641\u064A \u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0627\u0644\u0645\u062D\u0644\u064A \u0644\u0644\u0645\u062A\u0635\u0641\u062D \u0648\u064A\u064F\u0639\u0627\u062F \u0636\u0628\u0637\u0647 \u0639\u0646\u062F \u0645\u0633\u062D \u0628\u064A\u0627\u0646\u0627\u062A\u0647.",
+    enabled: "\u0644\u0642\u062F \u0633\u0645\u062D\u062A \u0628\u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0627\u0644\u0632\u064A\u0627\u0631\u0627\u062A \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631\u064A\u0629 \u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D.",
+    disabled: "\u0644\u0642\u062F \u0631\u0641\u0636\u062A \u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0627\u0644\u0632\u064A\u0627\u0631\u0627\u062A \u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D.",
+    unset: "\u0644\u0645 \u064A\u064F\u062D\u0641\u0638 \u0627\u062E\u062A\u064A\u0627\u0631. \u062A\u0638\u0644 \u0627\u0644\u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0645\u062A\u0648\u0642\u0641\u0629 \u062D\u062A\u0649 \u062A\u0633\u0645\u062D \u0628\u0647\u0627.",
+    stop: "\u0631\u0641\u0636 \u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0627\u0644\u0632\u064A\u0627\u0631\u0627\u062A",
+    allow: "\u0627\u0644\u0633\u0645\u0627\u062D \u0628\u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0627\u0644\u0632\u064A\u0627\u0631\u0627\u062A",
+    error: "\u062A\u0639\u0630\u0651\u0631 \u062D\u0641\u0638 \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631. \u062A\u0638\u0644 \u0627\u0644\u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0645\u062A\u0648\u0642\u0641\u0629.",
+    contact: "\u0644\u0644\u0623\u0633\u0626\u0644\u0629 \u062D\u0648\u0644 \u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629\u060C \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.",
+    contactLink: "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u0645\u062A\u062C\u0631"
+  }
+};
+function Privacy() {
+  const { locale, direction } = useLocale();
+  const text2 = copy$1[locale];
+  const [consent, setConsent] = useState("unset");
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    setConsent(getVisitorConsent());
+    setReady(true);
+  }, []);
+  return /* @__PURE__ */ jsxs("main", { className: "analytics-privacy-page", dir: direction, children: [
+    /* @__PURE__ */ jsxs(Link, { href: `/?lang=${locale}`, className: "analytics-privacy-back", children: [
+      /* @__PURE__ */ jsx(ArrowLeft, { size: 15, "aria-hidden": "true" }),
+      text2.back
+    ] }),
+    /* @__PURE__ */ jsxs("p", { className: "analytics-privacy-eyebrow", children: [
+      /* @__PURE__ */ jsx(ShieldCheck, { size: 16, "aria-hidden": "true" }),
+      text2.eyebrow
+    ] }),
+    /* @__PURE__ */ jsx("h1", { children: text2.title }),
+    /* @__PURE__ */ jsx("p", { className: "analytics-privacy-intro", children: text2.intro }),
+    [[text2.collectedTitle, text2.collected], [text2.locationTitle, text2.location], [text2.retentionTitle, text2.retention]].map(([title, body]) => /* @__PURE__ */ jsxs("section", { children: [
+      /* @__PURE__ */ jsx("h2", { children: title }),
+      /* @__PURE__ */ jsx("p", { children: body })
+    ] }, title)),
+    /* @__PURE__ */ jsxs("section", { children: [
+      /* @__PURE__ */ jsx("h2", { children: text2.choiceTitle }),
+      /* @__PURE__ */ jsx("p", { children: text2.choice }),
+      /* @__PURE__ */ jsx("p", { role: "status", children: ready ? consent === "allow" ? text2.enabled : consent === "deny" ? text2.disabled : text2.unset : "\u2026" }),
+      /* @__PURE__ */ jsxs("div", { className: "analytics-privacy-actions", children: [
+        consent !== "deny" && /* @__PURE__ */ jsx("button", { type: "button", disabled: !ready, onClick: () => {
+          const saved = setVisitorConsent("deny");
+          setError(!saved);
+          if (saved) setConsent("deny");
+        }, children: text2.stop }),
+        consent !== "allow" && /* @__PURE__ */ jsx("button", { type: "button", disabled: !ready, onClick: () => {
+          const saved = setVisitorConsent("allow");
+          setError(!saved);
+          if (saved) setConsent("allow");
+        }, children: text2.allow })
+      ] }),
+      error && /* @__PURE__ */ jsx("p", { role: "alert", children: text2.error })
+    ] }),
+    /* @__PURE__ */ jsxs("section", { children: [
+      /* @__PURE__ */ jsx("p", { children: text2.contact }),
+      /* @__PURE__ */ jsx(Link, { href: `/contact?lang=${locale}`, children: text2.contactLink })
+    ] })
+  ] });
+}
+function VisitorTracker() {
+  const [path2] = useLocation();
+  useEffect(() => {
+    if (!isTrackedStorePath(path2)) return;
+    let sent = false;
+    const track = () => {
+      const browser = navigator;
+      if (sent || document.visibilityState !== "visible" || !canTrackVisitor({ hostname: window.location.hostname, protocol: window.location.protocol, doNotTrack: browser.doNotTrack || browser.msDoNotTrack, globalPrivacyControl: browser.globalPrivacyControl, consent: getVisitorConsent() })) return;
+      sent = true;
+      void fetch("/api/analytics/visit", { method: "POST", credentials: "same-origin", keepalive: true, headers: { "Content-Type": "application/json", "X-Interpanco-Analytics-Consent": "1" }, body: JSON.stringify({ path: path2 }), signal: AbortSignal.timeout(5e3) }).catch(() => {
+      });
+    };
+    const timer = window.setTimeout(track, 250);
+    document.addEventListener("visibilitychange", track);
+    window.addEventListener(ANALYTICS_PREFERENCE_EVENT, track);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", track);
+      window.removeEventListener(ANALYTICS_PREFERENCE_EVENT, track);
+    };
+  }, [path2]);
+  return null;
+}
+function AnalyticsPrivacyFooter() {
+  const [path2] = useLocation();
+  const { locale } = useLocale();
+  if (!isTrackedStorePath(path2)) return null;
+  const copy2 = {
+    en: { text: "Privacy-friendly visit statistics \xB7 approximate cities \xB7 masked IPs", link: "Privacy & analytics choices" },
+    fr: { text: "Statistiques de visite respectueuses de la vie priv\xE9e \xB7 villes approximatives \xB7 IP masqu\xE9es", link: "Confidentialit\xE9 et choix statistiques" },
+    ar: { text: "\u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0632\u064A\u0627\u0631\u0627\u062A \u062A\u0631\u0627\u0639\u064A \u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629 \xB7 \u0645\u062F\u0646 \u062A\u0642\u0631\u064A\u0628\u064A\u0629 \xB7 \u0639\u0646\u0627\u0648\u064A\u0646 IP \u0645\u062E\u0641\u064A\u0629 \u062C\u0632\u0626\u064A\u0627\u064B", link: "\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629 \u0648\u062E\u064A\u0627\u0631\u0627\u062A \u0627\u0644\u0625\u062D\u0635\u0627\u0621\u0627\u062A" }
+  }[locale];
+  return /* @__PURE__ */ jsxs("div", { className: "analytics-privacy-footer", children: [
+    /* @__PURE__ */ jsx("span", { children: copy2.text }),
+    /* @__PURE__ */ jsx(Link, { href: `/privacy?lang=${locale}`, children: copy2.link })
+  ] });
+}
+var copy = {
+  en: { title: "Help improve Interpanco?", body: "Optional visit statistics use a masked IP and approximate city. No tracking cookies or GPS. You can change your choice at any time.", privacy: "Details", allow: "Allow statistics", deny: "No thanks" },
+  fr: { title: "Am\xE9liorer Interpanco ?", body: "Les statistiques facultatives utilisent une IP masqu\xE9e et une ville approximative. Sans cookie de suivi ni GPS. Vous pouvez changer d\u2019avis \xE0 tout moment.", privacy: "D\xE9tails", allow: "Autoriser", deny: "Non merci" },
+  ar: { title: "\u0647\u0644 \u062A\u0633\u0627\u0639\u062F\u0646\u0627 \u0639\u0644\u0649 \u062A\u062D\u0633\u064A\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648\u061F", body: "\u062A\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631\u064A\u0629 \u0639\u0646\u0648\u0627\u0646 IP \u0645\u062E\u0641\u064A\u0627\u064B \u062C\u0632\u0626\u064A\u0627\u064B \u0648\u0645\u062F\u064A\u0646\u0629 \u062A\u0642\u0631\u064A\u0628\u064A\u0629\u060C \u062F\u0648\u0646 \u0645\u0644\u0641\u0627\u062A \u062A\u062A\u0628\u0639 \u0623\u0648 GPS. \u064A\u0645\u0643\u0646\u0643 \u062A\u063A\u064A\u064A\u0631 \u0627\u062E\u062A\u064A\u0627\u0631\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A.", privacy: "\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644", allow: "\u0627\u0644\u0633\u0645\u0627\u062D \u0628\u0627\u0644\u0625\u062D\u0635\u0627\u0621\u0627\u062A", deny: "\u0644\u0627 \u0634\u0643\u0631\u0627\u064B" }
+};
+function AnalyticsConsentBanner() {
+  const [path2] = useLocation();
+  const { locale } = useLocale();
+  const [consent, setConsent] = useState("unset");
+  const [saveError, setSaveError] = useState(false);
+  useEffect(() => {
+    const update = () => setConsent(getVisitorConsent());
+    update();
+    window.addEventListener(ANALYTICS_PREFERENCE_EVENT, update);
+    return () => window.removeEventListener(ANALYTICS_PREFERENCE_EVENT, update);
+  }, []);
+  if (!isTrackedStorePath(path2) || consent !== "unset") return null;
+  const text2 = copy[locale];
+  const choose = (value) => {
+    const saved = setVisitorConsent(value);
+    setSaveError(!saved);
+    if (saved) setConsent(value);
+  };
+  return /* @__PURE__ */ jsxs("aside", { className: "analytics-consent-banner", "aria-label": "Analytics preference", dir: locale === "ar" ? "rtl" : "ltr", children: [
+    /* @__PURE__ */ jsxs("div", { children: [
+      /* @__PURE__ */ jsx("strong", { children: text2.title }),
+      /* @__PURE__ */ jsxs("p", { children: [
+        text2.body,
+        " ",
+        /* @__PURE__ */ jsx(Link, { href: `/privacy?lang=${locale}`, children: text2.privacy })
+      ] }),
+      saveError && /* @__PURE__ */ jsx("small", { role: "alert", children: "Your browser could not save this choice. Enable Do Not Track or Global Privacy Control to block analytics." })
+    ] }),
+    /* @__PURE__ */ jsxs("div", { className: "analytics-consent-banner__actions", children: [
+      /* @__PURE__ */ jsx("button", { type: "button", onClick: () => choose("deny"), children: text2.deny }),
+      /* @__PURE__ */ jsx("button", { type: "button", onClick: () => choose("allow"), children: text2.allow })
+    ] })
+  ] });
+}
 function Head() {
   const [path2] = useLocation();
   const search = useSearch();
@@ -6629,11 +7187,13 @@ function Router() {
   }, [location]);
   return /* @__PURE__ */ jsxs(Switch, { children: [
     /* @__PURE__ */ jsx(Route, { path: "/", component: Home }),
+    /* @__PURE__ */ jsx(Route, { path: "/wheelchairs", component: Wheelchairs }),
     /* @__PURE__ */ jsx(Route, { path: "/products/:slug", component: ProductDetail }),
     /* @__PURE__ */ jsx(Route, { path: "/ma-trottinette", component: ScooterSelector }),
     /* @__PURE__ */ jsx(Route, { path: "/trouver-mes-pieces/:slug", component: PartsFinder }),
     /* @__PURE__ */ jsx(Route, { path: "/trouver-mes-pieces", component: PartsFinder }),
     /* @__PURE__ */ jsx(Route, { path: "/contact", component: Contact }),
+    /* @__PURE__ */ jsx(Route, { path: "/privacy", component: Privacy }),
     /* @__PURE__ */ jsx(Route, { path: "/admin", component: Admin }),
     /* @__PURE__ */ jsx(Route, { path: "/404", component: NotFound }),
     /* @__PURE__ */ jsx(Route, { component: NotFound })
@@ -6643,13 +7203,16 @@ function App({ initialLocale = "en" }) {
   return /* @__PURE__ */ jsx(ErrorBoundary, { children: /* @__PURE__ */ jsx(ThemeProvider, { defaultTheme: "light", children: /* @__PURE__ */ jsx(LocaleProvider, { initialLocale, children: /* @__PURE__ */ jsxs(TooltipProvider, { children: [
     /* @__PURE__ */ jsx(Head, {}),
     /* @__PURE__ */ jsx(Toaster, {}),
-    /* @__PURE__ */ jsx(Router, {})
+    /* @__PURE__ */ jsx(Router, {}),
+    /* @__PURE__ */ jsx(VisitorTracker, {}),
+    /* @__PURE__ */ jsx(AnalyticsPrivacyFooter, {}),
+    /* @__PURE__ */ jsx(AnalyticsConsentBanner, {})
   ] }) }) }) });
 }
 async function prefetchForPath(url, qc, prefetch) {
   const path2 = decodedPath(url);
   const locale = localeFromUrl(url);
-  const isPublic = path2 === "/" || path2.toLowerCase() === "/contact" || path2.toLowerCase() === "/ma-trottinette" || /^\/products\/[^/]+$/i.test(path2) || /^\/trouver-mes-pieces(?:\/[^/]+)?$/i.test(path2);
+  const isPublic = path2 === "/" || path2.toLowerCase() === "/contact" || path2.toLowerCase() === "/ma-trottinette" || path2.toLowerCase() === "/wheelchairs" || /^\/products\/[^/]+$/i.test(path2) || /^\/trouver-mes-pieces(?:\/[^/]+)?$/i.test(path2);
   if (!isPublic) return buildPageSeo(url, locale);
   const records = await prefetch.catalog();
   qc.setQueryData(getQueryKey(trpc.catalog.publicList, void 0, "query"), records);
@@ -7010,6 +7573,9 @@ function isOrderablePrice2(price) {
   return Number.isFinite(amount) && amount > 0;
 }
 
+// shared/wheelchairCatalog.ts
+var isWheelchairProduct2 = (product) => /wheelchair|fauteuil\s+roulant|كرسي\s+متحرك/i.test(`${product.category} ${product.name}`);
+
 // shared/partsFinderModels.ts
 var BISON_MODEL_REFERENCES2 = [
   {
@@ -7026,7 +7592,7 @@ var BISON_MODEL_REFERENCES2 = [
   }
 ];
 function partsFinderModels2(products) {
-  const realModels = products.filter((item) => !/preview\s+model|illustrative|mod[eè]le\s+(?:de\s+)?d[eé]monstration/i.test(item.tag ?? "") && !/accessor|accessoire|ملحق/i.test(item.category));
+  const realModels = products.filter((item) => !isWheelchairProduct2(item) && !/preview\s+model|illustrative|mod[eè]le\s+(?:de\s+)?d[eé]monstration/i.test(item.tag ?? "") && !/accessor|accessoire|ملحق/i.test(item.category));
   return realModels.length ? realModels : BISON_MODEL_REFERENCES2;
 }
 
@@ -7044,6 +7610,8 @@ var seoCopy2 = {
     partsDescription: "Choose your scooter and ask Interpanco to confirm replacement-part compatibility and current availability before ordering.",
     selector: "Choose your scooter model | Interpanco",
     selectorDescription: "Search the electric scooters currently listed at Interpanco by brand or model, then continue to the relevant parts guide.",
+    wheelchairs: "J&J Mobility electric wheelchairs in Morocco | Interpanco",
+    wheelchairsDescription: "Browse J&J Mobility powered wheelchairs at Interpanco in Morocco. Compare individual product photos, model specifications and retail prices in DH.",
     heading: "Electric scooters and electric mobility in Morocco",
     intro: "Explore electric scooters \u2014 trottinettes \xE9lectriques \u2014 for your everyday journeys. Compare the models, product photos and prices in Moroccan dirhams (DH) in the Interpanco catalog.",
     orderHeading: "How can I order a scooter?",
@@ -7063,6 +7631,8 @@ var seoCopy2 = {
     partsDescription: "Choisissez votre trottinette et demandez \xE0 Interpanco de confirmer la compatibilit\xE9 et la disponibilit\xE9 des pi\xE8ces avant toute commande.",
     selector: "Choisir ma trottinette | Interpanco",
     selectorDescription: "Recherchez par marque ou mod\xE8le parmi les trottinettes publi\xE9es dans la boutique Interpanco et ouvrez le guide correspondant.",
+    wheelchairs: "Fauteuils roulants \xE9lectriques J&J Mobility au Maroc | Interpanco",
+    wheelchairsDescription: "D\xE9couvrez les fauteuils roulants \xE9lectriques J&J Mobility chez Interpanco au Maroc. Comparez les photos individuelles, les caract\xE9ristiques et les prix publics en DH.",
     heading: "Trottinettes \xE9lectriques et mobilit\xE9 \xE9lectrique au Maroc",
     intro: "D\xE9couvrez nos trottinettes \xE9lectriques pour vos trajets quotidiens. Comparez les mod\xE8les, leurs photos et leurs prix en dirhams marocains (DH) dans le catalogue Interpanco.",
     orderHeading: "Comment commander une trottinette ?",
@@ -7082,6 +7652,8 @@ var seoCopy2 = {
     partsDescription: "\u0627\u062E\u062A\u0631 \u0633\u0643\u0648\u062A\u0631\u0643 \u0648\u0627\u0637\u0644\u0628 \u0645\u0646 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u062A\u0623\u0643\u064A\u062F \u062A\u0648\u0627\u0641\u0642 \u0627\u0644\u0642\u0637\u0639\u0629 \u0648\u062A\u0648\u0641\u0631\u0647\u0627 \u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628.",
     selector: "\u0627\u062E\u062A\u0631 \u0637\u0631\u0627\u0632 \u0633\u0643\u0648\u062A\u0631\u0643 | \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648",
     selectorDescription: "\u0627\u0628\u062D\u062B \u062D\u0633\u0628 \u0627\u0644\u0645\u0627\u0631\u0643\u0629 \u0623\u0648 \u0627\u0644\u0637\u0631\u0627\u0632 \u0628\u064A\u0646 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0629 \u0641\u064A \u0645\u062A\u062C\u0631 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0648\u0627\u0646\u062A\u0642\u0644 \u0625\u0644\u0649 \u062F\u0644\u064A\u0644 \u0642\u0637\u0639 \u0627\u0644\u063A\u064A\u0627\u0631 \u0627\u0644\u0645\u0646\u0627\u0633\u0628.",
+    wheelchairs: "\u0643\u0631\u0627\u0633\u064A J&J Mobility \u0627\u0644\u0645\u062A\u062D\u0631\u0643\u0629 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628 | Interpanco",
+    wheelchairsDescription: "\u062A\u0635\u0641\u0651\u062D \u0627\u0644\u0643\u0631\u0627\u0633\u064A \u0627\u0644\u0645\u062A\u062D\u0631\u0643\u0629 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0645\u0646 J&J Mobility \u0644\u062F\u0649 \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628\u060C \u0648\u0642\u0627\u0631\u0646 \u0635\u0648\u0631 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0648\u0645\u0648\u0627\u0635\u0641\u0627\u062A\u0647\u0627 \u0648\u0623\u0633\u0639\u0627\u0631 \u0627\u0644\u0628\u064A\u0639 \u0628\u0627\u0644\u062F\u0631\u0647\u0645.",
     heading: "\u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0648\u0627\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0641\u064A \u0627\u0644\u0645\u063A\u0631\u0628",
     intro: "\u0627\u0643\u062A\u0634\u0641 \u0627\u0644\u0633\u0643\u0648\u062A\u0631\u0627\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A\u0629 \u0644\u0645\u0634\u0627\u0648\u064A\u0631\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629. \u0642\u0627\u0631\u0646 \u0627\u0644\u0637\u0631\u0627\u0632\u0627\u062A \u0648\u0635\u0648\u0631\u0647\u0627 \u0648\u0623\u0633\u0639\u0627\u0631\u0647\u0627 \u0628\u0627\u0644\u062F\u0631\u0647\u0645 \u0627\u0644\u0645\u063A\u0631\u0628\u064A \u0641\u064A \u0643\u062A\u0627\u0644\u0648\u062C \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648.",
     orderHeading: "\u0643\u064A\u0641 \u0623\u0637\u0644\u0628 \u0633\u0643\u0648\u062A\u0631\u061F",
@@ -7131,6 +7703,13 @@ function buildPageSeo2(url, locale, products = [], managed = false) {
     ] };
   }
   if (path2.toLowerCase() === "/contact") return { ...base, title: copy2.contact, description: copy2.contactDescription, canonicalPath: localizedPath2("/contact", locale) };
+  if (path2.toLowerCase() === "/privacy") return {
+    ...base,
+    title: locale === "fr" ? "Confidentialit\xE9 et statistiques de visite | Interpanco" : locale === "ar" ? "\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629 \u0648\u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0627\u0644\u0632\u064A\u0627\u0631\u0627\u062A | Interpanco" : "Privacy & visitor analytics choices | Interpanco",
+    description: locale === "fr" ? "D\xE9couvrez les statistiques internes Interpanco, les IP masqu\xE9es, les villes approximatives et vos choix de confidentialit\xE9." : locale === "ar" ? "\u062A\u0639\u0631\u0651\u0641 \u0639\u0644\u0649 \u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0625\u0646\u062A\u0631 \u0628\u0627\u0646\u0643\u0648 \u0627\u0644\u062F\u0627\u062E\u0644\u064A\u0629 \u0648\u0639\u0646\u0627\u0648\u064A\u0646 IP \u0627\u0644\u0645\u062E\u0641\u064A\u0629 \u0648\u0627\u0644\u0645\u062F\u0646 \u0627\u0644\u062A\u0642\u0631\u064A\u0628\u064A\u0629 \u0648\u062E\u064A\u0627\u0631\u0627\u062A \u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629." : "Learn about Interpanco first-party visit statistics, masked IPs, approximate cities, retention and your privacy choices.",
+    canonicalPath: localizedPath2("/privacy", locale)
+  };
+  if (path2.toLowerCase() === "/wheelchairs") return { ...base, title: copy2.wheelchairs, description: copy2.wheelchairsDescription, canonicalPath: localizedPath2("/wheelchairs", locale) };
   if (path2.toLowerCase() === "/trouver-mes-pieces") return { ...base, title: copy2.parts, description: copy2.partsDescription, canonicalPath: localizedPath2("/trouver-mes-pieces", locale) };
   if (path2.toLowerCase() === "/ma-trottinette") return { ...base, title: copy2.selector, description: copy2.selectorDescription, canonicalPath: localizedPath2("/ma-trottinette", locale) };
   const partsMatch = path2.match(/^\/trouver-mes-pieces\/([^/]+)$/i);
@@ -7150,7 +7729,8 @@ function buildPageSeo2(url, locale, products = [], managed = false) {
     const canonicalPath = localizedPath2(`/products/${encodeURIComponent(product.slug)}`, locale);
     const url2 = SITE_ORIGIN2 + canonicalPath;
     const images = Array.from(new Set([product.image, ...product.gallery].map(absoluteSeoImage2).filter((value) => Boolean(value))));
-    const titleCategory = locale === "fr" ? "Trottinette \xE9lectrique" : locale === "ar" ? "\u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A" : "Electric scooter";
+    const wheelchair = isWheelchairProduct2(product);
+    const titleCategory = wheelchair ? locale === "fr" ? "Fauteuil roulant \xE9lectrique" : locale === "ar" ? "\u0643\u0631\u0633\u064A \u0645\u062A\u062D\u0631\u0643 \u0643\u0647\u0631\u0628\u0627\u0626\u064A" : "Electric wheelchair" : locale === "fr" ? "Trottinette \xE9lectrique" : locale === "ar" ? "\u0633\u0643\u0648\u062A\u0631 \u0643\u0647\u0631\u0628\u0627\u0626\u064A" : "Electric scooter";
     const description = textSummary2(`${product.name} \u2014 ${product.price}. ${product.description}`);
     const structuredData = [];
     const isRealProduct = managed && !isIllustrativeProduct2(product);
@@ -7233,16 +7813,16 @@ function normalizeSeoPath(req, res, next) {
     const target = (req.path.replace(/\/+$/, "") || "/").replace(/^\/\/+/, "/");
     return res.redirect(301, target + query);
   }
-  const normalized = req.path.replace(/^\/(products|contact|admin|trouver-mes-pieces|ma-trottinette)(?=\/|$)/i, (_, segment) => "/" + segment.toLowerCase());
+  const normalized = req.path.replace(/^\/(products|contact|admin|privacy|trouver-mes-pieces|ma-trottinette|wheelchairs)(?=\/|$)/i, (_, segment) => "/" + segment.toLowerCase());
   if (normalized !== req.path) return res.redirect(301, normalized + query);
   next();
 }
 function buildSitemap(records) {
   const products = records.filter((product) => product.published && !isIllustrativeProduct2(product)).map(normalizeProductMedia2);
-  const pages = [{ path: "/", images: [] }, { path: "/contact", images: [] }, { path: "/ma-trottinette", images: [] }, { path: "/trouver-mes-pieces", images: [] }, ...products.flatMap((product) => [{
+  const pages = [{ path: "/", images: [] }, { path: "/wheelchairs", images: [] }, { path: "/contact", images: [] }, { path: "/privacy", images: [] }, { path: "/ma-trottinette", images: [] }, { path: "/trouver-mes-pieces", images: [] }, ...products.flatMap((product) => [{
     path: `/products/${encodeURIComponent(product.slug)}`,
     images: Array.from(new Set([product.image, ...product.gallery].map(absoluteSeoImage2).filter((image) => Boolean(image))))
-  }, ...!/accessor|accessoire|ملحق/i.test(product.category) ? [{
+  }, ...!isWheelchairProduct2(product) && !/accessor|accessoire|ملحق/i.test(product.category) ? [{
     path: `/trouver-mes-pieces/${encodeURIComponent(product.slug)}`,
     images: [absoluteSeoImage2(product.image)].filter((image) => Boolean(image))
   }] : []])];

@@ -78,6 +78,13 @@ describe("Interpanco SEO metadata", () => {
   it("noindexes admin and genuine misses without canonicalizing them to the homepage", () => {
     expect(buildPageSeo("/admin", "en")).toMatchObject({ noindex: true });
     expect(buildPageSeo("/admin", "en").notFound).not.toBe(true);
+    for (const locale of ["en", "fr", "ar"] as const) {
+      const privacy = buildPageSeo("/privacy", locale);
+      expect(privacy.noindex).not.toBe(true);
+      expect(privacy.notFound).not.toBe(true);
+      expect(privacy.canonicalPath).toBe(locale === "en" ? "/privacy" : `/privacy?lang=${locale}`);
+      expect(privacy.title).toContain("Interpanco");
+    }
     const missing = buildPageSeo("/products/missing", "en", [product], true);
     expect(missing).toMatchObject({ noindex: true, notFound: true });
     expect(buildHeadTags(missing)).not.toContain('rel="canonical"');
@@ -131,6 +138,15 @@ describe("crawler-visible server-rendered storefront", () => {
     expect(result.dehydratedState.queries).toHaveLength(0);
     await expect(render("/products/kukirin-g2-pro", { ...p, catalog: async () => { throw new Error("database unavailable"); } })).rejects.toThrow("database unavailable");
   });
+  it("renders the public privacy choices page without fetching the catalog", async () => {
+    const p = prefetch();
+    const result = await render("/privacy?lang=fr", p);
+    expect(result.html).toContain("statistiques internes");
+    expect(result.head.title).toContain("Confidentialité");
+    expect(result.head.canonicalPath).toBe("/privacy?lang=fr");
+    expect(result.dehydratedState.queries).toHaveLength(0);
+    expect(p.catalog).not.toHaveBeenCalled();
+  });
 });
 
 describe("catalog sitemap and crawl controls", () => {
@@ -140,8 +156,9 @@ describe("catalog sitemap and crawl controls", () => {
       { ...product, id: 10, slug: "draft-product", published: false },
       { ...product, id: 11, slug: "preview-model", tag: "Preview model" },
     ]);
-    expect((sitemap.match(/<loc>/g) ?? []).length).toBe(21);
+    expect((sitemap.match(/<loc>/g) ?? []).length).toBe(24);
     expect(sitemap).toContain(`${SITE_ORIGIN}/wheelchairs?lang=fr`);
+    expect(sitemap).toContain(`${SITE_ORIGIN}/privacy?lang=fr`);
     expect(sitemap).toContain(`${SITE_ORIGIN}/products/kukirin-g2-pro?lang=fr`);
     expect(sitemap).toContain(`${SITE_ORIGIN}/ma-trottinette?lang=fr`);
     expect(sitemap).toContain(`${SITE_ORIGIN}/trouver-mes-pieces?lang=fr`);
