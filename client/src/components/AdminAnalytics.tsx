@@ -29,7 +29,7 @@ export function AnalyticsReport({ data }: { data: AnalyticsSummary }) {
         <span><Icon size={15} aria-hidden="true" />{label}</span><strong>{number(value)}</strong><small>{hint}</small>
       </div>)}
     </div>
-    {data.totals.pageViews === 0 && <p className="admin-analytics__empty" role="status">No visits recorded in this period yet. Counting starts after this update is live. Historical traffic and preview visits are not included.</p>}
+    {data.totals.pageViews === 0 && <div className="admin-analytics__empty" role="status"><strong>No visits recorded in this period yet.</strong><p>This counter starts with this release. It counts only visitors who choose “Allow statistics” on the real interpanco.com website. It does not include past visits, visitors who decline, your signed-in admin session, or preview traffic.</p><p>To test it, open interpanco.com in a private/incognito window, choose “Allow statistics”, open a store page, then refresh this dashboard. Allow up to a minute for the update.</p></div>}
     <div className="admin-analytics__columns">
       <section className="admin-analytics__box" aria-labelledby="analytics-trend-title">
         <h3 id="analytics-trend-title">Daily page views <small>UTC</small></h3>

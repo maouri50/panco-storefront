@@ -4362,7 +4362,11 @@ function AnalyticsReport({ data }) {
       /* @__PURE__ */ jsx("strong", { children: number(value) }),
       /* @__PURE__ */ jsx("small", { children: hint })
     ] }, label)) }),
-    data.totals.pageViews === 0 && /* @__PURE__ */ jsx("p", { className: "admin-analytics__empty", role: "status", children: "No visits recorded in this period yet. Counting starts after this update is live. Historical traffic and preview visits are not included." }),
+    data.totals.pageViews === 0 && /* @__PURE__ */ jsxs("div", { className: "admin-analytics__empty", role: "status", children: [
+      /* @__PURE__ */ jsx("strong", { children: "No visits recorded in this period yet." }),
+      /* @__PURE__ */ jsx("p", { children: "This counter starts with this release. It counts only visitors who choose \u201CAllow statistics\u201D on the real interpanco.com website. It does not include past visits, visitors who decline, your signed-in admin session, or preview traffic." }),
+      /* @__PURE__ */ jsx("p", { children: "To test it, open interpanco.com in a private/incognito window, choose \u201CAllow statistics\u201D, open a store page, then refresh this dashboard. Allow up to a minute for the update." })
+    ] }),
     /* @__PURE__ */ jsxs("div", { className: "admin-analytics__columns", children: [
       /* @__PURE__ */ jsxs("section", { className: "admin-analytics__box", "aria-labelledby": "analytics-trend-title", children: [
         /* @__PURE__ */ jsxs("h3", { id: "analytics-trend-title", children: [

@@ -10,7 +10,11 @@ describe("private visitor analytics report UI", () => {
   it("shows genuine zero data with no fabricated visitors and explains limits", () => {
     const html = renderReport(empty());
     expect(html).toContain("No visits recorded");
-    expect(html).toContain("Historical traffic and preview visits are not included");
+    expect(html).toContain("who choose");
+    expect(html).toContain("Allow statistics");
+    expect(html).toContain("past visits");
+    expect(html).toContain("private/incognito window");
+    expect(html).toContain("preview traffic");
     expect(html).toContain("only visitors who allow optional analytics");
     expect(html).toContain("30 days");
     expect(html).toContain("No tracking cookies or GPS");

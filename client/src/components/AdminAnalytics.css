@@ -39,7 +39,9 @@
 .admin-analytics td small { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; }
 .admin-analytics td code { white-space: nowrap; font-size: 10px; }
 .admin-analytics__path { max-width: 220px; overflow-wrap: anywhere; }
-.admin-analytics__empty { padding: 18px; border: 1px dashed var(--line); color: var(--muted); font-size: 11px; line-height: 1.8; }
+.admin-analytics__empty { padding: 18px; border: 1px dashed var(--line); background: color-mix(in srgb, var(--order-confirm), var(--shell) 96%); color: var(--muted); font-size: 11px; line-height: 1.8; }
+.admin-analytics__empty strong { color: var(--ink); font-size: 13px; font-weight: 500; }
+.admin-analytics__empty p { margin: 8px 0 0; }
 .admin-analytics__muted { color: var(--muted); font-size: 10px; line-height: 1.8; }
 .admin-analytics__privacy { margin: 4px 0 0; color: var(--muted); font-size: 9px; line-height: 1.9; }
 @media (max-width: 1000px) { .admin-analytics__heading { align-items: flex-start; flex-direction: column; } .admin-analytics__controls { justify-content: flex-start; } .admin-analytics__controls > small { text-align: left; } .admin-analytics__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
